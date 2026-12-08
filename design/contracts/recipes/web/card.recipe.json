@@ -2,20 +2,20 @@
   "$schema": "../../../schemas/recipe.schema.json",
   "id": "card",
   "platform": "web",
-  "contractVersion": "2.1.0",
+  "contractVersion": "2.2.0",
   "generatedFrom": "components/card.contract.json",
   "variants": {
     "basic": {
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm"
     },
     "media": {
-      "tailwind": "bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm"
     },
     "action": {
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow"
     },
     "link": {
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:border-primary-300 transition-all"
+      "tailwind": "relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all"
     }
   }
 }

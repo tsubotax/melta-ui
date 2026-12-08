@@ -1191,23 +1191,23 @@
       "variants": [
         {
           "name": "basic",
-          "class": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm",
-          "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm"
+          "class": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm",
+          "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm"
         },
         {
           "name": "media",
-          "class": "bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm",
-          "tailwind": "bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm"
+          "class": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm",
+          "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm"
         },
         {
           "name": "action",
-          "class": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow",
-          "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow"
+          "class": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow",
+          "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow"
         },
         {
           "name": "link",
-          "class": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:border-primary-300 transition-all",
-          "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:border-primary-300 transition-all"
+          "class": "relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all",
+          "tailwind": "relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all"
         }
       ],
       "sizes": [],
@@ -1225,7 +1225,7 @@
           "$schema": "../../../schemas/recipe.schema.json",
           "id": "card",
           "platform": "app",
-          "contractVersion": "2.1.0",
+          "contractVersion": "2.2.0",
           "description": "RN 実装（src/components/Card.tsx）の具象レシピ（styleRefs 形式）。elevation は iOS shadow* + Android elevation の複合トークン（theme.elevation[key] を spread）。action/link は Pressable で pressed 時に elevation sm→md（contract hover → pressed mapping）。media は iOS の影と overflow:hidden の同居不可のため外枠に overflow を付けず、内側 clip View（borderRadius radius.lg + overflow hidden）でクリップし body のみ bodyStyle の padding を持つ。focus ring は Card では描かず、フォーカスを受ける primaryAction 側が持つ。contract の focus-within は RN 非サポートとして Phase1 drop 済みのため states は空。 elevation prop は default（省略時）または none。none は全状態で elevation.none を使う。合成順は variant の style → variant の pressedStyle → elevationOptions の style / pressedStyle（後勝ち）。elevationOptions の pressedStyle は pressedStyle を持つ variant（action/link）にだけ適用する。",
           "variants": {
             "basic": {
@@ -1351,9 +1351,10 @@
         "required": [
           "action / link は主アクションの操作要素（button / a）を内包する。カード面自体を操作要素にしない（RN: 面に accessibilityRole=\"button\" を付けない）",
           "面のクリック・タップはポインタ向けの近道。キーボード / スクリーンリーダーからの到達は内包した操作要素が担う",
-          "内包する操作要素が2つ以上ある場合、面のクリックはそのうち1つ（主アクション）と同じ遷移先にする"
+          "内包する操作要素が2つ以上ある場合、面のクリックはそのうち1つ（主アクション）と同じ遷移先にする",
+          "フォーカスを受ける内側のリンク・ボタンにfocus-visibleの枠を付ける。外枠のfocusRingはカード全体も強調したい場合に使う。"
         ],
-        "focusRing": "focus-within:ring-2 focus-within:ring-primary-500/50"
+        "focusRing": "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-600 in-data-melta-card-theme:focus-within:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]"
       },
       "prohibited": [
         "UIの統一感を損なう",
@@ -1364,8 +1365,10 @@
         "Alert含め全コンポーネントで禁止"
       ],
       "htmlSample": {
-        "basic": "<div class=\"bg-white rounded-xl border border-slate-200 p-6 shadow-sm\"><h3 class=\"text-lg font-bold text-slate-900\">タイトル</h3><p class=\"text-base text-body mt-2\">内容</p></div>",
-        "media": "<div class=\"bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm\"><img src=\"...\" alt=\"\" class=\"w-full h-48 object-cover\"><div class=\"p-6\"><h3 class=\"text-lg font-bold text-slate-900\">タイトル</h3></div></div>"
+        "basic": "<div class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm\"><h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">タイトル</h3><p class=\"text-base mt-2\">内容</p></div>",
+        "media": "<div class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm\"><img src=\"...\" alt=\"\" class=\"w-full h-48 object-cover\"><div class=\"p-6\"><h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">タイトル</h3></div></div>",
+        "link": "<article class=\"relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all\">\n  <h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">レビューの記録</h3>\n  <p class=\"mt-2\">前回のレビューで決めたことを確認できます。</p>\n  <a href=\"/reviews\" class=\"mt-6 inline-flex min-h-11 items-center underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]\">記録を読む</a>\n</article>",
+        "action": "<article class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow\">\n  <h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">レビューの記録</h3>\n  <p class=\"mt-2\">前回のレビューで決めたことを確認できます。</p>\n  <button type=\"button\" class=\"mt-6 inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]\">履歴を開く</button>\n</article>"
       }
     },
     {
