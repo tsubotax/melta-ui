@@ -8,12 +8,12 @@
     "source": "github"
   },
   "websiteUrl": "https://melta.tsubotax.com",
-  "version": "1.9.2",
+  "version": "1.10.0",
   "packages": [
     {
       "registryType": "npm",
       "identifier": "melta-ds-mcp",
-      "version": "1.9.2",
+      "version": "1.10.0",
       "transport": {
         "type": "stdio"
       }

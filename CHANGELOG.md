@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-08
+
+### Changed
+
+- Web Cardに独自配色を適用するには、親に `data-melta-card-theme` を付け、面・文字・境界・フォーカス色をまとめて指定する。明示していない領域には従来の明色の面と境界を使い、本文の既定をslate-700とする。独自配色の領域には `color-scheme` も指定し、不足した色の明暗を揃える。
+- npmのレシピを実行時に参照する利用者は、更新時にCardのJSONをTailwind 4の `@source` に加える。HTMLをコピーした画面は、外枠と内側の固定文字色・操作のクラスを一緒に移行する。テーマ機能の対象はTailwind CSS 4。カード外枠に付ける `a11y.focusRing` はoutlineを使う。配布版 `DESIGN.md` の「Web Card の配色」に両方の導入例がある。
+
 ## [1.9.2] - 2026-12-08
 
 ### Changed

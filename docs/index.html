@@ -74,7 +74,7 @@
   -->
 
   <script>
-  var MELTA_VERSION = '1.9.2';
+  var MELTA_VERSION = '1.10.0';
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -1802,29 +1802,29 @@
         </div>
         <p class="text-base text-body mb-6" style="color:var(--text-default);">コンテンツをグループ化する汎用コンテナ</p>
 
-        <div class="ds-preview grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-4">
+        <div data-melta-card-theme class="ds-preview grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-4">
           <!-- @variant: basic -->
           <div class="ds-showcase-variant" data-variant="basic" data-component="card">
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <h3 class="text-lg font-semibold text-slate-900" style="color:var(--text-heading);">基本カード</h3>
-              <p class="mt-2 text-sm text-body" style="color:var(--text-default);">カードの基本的なバリアント。bg-white / rounded-xl / border / p-6 / shadow-sm</p>
+            <div style="background-color:var(--bg-surface); color:var(--text-default); border-color:var(--border-default)" class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm">
+              <h3 style="color:var(--text-heading)" class="text-lg font-semibold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">基本カード</h3>
+              <p class="mt-2 text-sm">テーマの面・文字・境界の色を使います。</p>
             </div>
           </div>
           <!-- @variant: metrics -->
           <div class="ds-showcase-variant" data-variant="metrics" data-component="card">
-            <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
-              <p class="text-sm text-slate-500" style="color:var(--text-muted);">総ユーザー数</p>
-              <p class="mt-1 text-3xl font-bold text-slate-900">12,345</p>
+            <div style="background-color:var(--bg-surface); color:var(--text-default); border-color:var(--border-default)" class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm">
+              <p style="color:var(--text-muted)" class="text-sm text-slate-500 in-data-melta-card-theme:text-[color:var(--text-muted,light-dark(#64748b,#a3a3a3))]">総ユーザー数</p>
+              <p style="color:var(--text-heading)" class="mt-1 text-3xl font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">12,345</p>
               <span class="inline-flex items-center mt-2 bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full text-xs font-medium">+12.5%</span>
             </div>
           </div>
           <!-- @variant: media -->
           <div class="ds-showcase-variant" data-variant="media" data-component="card">
-            <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+            <div style="background-color:var(--bg-surface); color:var(--text-default); border-color:var(--border-default)" class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] shadow-sm overflow-hidden">
               <img src="https://images.unsplash.com/photo-1480796927426-f609979314bd?w=640&h=360&fit=crop&q=80" alt="東京タワーと夜景" class="w-full h-36 object-cover" loading="lazy">
               <div class="p-6">
-                <h3 class="text-lg font-semibold text-slate-900" style="color:var(--text-heading);">東京プロジェクト</h3>
-                <p class="mt-1 text-sm text-body" style="color:var(--text-default);">2026年度の都市計画レポート</p>
+                <h3 style="color:var(--text-heading)" class="text-lg font-semibold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">東京プロジェクト</h3>
+                <p class="mt-1 text-sm">2026年度の都市計画レポート</p>
               </div>
             </div>
           </div>
@@ -1838,9 +1838,9 @@
             </div>
             <button onclick="event.stopPropagation();copyCode(this)" class="ds-copy-btn text-xs text-slate-400 hover:text-white transition-colors">Copy</button>
           </div>
-          <pre class="ds-source bg-slate-900 rounded-b-lg p-4 overflow-x-auto" tabindex="0" data-source-for="card-basic" data-lang="html"><code class="text-sm font-mono text-slate-300">&lt;div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm"&gt;
-  &lt;h3 class="text-lg font-semibold text-slate-900"&gt;カードタイトル&lt;/h3&gt;
-  &lt;p class="mt-2 text-sm text-body"&gt;カード本文&lt;/p&gt;
+          <pre class="ds-source bg-slate-900 rounded-b-lg p-4 overflow-x-auto" tabindex="0" data-source-for="card-basic" data-lang="html"><code class="text-sm font-mono text-slate-300">&lt;div class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm"&gt;
+  &lt;h3 class="text-lg font-semibold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]"&gt;カードタイトル&lt;/h3&gt;
+  &lt;p class="mt-2 text-sm"&gt;カード本文&lt;/p&gt;
 &lt;/div&gt;</code></pre>
         </div>
         <div class="ds-source-ref"><p class="text-sm flex items-center gap-1.5" style="color:var(--text-muted);"><svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>仕様詳細: <code class="font-mono">components/card.md</code></p></div>

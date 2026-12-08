@@ -212,6 +212,16 @@ async function main(): Promise<void> {
     }
   }
 
+  // Quick Reference をコピーする利用者と JSON を直接使う利用者に同じ Card を配る。
+  const guide = readFileSync(join(pkgDir, "DESIGN.md"), "utf-8");
+  const card = JSON.parse(readFileSync(join(pkgDir, "design/contracts/components/card.contract.json"), "utf-8"));
+  const recipe = JSON.parse(readFileSync(join(pkgDir, "design/contracts/recipes/web/card.recipe.json"), "utf-8"));
+  if (guide.includes(card.htmlSample.link) && card.htmlSample.link.includes(recipe.variants.link.tailwind)) {
+    ok("同梱ガイドのリンクカードが契約のHTML例・Webレシピと一致");
+  } else {
+    fail("同梱ガイドのリンクカードと契約のHTML例・Webレシピが不一致");
+  }
+
   section("4. consumer install → specifier 経由の import");
 
   mkdirSync(consumerDir, { recursive: true });

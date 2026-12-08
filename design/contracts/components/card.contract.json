@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/component-contract.schema.json",
   "id": "card",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "name": "Card",
   "category": "data-display",
   "appStatus": "implemented",
@@ -20,9 +20,10 @@
         "bg": "color.semantic.light.bg-surface",
         "border": "color.semantic.light.border-default",
         "radius": "radius.lg",
-        "elevation": "elevation.sm"
+        "elevation": "elevation.sm",
+        "text": "color.semantic.light.text-default"
       },
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm"
     },
     "media": {
       "description": "メディア付きカード（overflow-hidden で画像を角丸に）",
@@ -30,9 +31,10 @@
         "bg": "color.semantic.light.bg-surface",
         "border": "color.semantic.light.border-default",
         "radius": "radius.lg",
-        "elevation": "elevation.sm"
+        "elevation": "elevation.sm",
+        "text": "color.semantic.light.text-default"
       },
-      "tailwind": "bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm"
     },
     "action": {
       "description": "ホバーで影が変わるインタラクティブカード",
@@ -40,9 +42,10 @@
         "bg": "color.semantic.light.bg-surface",
         "border": "color.semantic.light.border-default",
         "radius": "radius.lg",
-        "elevation": "elevation.sm"
+        "elevation": "elevation.sm",
+        "text": "color.semantic.light.text-default"
       },
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:shadow-md transition-shadow"
+      "tailwind": "bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow"
     },
     "link": {
       "description": "リンクカード（ホバーでボーダーがアクセントに）",
@@ -50,9 +53,10 @@
         "bg": "color.semantic.light.bg-surface",
         "border": "color.semantic.light.border-default",
         "radius": "radius.lg",
-        "elevation": "elevation.sm"
+        "elevation": "elevation.sm",
+        "text": "color.semantic.light.text-default"
       },
-      "tailwind": "bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:border-primary-300 transition-all"
+      "tailwind": "relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all"
     }
   },
   "sizes": {},
@@ -66,10 +70,13 @@
     "required": [
       "action / link は主アクションの操作要素（button / a）を内包する。カード面自体を操作要素にしない（RN: 面に accessibilityRole=\"button\" を付けない）",
       "面のクリック・タップはポインタ向けの近道。キーボード / スクリーンリーダーからの到達は内包した操作要素が担う",
-      "内包する操作要素が2つ以上ある場合、面のクリックはそのうち1つ（主アクション）と同じ遷移先にする"
+      "内包する操作要素が2つ以上ある場合、面のクリックはそのうち1つ（主アクション）と同じ遷移先にする",
+      "フォーカスを受ける内側のリンク・ボタンにfocus-visibleの枠を付ける。外枠のfocusRingはカード全体も強調したい場合に使う。"
     ],
-    "keyboard": [],
-    "focusRing": "focus-within:ring-2 focus-within:ring-primary-500/50"
+    "keyboard": [
+      "Tabで内側のリンクやボタンへ移動する。各操作にfocus-visibleの枠を付ける。カード全体にも枠を出す場合は、従来どおりfocusRingをカードの外枠に付ける。"
+    ],
+    "focusRing": "focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-blue-600 in-data-melta-card-theme:focus-within:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]"
   },
   "rules": [
     {
@@ -98,8 +105,10 @@
     }
   ],
   "htmlSample": {
-    "basic": "<div class=\"bg-white rounded-xl border border-slate-200 p-6 shadow-sm\"><h3 class=\"text-lg font-bold text-slate-900\">タイトル</h3><p class=\"text-base text-body mt-2\">内容</p></div>",
-    "media": "<div class=\"bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm\"><img src=\"...\" alt=\"\" class=\"w-full h-48 object-cover\"><div class=\"p-6\"><h3 class=\"text-lg font-bold text-slate-900\">タイトル</h3></div></div>"
+    "basic": "<div class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm\"><h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">タイトル</h3><p class=\"text-base mt-2\">内容</p></div>",
+    "media": "<div class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] overflow-hidden shadow-sm\"><img src=\"...\" alt=\"\" class=\"w-full h-48 object-cover\"><div class=\"p-6\"><h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">タイトル</h3></div></div>",
+    "link": "<article class=\"relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all\">\n  <h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">レビューの記録</h3>\n  <p class=\"mt-2\">前回のレビューで決めたことを確認できます。</p>\n  <a href=\"/reviews\" class=\"mt-6 inline-flex min-h-11 items-center underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]\">記録を読む</a>\n</article>",
+    "action": "<article class=\"bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow\">\n  <h3 class=\"text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]\">レビューの記録</h3>\n  <p class=\"mt-2\">前回のレビューで決めたことを確認できます。</p>\n  <button type=\"button\" class=\"mt-6 inline-flex min-h-11 items-center underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]\">履歴を開く</button>\n</article>"
   },
   "platformSemantics": {
     "elevation": "APP は製品テーマに合わせて影なしを明示選択できる。省略時は従来の影を維持する。影なし時は押下中も elevation.none のみを読み、sm/md を参照しない。影で押下を表せないため、action/link の押下は枠を primary-300 に変えて表す（web では link の hover に使う色。APP の影なしでは action の押下にも使う。recipe の elevationOptions.none.pressedStyle）。背景・余白と primaryAction の操作契約は維持する。"

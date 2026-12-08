@@ -185,17 +185,21 @@ components:
     backgroundColor: "{colors.neutral}"
   card-basic:
     backgroundColor: "#ffffff"
+    textColor: "#334155"
     rounded: "{rounded.lg}"
     padding: 24px
   card-media:
     backgroundColor: "#ffffff"
+    textColor: "#334155"
     rounded: "{rounded.lg}"
   card-action:
     backgroundColor: "#ffffff"
+    textColor: "#334155"
     rounded: "{rounded.lg}"
     padding: 24px
   card-link:
     backgroundColor: "#ffffff"
+    textColor: "#334155"
     rounded: "{rounded.lg}"
     padding: 24px
   checkbox-default:
@@ -490,7 +494,7 @@ tailwind.config = {
 ### コンポーネント
 
 ```
-カード             : bg-white rounded-xl border border-slate-200 p-6 shadow-sm
+カード             : bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm
 カードグリッド     : grid grid-cols-2 md:grid-cols-3 gap-6
 CTAボタン（M）     : inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-700 cursor-pointer
 CTAボタン（L）     : inline-flex items-center justify-center gap-2 h-12 px-6 text-[1rem] font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-700 cursor-pointer
@@ -510,6 +514,8 @@ Alert（Info）      : flex items-start gap-3 p-4 bg-primary-50 border border-pr
 テーブルヘッダ     : <th scope="col"> text-left py-3 px-4 text-xs font-medium text-slate-500 uppercase tracking-wider
 テーブルデータ行   : hover:bg-gray-50 transition-colors
 ```
+
+独自テーマとnpmの導入例は[Web Card の配色](#web-card-の配色)を参照する。
 
 ### ナビゲーション
 
@@ -596,6 +602,44 @@ MCP ツール `get_token` / `get_component` / `check_rule` / `check_html` / `get
 > 生成後は `check_html` に生成コード全体を渡して自己検証する（CI / hook と同一ロジック）。violations が空でも文脈依存の manual ルールは自動検査外（応答の coverage に明記される）。
 
 ---
+
+## Web Card の配色
+
+Tailwind CSS 4 で使う。下のHTMLを自分の画面に置くと、テーマ未設定時は白い面に濃色の文字が出る。
+
+```html
+<article class="relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all">
+  <h3 class="text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">レビューの記録</h3>
+  <p class="mt-2">前回のレビューで決めたことを確認できます。</p>
+  <a href="/reviews" class="mt-6 inline-flex min-h-11 items-center underline after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]">記録を読む</a>
+</article>
+```
+
+暗い面では、次の配色を親要素にまとめて指定する。Cardの親に `data-melta-card-theme="plum"` を付ける。この属性を付けた領域だけがテーマを読む。製品に既に配色一式がある場合は、親に `data-melta-card-theme` を付ければその色を使える。背景・本文・見出し・補助文字・境界・フォーカスを一緒に用意し、各変数に有効なCSSの色を指定する。暗い領域には `color-scheme: dark`、明るい領域には `color-scheme: light` を指定する。変数が欠けた場合は、この明暗に対応するMeltaの色を使う。
+
+```css
+[data-melta-card-theme="plum"] {
+  color-scheme: dark;
+  --bg-surface: #312442;
+  --text-heading: #fff5ff;
+  --text-default: #e7dbef;
+  --text-muted: #c5adcf;
+  --border-default: #665371;
+  --text-accent: #e8b5ff;
+}
+```
+
+補助文字には `text-slate-500 in-data-melta-card-theme:text-[color:var(--text-muted,light-dark(#64748b,#a3a3a3))]` を使う。Tabで内側のリンクやボタンへ移動し、フォーカス枠がカード面に対して見えることを確認する。通常文字と面は4.5対1以上、フォーカス枠と隣り合う色は3対1以上を目安にする。
+
+npmのJSONから実行時にクラスを取る場合は、そのファイルもTailwindの検出対象に加える。プロジェクト直下のCSSから `melta-ds-mcp` を使う例を示す。CSSを別の場所に置く場合はそこからの相対パスに直す。
+
+```css
+@import "tailwindcss";
+@source "./node_modules/melta-ds-mcp/design/contracts/recipes/web/card.recipe.json";
+@source "./node_modules/melta-ds-mcp/design/contracts/components/card.contract.json";
+```
+
+`melta-contracts` 単体を使う場合は、それぞれ `./node_modules/melta-contracts/recipes/web/card.recipe.json` と `./node_modules/melta-contracts/components/card.contract.json` を指定する。既存画面ではカードの面と、内側の見出し・本文・操作のクラスをセットで移行する。リンクが一つのカードでは擬似要素でタップ領域を面全体に広げられる。複数の操作を置くときは `after:absolute after:inset-0` を外す。
 
 ## Theme
 
