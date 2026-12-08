@@ -25,6 +25,7 @@
 |------|---------|
 | デザイン仕様（Quick Ref 含む） | `DESIGN.md` |
 | 作業手順 | `AGENTS.md`（本ファイル） |
+| 改善に着手するとき | [変更の進め方](./CONTRIBUTING.md#変更の進め方)を読み、利用先固有の調整かMeltaの共通仕様かを判断する |
 | SSOT 宣言 | `design/authority.md` |
 | loop / pipeline 自動化の統治原則 | `docs/melta-loop-playbook.md` |
 
