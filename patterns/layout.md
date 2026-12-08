@@ -39,15 +39,15 @@
 
 ```html
 <div class="flex items-center justify-between mb-8">
-  <div>
-    <h1 class="text-3xl font-bold text-slate-900">ページタイトル</h1>
-    <p class="mt-1 text-base text-body">ページの説明</p>
+  <div class="grid gap-2">
+    <h1 class="text-3xl font-bold text-slate-900">請求書</h1>
+    <p class="text-base text-body">過去12か月分の請求書を表示しています。</p>
   </div>
   <div class="flex items-center gap-3">
-    <button class="h-10 px-4 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors">
+    <button class="relative after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 h-10 px-4 text-sm font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors">
       エクスポート
     </button>
-    <button class="h-10 px-4 text-sm font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
+    <button class="relative after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 h-10 px-4 text-sm font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
       新規作成
     </button>
   </div>
@@ -57,8 +57,8 @@
 ### ルール
 
 - ページタイトルは `text-3xl font-bold text-slate-900`
-- 説明テキストは `mt-1 text-base text-body`
-- アクションボタンは右寄せ
+- 短い補足文が必要な場合はタイトルと `grid gap-2` でまとめ、8px空ける。[DESIGN.md のレイアウト](../DESIGN.md#レイアウト)
+- アクションボタンは右寄せ。この作例では、既存の [BTN_MIN_TAP_TARGET](../design/contracts/rules.json) に従い、テキストボタンのタップ領域を縦44pxに広げている。
 - ヘッダー下のマージンは `mb-8`
 
 ---
@@ -69,8 +69,10 @@
 
 ```html
 <section class="mt-10">
-  <h2 class="text-2xl font-semibold text-slate-900">セクションタイトル</h2>
-  <p class="mt-1 text-base text-body">セクションの説明</p>
+  <div class="grid gap-2">
+    <h2 class="text-2xl font-semibold text-slate-900">メール通知</h2>
+    <p class="text-base text-body">変更は次回の配信から適用されます。</p>
+  </div>
   <div class="mt-6">
     <!-- セクションコンテンツ -->
   </div>
@@ -81,7 +83,7 @@
 
 - セクション間マージン: `mt-10` 〜 `mt-14`
 - セクション見出し: `text-2xl font-semibold text-slate-900`
-- 見出しとコンテンツの間: `mt-6`
+- 見出しグループと続くコンテンツの間は `mt-6` の24pxを標準とする。
 
 ---
 
