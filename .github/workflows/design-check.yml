@@ -108,7 +108,7 @@ jobs:
         run: npm run check:pack -- --require-network
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
@@ -131,7 +131,7 @@ jobs:
     # fail し続けていた（#14。continue-on-error で non-blocking だったため 2 か月気づかれず）。
     # Host-Reset Defense で塞いだ 2026-09-07（#17）から required
     # （docs/lint-and-reset-vrt-adoption-plan.md V1 の昇格条件をクローズ）
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
