@@ -42,6 +42,7 @@ test("部品の宣言内の直書きを検出し、宣言単位で位置を返�
     "border: blue solid thin", "background-image: linear-gradient(red, var(--ink))",
     "padding: var(--space, calc(1px + var(--size)))", "margin: 2PX !important",
     "border-spacing: 0 8px", "-webkit-margin-start: 8px", "-webkit-box-shadow: 0 1px 2px black",
+    "-webkit-border-start: 1px solid red",
   ]) {
     const result = check(`@media (min-width: 40rem) {\n.x { ${declaration} }\n}`);
     expect(result.passed, declaration).toBe(false);
@@ -181,6 +182,8 @@ test("部品内の別名をたどり、フォントと色成分の直書きを�
   ]);
   expect(check(".x { --w: 700; font-weight: var(--size, var(--w)) }").passed).toBe(false);
   expect(check(".x { --a: var(--b); --b: var(--a); font-weight: var(--a) }").violations).toEqual([]);
+  // 上書きのために空けておいた変数は、値を直書きしたことにならない。
+  expect(check(".x { --face: ; font-family: var(--face) }").violations).toEqual([]);
 });
 
 test("フォント一括指定と色のカンマ記法はトークンを組み合わせて使える", () => {
@@ -202,12 +205,31 @@ test("フォント一括指定と色のカンマ記法はトークンを組み�
     "color: rgba(var(--r), var(--g), var(--b), 35%)",
     "color: rgb(var(--r), var(--g), var(--b))",
     "color: color(display-p3 var(--local) / .5)", "color: color(var(--local))",
+    "--overlay: var(--rgb), .5; color: rgba(var(--overlay))", "--overlay: var(--local) / .5; color: rgb(var(--overlay))",
   ]) expect(lint(decl).violations, decl).toEqual([]);
   for (const decl of [
     "font: 700 var(--s)/var(--lh) var(--f)", "font: var(--w) var(--s)/var(--lh) Arial",
-    "color: rgba(10, 20, 30, .5)", "color: rgb(var(--r), var(--g), 0)",
+    "color: rgba(10, 20, 30, .5)", "color: rgb(var(--r), var(--g), 0)", "color: rgb(10, var(--g), var(--b))",
     "color: rgba(var(--local, 255 0 0), .5)",
     "color: color(display-p3 var(--r) 0 0)", "color: color(srgb 1 0 0)",
+    "--overlay: 10, 20, 30, .5; color: rgba(var(--overlay))", "--overlay: 10 20 30 / .5; color: rgb(var(--overlay))",
+  ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
+});
+
+test("色成分はトークンから計算でき、計算の元になる成分の直書きは見逃さない", () => {
+  const tokens = { file: "tokens.css", css: ":root { --h: 210; --s: 50%; --l: 40%; --step: 5% }" };
+  const lint = (decl: string) =>
+    lintCssTokens({ themes: [tokens], components: [{ file: "card.css", css: `.card { ${decl} }` }] });
+  for (const decl of [
+    "color: hsl(var(--h) var(--s) calc(var(--l) * .9))", "color: hsl(var(--h), var(--s), calc(var(--l) + var(--step)))",
+    "color: hsla(calc(var(--h) - 5deg), calc(var(--s) + 10%), min(var(--l) + 5%, 90%), .5)",
+    "--dark: calc(var(--l) - 10%); color: hsl(var(--h) var(--s) var(--dark))",
+    "color: hsl(var(--h) var(--s) calc(var(--l) - var(--step, 5%)))",
+  ]) expect(lint(decl).violations, decl).toEqual([]);
+  for (const decl of [
+    "color: hsl(var(--h) var(--s) 40%)", "color: hsl(var(--h) var(--s) calc(40% - 5%))",
+    "color: hsl(210, 50%, calc(var(--l) + 5%))", "color: hsl(var(--h) var(--s) calc(var(--l, 40%) * .9))",
+    "--light: 60%; color: hsl(var(--h) var(--s) calc(var(--light) - 5%))",
   ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
 
@@ -220,14 +242,15 @@ test("var() の代替値は、その場所に直接書く値と同じ条件で�
     "font-size: max(var(--s), var(--s, calc(var(--s) * 1.25)))",
     "--title: var(--s, calc(var(--s) * 1.25)); font-size: var(--title)",
     "font-family: var(--f, var(--f), var(--f))", "font: var(--f, var(--w) var(--s)/var(--lh) var(--f))",
-    "color: rgb(var(--rgb, var(--r) var(--r) var(--r)) / .5)",
+    "color: rgb(var(--rgb, var(--r) var(--r) var(--r)) / .5)", "color: rgb(var(--rgb, var(--rgb) / .5))",
+    "color: rgba(var(--rgb, var(--r), var(--r), var(--r), .5))", "color: rgb(var(--rgb, from var(--ink) r g b / .5))",
     "color: rgb(from var(--ink, currentColor) r g b / .5)", "color: rgb(from var(--ink) var(--r, r) g b)",
   ]) expect(lint(decl).violations, decl).toEqual([]);
   for (const decl of [
     "font-size: var(--s, 14px)", "font-size: var(--s, calc(var(--s) + 1rem))", "font-size: var(--s, calc(1 * 2))",
     "--title: var(--s, 1.25em); font-size: var(--title)",
     "font-weight: var(--w, 700)", "font-family: var(--f, var(--f), Arial)", "font: var(--f, var(--w) 1rem var(--f))",
-    "color: rgb(var(--rgb, var(--r) 0 0) / .5)",
+    "color: rgb(var(--rgb, var(--r) 0 0) / .5)", "color: rgb(var(--rgb, 1 2 3 / .5))", "color: rgba(var(--rgb, 1, 2, 3, .5))",
     "color: rgb(from var(--ink, #fff) r g b / .5)", "color: rgb(from var(--ink) var(--r, 255) g b)",
   ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
