@@ -6,6 +6,7 @@
  *   melta-lint <file...>                                 # npm 消費者（dist/cli/lint-generated.js = bin）
  *   melta-lint "src/**\/*.tsx"                           # glob は呼び出し側 shell で展開
  *   npm run design:lint-generated -- <file...>           # このリポジトリ（scripts/design/lint-generated.ts の shim 経由）
+ *   melta-lint --css --theme theme.css article.css       # 部品 CSS のトークン検査（本体は lint-css.ts）
  *
  * design:check（contract の自己整合）と違い、こちらは「実際に生成された
  * .html/.tsx/.jsx/.vue」を単一 lint API（src/utils/lint.ts の lint()）に通す。
@@ -254,7 +255,8 @@ function main(): void {
 
   if (fileArgs.length === 0) {
     console.error(
-      "usage: melta-lint [--hook|--baseline <json>|--baseline-write <json>] <file.html|tsx|jsx|vue ...>"
+      "usage: melta-lint [--hook|--baseline <json>|--baseline-write <json>] <file.html|tsx|jsx|vue ...>\n" +
+        "       melta-lint --css [--theme theme.css] [--external=--name] component.css ..."
     );
     process.exit(2);
   }
@@ -378,4 +380,13 @@ function main(): void {
   process.exit(errorCount > 0 ? 1 : 0);
 }
 
-main();
+// CSS は複数ファイルをまとめて検査する。通常の lint・hook に CSS パーサを読み込まない。
+if (process.argv[2] === "--css") {
+  const { runCssLint } = await import("./lint-css.js");
+  process.exitCode = runCssLint(process.argv.slice(3));
+} else if (process.argv.slice(2).some(arg => /^--(?:css|theme|external)(?:=|$)/.test(arg))) {
+  console.error("CSS 検査は melta-lint --css で開始してください。");
+  process.exitCode = 2;
+} else {
+  main();
+}

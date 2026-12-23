@@ -1,0 +1,30 @@
+/* focusRouteStart が移動した非操作要素だけが対象。子のリンクや入力欄には適用しない。 */
+:is(h1, h2, h3, h4, h5, h6, nav)[tabindex="-1"][data-melta-route-focus]:focus:not([data-melta-route-focus="outline"]) {
+  outline: none;
+}
+
+[tabindex="-1"][data-melta-route-focus="outline"]:focus {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+:is([data-melta-route-focus="keyboard"]:focus, [data-melta-route-focus="auto"]:focus-visible) {
+  /* 画面幅に応じて position が static に変わっても、目印の配置基準を保つ。 */
+  contain: layout;
+}
+
+:is([data-melta-route-focus="keyboard"]:focus, [data-melta-route-focus="auto"]:focus-visible)::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset-block: 0.15em;
+  /* 見出し自身が省略表示でも切れないように、内側に描く。 */
+  inset-inline-start: 0;
+  border-inline-start: 0.25rem solid currentColor;
+}
+
+@media (forced-colors: active) {
+  [data-melta-route-focus]:focus::before {
+    border-inline-start-color: CanvasText;
+  }
+}

@@ -41,6 +41,7 @@ const rules = JSON.parse(readFileSync(require.resolve("melta-contracts/rules"), 
 - **`melta-ds-mcp/lint-core`**（1.5.0 で `exports` に明示）: `lintSource(source)` は **class lint + html-attr lint まで**で、**composition lint は含まない**。`lintSource()` の `[]` は「class / html-attr の違反なし」であって「CI と同じ判定で違反なし」ではない。互換のため残す。新しく組み込むなら `melta-ds-mcp/lint` を使う
   - 以前この行は「CI / hook / MCP check_html と同一の lint ロジック」と書いていたが誤り（2026-08-17 訂正）
   - **解決（2026-10-10、npm では 1.9.0 から）**: 2026-08-17 に「未解決」として記録した、npm 経路の消費者が composition 込みの単一 API を持てない状態は `melta-ds-mcp/lint` で解消した。`lint()` と `check_html` の判定一致は `tests/lint.spec.ts` が、配布物の `lint()` と `melta-lint` が composition 違反を返すことは `npm run check:pack` が検査する
+- **Web で選んで使える機能**　`melta-ds-mcp/lint-css` と `melta-lint --css` はテーマと部品の CSS をまとめて検査する。`melta-ds-mcp/route-focus` と `melta-ds-mcp/route-focus.css` は SPA の画面移動に使う。[導入例と検査範囲](../DESIGN.md#web-のトークン検査と画面遷移)を参照。ブラウザ側は Node の lint に依存しない。
 - **互換 passthrough**: `melta-ds-mcp/dist/*` / `melta-ds-mcp/design/*` / `melta-ds-mcp/metadata/*` の deep import は pattern で維持する。予告なく壊さない
 - **bare import は非サポート**: `import "melta-ds-mcp"` は entry ではない。`dist/index.js` は import しただけで stdio サーバーが起動する CLI entry であり、公開 API にしない。利用は `npx melta-ds-mcp`（MCP サーバー）か上記 subpath 経由
 - 解決経路は実際の Node 解決器で `tests/package-exports.spec.ts` が固定する
@@ -194,8 +195,8 @@ npm 上の 1.4.0 が古い contracts を同梱したまま stale 化した事故
 1. `npm pack` した tarball を展開
 2. registry の `melta-contracts` version とリポの contracts version を同期検査（registry が先行 = リポが stale なら fail、リポが先行なら「contracts を先に publish せよ」の warn、取得不能なら warn 継続）
 3. 同梱スキーマ 3 種の存在と JSON parse
-4. tmp consumer に `npm install <tarball>` して、公開 entry と互換 passthrough の**両 specifier**で lint が発火するか確認。あわせて `melta-ds-mcp/lint` の `lint()` がネスト modal（composition 違反）を検出するか確認
-5. consumer の `node_modules/.bin/melta-lint` を node だけで起動し、ネスト modal で exit 1、違反なしで exit 0、`--hook` で block の JSON を返すか確認
+4. tmp consumer に `npm install <tarball>` して、公開 entry と互換 passthrough の**両 specifier**で lint が発火するか確認。あわせて `melta-ds-mcp/lint` の `lint()` がネスト modal（composition 違反）を検出するか確認。Web 向けの `lint-css` / `route-focus` / `route-focus.css` も読み込む
+5. consumer の `node_modules/.bin/melta-lint` を node だけで起動し、ネスト modal で exit 1、違反なしで exit 0、`--hook` で block の JSON を返すか確認。`--css` は未定義の変数で exit 1 を返すか確認
 
 あわせて `prepack` が `npm run build` を強制するため、dist の作り忘れによる空配布も起きない。
 
