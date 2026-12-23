@@ -603,7 +603,7 @@ MCP ツール `get_token` / `get_component` / `check_rule` / `check_html` / `get
 
 ---
 
-## Web のトークン検査
+## Web のトークン検査と画面遷移
 
 必要な機能だけを選んで使える。既存の HTML 検査、MCP、フックに設定を追加する必要はない。
 
@@ -630,6 +630,35 @@ const { passed, violations } = lintCssTokens({
 ```
 
 Node API は入力不備で例外を投げる。各違反にはファイル名、宣言の行と列、プロパティ、種類、該当する値が入る。宣言を調べる静的検査なので、変数の有効範囲、循環参照、定義済みトークンの選び間違いはブラウザで確認する。
+
+### SPA の遷移後にフォーカスを移す
+
+画面の先頭にある見出しに `<h1 class="route-start" id="title" tabindex="-1">記事</h1>` のように指定する。戻るリンクが先にある画面は、短い `nav` に `aria-label` か `aria-labelledby` と `tabindex="-1"` を付ける。本文全体の `main` は対象にしない。
+
+目印には対象の `::before` を使う。装飾で使用中の要素は避け、テーマの余白（例は 0.75rem）を通常時から行頭側に確保する。目印の配置基準は対象自身にする。位置指定のない見出しには `position: relative` を付ける。`sticky` などの指定があれば維持する。遷移時に `static` なら、キーボードでは移動先の内側に枠を表示する。目印の表示中は `contain: layout` で、画面幅が変わっても縦線が対象の内側に収まるようにする。固定表示の要素はこの見出しや `nav` の外に置く。
+
+```css
+.route-start {
+  position: relative;
+  padding-inline-start: var(--space);
+}
+```
+
+```js
+import { focusRouteStart, routeOriginFromClick } from "melta-ds-mcp/route-focus";
+import "melta-ds-mcp/route-focus.css";
+
+// アプリのルーターが新しい画面を描き終えた時点で呼び出す関数を返す。
+function onRouteClick(event) {
+  const origin = routeOriginFromClick(event);
+  return () => focusRouteStart(document.getElementById("title"), { origin });
+}
+```
+
+- `routeOriginFromClick` には遷移を始めるリンクやボタンの元の `click` イベント（React なら `event.nativeEvent`）を渡す。キーボード操作でもクリック回数が 1 になることがあるため、ポインターの種類を優先する。
+- `pointer` はクリック・タップ後に Shift を押しても見出しに線を出さない。`keyboard` は移動先の横に目印を表示する。履歴移動など起点が不明なときは既定の `auto` でブラウザの `:focus-visible` に従う。次の Tab でリンクやボタンに移ると、通常の枠が見える。
+- 初期表示、キャンセルした遷移、別の操作やダイアログがフォーカスを受け取った後には呼ばない。履歴復元時は既存のフォーカスとスクロール位置を優先する。既定は `preventScroll: true`。スキップリンクで表示位置も移すときは `false` を指定する。通常のリンクや操作部品には各画面の `:focus-visible` を残し、`box-shadow` で描く枠は操作部品に限定する。
+- 戻り値は移動先がフォーカスを受け取れたかを表す。操作方法は遷移ごとに記録し、以前の画面から引き継がない。操作部品を含めて一律にフォーカス枠を消さない。
 
 ---
 

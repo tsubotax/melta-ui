@@ -28,6 +28,8 @@
   "exports": {
     "./lint": "./dist/utils/lint.js",
     "./lint-css": "./dist/web/css-tokens.js",
+    "./route-focus": "./dist/web/route-focus.js",
+    "./route-focus.css": "./web/route-focus.css",
     "./lint-core": "./dist/utils/lint-core.js",
     "./package.json": "./package.json",
     "./dist/*": "./dist/*",
@@ -36,6 +38,7 @@
   },
   "files": [
     "dist",
+    "web/route-focus.css",
     "design/contracts/tokens.json",
     "design/contracts/tokens.dtcg.json",
     "design/contracts/rules.json",

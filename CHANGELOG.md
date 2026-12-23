@@ -5,6 +5,7 @@
 ### Added
 
 - Web の部品 CSS で値の直書きや未定義の変数を検出する `melta-lint --css` と `melta-ds-mcp/lint-css` を追加した。
+- SPA の画面遷移後に、入力方法に応じて移動先の目印を出し分ける `melta-ds-mcp/route-focus` と専用 CSS を追加した。
 - CSS の検査に使う `postcss`・`postcss-value-parser`・`color-name` を `melta-ds-mcp` の実行時の依存に追加した。
 
 ## [1.10.0] - 2026-12-08

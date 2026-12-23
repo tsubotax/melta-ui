@@ -18,6 +18,8 @@ const STUB_FILES = [
   "dist/index.js",
   "dist/utils/lint.js",
   "dist/web/css-tokens.js",
+  "dist/web/route-focus.js",
+  "web/route-focus.css",
   "dist/utils/lint-core.js",
   "dist/utils/loader.js",
   "design/contracts/tokens.json",
@@ -71,6 +73,8 @@ test.describe("npm 配布の exports map", () => {
         // 公開 entry。lint は composition 込みの単一 API（1.9.0）、lint-core は互換のため残す
         ["melta-ds-mcp/lint", "dist/utils/lint.js"],
         ["melta-ds-mcp/lint-css", "dist/web/css-tokens.js"],
+        ["melta-ds-mcp/route-focus", "dist/web/route-focus.js"],
+        ["melta-ds-mcp/route-focus.css", "web/route-focus.css"],
         ["melta-ds-mcp/lint-core", "dist/utils/lint-core.js"],
         ["melta-ds-mcp/package.json", "package.json"],
         // 既存の deep import（exports 新設で壊してはいけない経路）

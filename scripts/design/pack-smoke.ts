@@ -16,7 +16,7 @@
  *    互換 passthrough（melta-ds-mcp/dist/utils/lint-core.js）の両 specifier で lint が動く。
  *    あわせて主の公開 entry（melta-ds-mcp/lint）の lint() が composition 違反を返すこと、
  *    bin（melta-lint）が node だけで起動し CI gate / hook と同じ判定を返すことを確かめる
- * 5. Web 向けの entry（lint-css）を consumer から読み込め、
+ * 5. Web 向けの entry（lint-css / route-focus / route-focus.css）を consumer から読み込め、
  *    melta-lint --css が未定義の変数で exit 1 を返す
  *
  * 罠メモ: pipefail 下で「長い出力 | grep」は SIGPIPE 141 で誤失敗するため、
@@ -259,8 +259,12 @@ async function main(): Promise<void> {
       `import { lintSource as viaDeepImport } from "melta-ds-mcp/dist/utils/lint-core.js";\n` +
       `import { lint } from "melta-ds-mcp/lint";\n` +
       `import { lintCssTokens } from "melta-ds-mcp/lint-css";\n` +
+      `import { focusRouteStart } from "melta-ds-mcp/route-focus";\n` +
+      `import { readFileSync } from "node:fs";\n` +
+      `const style = readFileSync(new URL(import.meta.resolve("melta-ds-mcp/route-focus.css")), "utf8");\n` +
       `const direct = lintCssTokens({ components: [{ file: "app.css", css: ".item { gap: 12px }" }] });\n` +
       `if (direct.passed || direct.violations[0]?.kind !== "literal") throw Error("lint-css");\n` +
+      `if (focusRouteStart(null) !== false || !style.includes("data-melta-route-focus")) throw Error("route-focus");\n` +
       `const html = ${JSON.stringify(LINT_SAMPLE)};\n` +
       `const nested = ${JSON.stringify(COMPOSITION_SAMPLE)};\n` +
       `const rule = ${JSON.stringify(COMPOSITION_RULE)};\n` +
@@ -310,7 +314,7 @@ async function main(): Promise<void> {
   }
 
   // 読み込みか判定に失敗すると probe が例外で落ち、ここまで来ない
-  ok("melta-ds-mcp/lint-css を読み込み、直書きを検出");
+  ok("melta-ds-mcp/lint-css・route-focus・route-focus.css を読み込み、lint-css が直書きを検出");
 
   // 主の公開 entry。npm 経路の消費者が check_html / CI / hook と同じ判定（composition 込み）を持てること
   if (counts.lintSourceComposition > 0) {
