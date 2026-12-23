@@ -7,6 +7,11 @@
 - Web の部品 CSS で値の直書きや未定義の変数を検出する `melta-lint --css` と `melta-ds-mcp/lint-css` を追加した。
 - SPA の画面遷移後に、入力方法に応じて移動先の目印を出し分ける `melta-ds-mcp/route-focus` と専用 CSS を追加した。
 - CSS の検査に使う `postcss`・`postcss-value-parser`・`color-name` を `melta-ds-mcp` の実行時の依存に追加した。
+- `patterns/layout.md` に、外枠の中央に読む列を置く記事ページの見本を追加した。
+
+### Changed
+
+- ページ幅の決まりを「1サイト内では全ページ同一幅」から、外枠を1サイト内で揃え、中身を画面の目的に合わせて割る形に改めた。基準値は外枠70rem、読む列・入力欄40rem、操作する列24rem、2列の間隔6rem。`DESIGN.md` の `max-w-[1042px]` をこの4つに置き換えた。サイドバー付きのアプリ画面の幅は変えていない。ショーケースの「コンテンツ幅」の表は、用途の書き方を `patterns/layout.md` に揃えた。
 
 ## [1.10.0] - 2026-12-08
 
