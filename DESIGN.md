@@ -596,6 +596,36 @@ MCP ツール `get_token` / `get_component` / `check_rule` / `check_html` / `get
 
 ---
 
+## Web のトークン検査
+
+必要な機能だけを選んで使える。既存の HTML 検査、MCP、フックに設定を追加する必要はない。
+
+### CSS のトークン検査
+
+`melta-ds-mcp` を依存に入れたプロジェクトで、テーマと部品の CSS をまとめて検査する。
+
+```sh
+npx melta-lint --css --theme tokens.css --theme theme.css article.css controls.css
+```
+
+- 値を定義するファイルだけに `--theme` を付ける。指定したファイル全体で直接値を許可する。部品側にある余白・角丸・カスタムプロパティの px と rem、色の直書き、フォントの直接指定（`font`、`font-size`、`font-weight`、`font-family`）を報告する。線幅、角丸などの比率、`currentColor`、`transparent`、システム色は使える。文字サイズは `120%` や `1.25em` も直接指定に含む。`@font-face` の定義、`calc(var(--size) * 1.25)` や `rgb(var(--channels) / .5)` のような計算も許可する。文字サイズの式では単位なしの倍率を変数にでき、`clamp()` の中でも `calc()` を使える。
+- フォントや色成分に部品内の変数を使うときは、別名をたどって値の定義元を検査する。`font: var(--weight) var(--size)/var(--leading) var(--family)` や `rgba(var(--channels), .5)` のようにトークンを組み合わせて指定できる。相対色は `rgb(from var(--ink) r g b / .5)` のように元の色成分や変数を使う。元の色には `currentColor` とシステム色も使える。`255 0 0` のように成分を直接指定すると違反になる。
+- テーマを含む入力全体から変数の定義（`@property` を含む）を集める。`var()` 内の未定義名は代替値があっても報告する。`@import` 先は自動で読み込まない。参照元からの相対パスで解決できるファイルをすべて渡す。部品ファイルにはそれぞれ 1 件以上の宣言が要る。`@import` だけで構成したファイルは例外だが、全体では部品の宣言が 1 件以上必要。`@apply` は宣言に数えない。パッケージの別名や外部 URL を使う場合は、読み込みを解決した後の CSS を渡す。JS などから供給する名前だけを `--external=--progress` のように個別に指定できる。
+- 終了コードは合格が 0、違反が 1、ファイル不足・重複・パースエラーなどが 2。`--css` は最初の引数に置く。CI ではマークアップの検査と別に実行する。
+
+```js
+import { lintCssTokens } from "melta-ds-mcp/lint-css";
+
+const { passed, violations } = lintCssTokens({
+  themes: [{ file: "tokens.css", css: ":root { --space: .75rem }" }],
+  components: [{ file: "article.css", css: ".byline { margin-top: var(--space) }" }],
+});
+```
+
+Node API は入力不備で例外を投げる。各違反にはファイル名、宣言の行と列、プロパティ、種類、該当する値が入る。宣言を調べる静的検査なので、変数の有効範囲、循環参照、定義済みトークンの選び間違いはブラウザで確認する。
+
+---
+
 ## Web Card の配色
 
 Tailwind CSS 4 で使う。下のHTMLを自分の画面に置くと、テーマ未設定時は白い面に濃色の文字が出る。

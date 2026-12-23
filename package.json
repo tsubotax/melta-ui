@@ -27,6 +27,7 @@
   },
   "exports": {
     "./lint": "./dist/utils/lint.js",
+    "./lint-css": "./dist/web/css-tokens.js",
     "./lint-core": "./dist/utils/lint-core.js",
     "./package.json": "./package.json",
     "./dist/*": "./dist/*",
@@ -77,12 +78,16 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.0.0",
-    "node-html-parser": "^7.1.0"
+    "color-name": "^2.1.1",
+    "node-html-parser": "^7.1.0",
+    "postcss": "^8.5.28",
+    "postcss-value-parser": "^4.2.0"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "^0.87.0",
     "@axe-core/playwright": "^4.11.1",
     "@playwright/test": "^1.59.1",
+    "@types/color-name": "^2.0.0",
     "@types/node": "^25.3.3",
     "@types/pixelmatch": "^5.2.6",
     "@types/pngjs": "^6.0.5",

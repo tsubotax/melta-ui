@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Web の部品 CSS で値の直書きや未定義の変数を検出する `melta-lint --css` と `melta-ds-mcp/lint-css` を追加した。
+- CSS の検査に使う `postcss`・`postcss-value-parser`・`color-name` を `melta-ds-mcp` の実行時の依存に追加した。
+
 ## [1.10.0] - 2026-12-08
 
 ### Changed
