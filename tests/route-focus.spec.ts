@@ -286,7 +286,8 @@ test("表示されない移動先やフォーカスを受け取れない要素�
     const results = [window.move("plan")];
     // tabindex は外すとフォーカスできなくなるので最後に試す。
     for (const [attr, value] of [
-      ["aria-hidden", "true"], ["inert", "true"], ["hidden", "true"], ["role", "button"], ["style", "display: none"], ["tabindex", "0"],
+      ["aria-hidden", "true"], ["inert", "true"], ["hidden", "true"], ["role", "button"], ["role", "navigation"],
+      ["style", "display: none"], ["tabindex", "0"],
     ]) {
       title.setAttribute(attr, value);
       results.push(window.move("title"));
@@ -294,9 +295,20 @@ test("表示されない移動先やフォーカスを受け取れない要素�
     }
     return results;
   });
-  expect(moved).toEqual([false, false, false, false, false, false, false]);
+  expect(moved).toEqual(Array(8).fill(false));
   await expect(page.locator("[data-melta-route-focus]")).toHaveCount(0);
   await expect(page.locator("#show")).toBeFocused();
+});
+
+test("要素本来の役割を明示した見出しと nav には移動できる", async ({ page }) => {
+  await page.evaluate(() => {
+    document.getElementById("title")!.setAttribute("role", "heading");
+    document.getElementById("plan")!.setAttribute("role", "navigation");
+  });
+  for (const id of ["title", "plan"]) {
+    expect(await page.evaluate(id => window.move(id, { origin: "keyboard" }), id)).toBe(true);
+    await expectStart(page, id, true);
+  }
 });
 
 test.describe("タッチ操作", () => {

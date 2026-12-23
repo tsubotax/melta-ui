@@ -48,6 +48,11 @@ test("部品の宣言内の直書きを検出し、宣言単位で位置を返�
     ]);
   }
   expect(check("@keyframes blink { from { fill: #febc11 } }").violations).toHaveLength(1);
+  // 色のプロパティでなくても、グラデーションの中の色名は直書きになる。
+  for (const value of ["linear-gradient(black, transparent)", "url(a.svg), radial-gradient(circle, White, transparent)"]) {
+    expect(check(`.x { mask: ${value} }`).violations.map(v => v.kind), value).toEqual(["literal"]);
+  }
+  expect(check(".x { mask-image: linear-gradient(currentColor, transparent) }").passed).toBe(true);
 });
 
 test("テーマと部品をまたいで変数を照合し、代替値にある未定義名も報告する", () => {
@@ -73,6 +78,11 @@ test("1ファイルでも空の部品や指定漏れの @import があれば合�
   const page = { ...first, css: `@import "./index.css"; ${first.css}` };
   expect(lintCssTokens({ components: [page, index, second] }).violations.map(v => v.file)).toEqual(["parts.css"]);
   expect(() => lintCssTokens({ components: [{ ...index, css: '@import "./index.css";' }] })).toThrow();
+  // 読み込み順を決める文は @import と並べられる。宣言のないルールは、@import があっても検査したことにしない。
+  const ordered = { ...index, css: `@charset "utf-8"; /* 順序 */ @layer base, items; ${index.css}` };
+  expect(lintCssTokens({ components: [ordered, second] }).violations.map(v => v.file)).toEqual(["parts.css"]);
+  const applied = { ...index, css: `${index.css} .page { @apply p-4 }` };
+  expect(() => lintCssTokens({ components: [applied, second] })).toThrow(/index\.css/);
   for (const path of ['"../parts.css"', "url(../parts.css)", 'url("../parts.css") layer(items)']) {
     const page = { ...first, css: `@import ${path}; ${first.css}` };
     expect(() => lintCssTokens({ components: [page] })).toThrow(/parts\.css/);
@@ -111,18 +121,20 @@ test("相対色は元の成分とトークンを許可し、成分の直書き�
     "rgb(from currentColor 255 0 0)", "rgb(from Red r g b)", "rgb(from #fff r g b)",
   ]) expect(check(`.x { color: ${color} }`).violations.map(v => v.kind), color).toEqual(["literal"]);
   // 色名を調べないプロパティでも、元の色の直書きは関数の中で見つける。
-  expect(check(".x { mask-image: linear-gradient(rgb(from red r g b / .5), transparent) }").passed).toBe(false);
+  expect(check(".x { -webkit-box-shadow: 0 1px rgb(from red r g b / .5) }").passed).toBe(false);
   expect(check(".x { --red: 255; color: rgb(from var(--ink) var(--red) g b) }")
     .violations.map(v => v.property)).toEqual(["--red"]);
 });
 
 test("数式の倍率は別名と入れ子を許し、フォントの直書きは区別する", () => {
   expect(check(`.x {
-    --ratio: 1.25; --scale: var(--ratio);
+    --ratio: 1.25; --scale: var(--ratio); --step: var(--ratio, 1);
     font-size: calc(var(--size) * var(--scale));
     font-size: clamp(var(--space), calc(var(--size) * 1.25), var(--size));
     font-size: calc((var(--size) * var(--scale)));
     font-size: min(var(--size)*var(--scale), var(--space));
+    font-size: calc(var(--size) * var(--scale, 1));
+    font-size: calc(var(--size) * var(--step));
   }`).violations).toEqual([]);
   expect(check(`.x {
     --value: 700; --alias: var(--value);
@@ -134,6 +146,7 @@ test("数式の倍率は別名と入れ子を許し、フォントの直書き�
     "font-size: clamp(var(--space), calc(2 * 1rem), var(--size))",
     "font-size: calc(var(--size) * var(--scale)); --scale: 12px",
     "font-size: max(var(--size), var(--min)); --min: 1.25em",
+    "font-size: calc(var(--size) * var(--red-channel, 1.25em))", "font-size: var(--size, 1)",
   ]) expect(check(`.x { ${decl} }`).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
 
@@ -186,11 +199,13 @@ test("フォント一括指定と色のカンマ記法はトークンを組み�
     "color: rgba(var(--local), .5)",
     "color: rgba(var(--r), var(--g), var(--b), 35%)",
     "color: rgb(var(--r), var(--g), var(--b))",
+    "color: color(display-p3 var(--local) / .5)", "color: color(var(--local))",
   ]) expect(lint(decl).violations, decl).toEqual([]);
   for (const decl of [
     "font: 700 var(--s)/var(--lh) var(--f)", "font: var(--w) var(--s)/var(--lh) Arial",
     "color: rgba(10, 20, 30, .5)", "color: rgb(var(--r), var(--g), 0)",
     "color: rgba(var(--local, 255 0 0), .5)",
+    "color: color(display-p3 var(--r) 0 0)", "color: color(srgb 1 0 0)",
   ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
 

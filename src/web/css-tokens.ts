@@ -44,13 +44,18 @@ function significant(nodes: parse.Node[]) {
   return nodes.filter(n => n.type !== "space" && n.type !== "comment");
 }
 
-// 有効な var() の参照名を集める。代替値にも部品内の別名を使える。
-function tokenValue(node: parse.Node | undefined, refs?: Set<string>): boolean {
+function isNumber(node: parse.Node) {
+  return node.type === "word" && Number.isFinite(Number(node.value));
+}
+
+// 有効な var() の参照名を集める。代替値にも部品内の別名を使える。倍率なら単位なしの数値も代替値にできる。
+function tokenValue(node: parse.Node | undefined, refs?: Set<string>, ratio = false): boolean {
   if (node?.type !== "function" || node.value.toLowerCase() !== "var") return false;
   const args = significant(node.nodes);
   if (args[0]?.type !== "word") return false;
   refs?.add(args[0].value);
-  return args.length === 1 || (args.length === 3 && tokenValue(args[2], refs));
+  return args.length === 1 ||
+    (args.length === 3 && (tokenValue(args[2], refs, ratio) || (ratio && isNumber(args[2]))));
 }
 
 // calc 以外では「1rem*2」や「*var」が1語になる。文字列・コメント・URL は分割しない。
@@ -75,13 +80,13 @@ const mathFunction = /^(?:calc|min|max|clamp)?$/i; // 名前のない関数は�
 function derivedMath(node: parse.Node, refs: Set<string>, relativeColor = false) {
   let derived = false;
   function allowed(term: parse.Node): boolean {
-    if (tokenValue(term, refs) || (relativeColor && term.type === "word" && channelName.test(term.value))) {
+    // 式全体が var() だけなら倍率ではない。数値の代替値は式の中に限る。
+    if (tokenValue(term, refs, term !== node) || (relativeColor && term.type === "word" && channelName.test(term.value))) {
       derived = true;
       return true;
     }
     if (term.type === "function") return mathFunction.test(term.value) && significant(term.nodes).every(allowed);
-    return term.type === "div" || (term.type === "word" &&
-      (/^[+*/-]$/.test(term.value) || Number.isFinite(Number(term.value))));
+    return term.type === "div" || isNumber(term) || (term.type === "word" && /^[+*/-]$/.test(term.value));
   }
   return node.type === "function" && allowed(node) && derived;
 }
@@ -116,7 +121,9 @@ function tokenColor(fn: parse.FunctionNode, refs: Set<string>): boolean {
     if (/^(rgba?|hsla?)$/i.test(fn.value) && (end === 3 || end === 7) &&
         args[end - 2].type === "div" && args[end - 2].value === ",") end -= 2;
   }
-  const channels = args.slice(0, end).filter(n => n.type !== "div");
+  // color(display-p3 …) の先頭は色空間なので、成分に含めない。
+  const start = fn.value.toLowerCase() === "color" && args[0]?.type === "word" ? 1 : 0;
+  const channels = args.slice(start, end).filter(n => n.type !== "div");
   return channels.length > 0 && channels.every(n => tokenValue(n, refs));
 }
 
@@ -136,8 +143,9 @@ function inspectValue(
   const prop = property.toLowerCase();
   const missing = new Set<string>();
   const checkLength = prop.startsWith("--") || spacing.test(prop);
+  // グラデーションの中は、mask のように色を受け取らないプロパティでも色として調べる。
   const checkColor = prop.startsWith("--") || prop.endsWith("-color") ||
-    colorProperties.has(prop) || border.test(prop);
+    colorProperties.has(prop) || border.test(prop) || /gradient\(/i.test(value);
   let invalidVar = false;
   let literal = !theme && fontProperty.test(prop) &&
     !tokenExpression(parsed.nodes, tokenRefs, prop === "font-size" || prop === "font" ? ratios : undefined);
@@ -231,7 +239,9 @@ export function lintCssTokens({ themes = [], components, externals = [] }: CssTo
       }
     });
     if (!theme && hasDeclaration) checkedComponent = true;
-    if (!theme && !hasDeclaration && !hasImport) throw new Error(`空の部品CSSです: ${file}`);
+    // @import や @layer の文だけのファイルは、読み込む側として通す。宣言のないルールは検査できていない。
+    const onlyStatements = hasImport && root.nodes.every(n => n.type === "comment" || (n.type === "atrule" && !n.nodes));
+    if (!theme && !hasDeclaration && !onlyStatements) throw new Error(`部品CSSに検査できる宣言がありません: ${file}`);
   }
   if (!checkedComponent) throw new Error("部品CSSに検査できる宣言がありません。");
   // Set は走査中に見つかった別名も一度ずつ調べる。循環しても同じ名前を繰り返さない。
@@ -245,7 +255,7 @@ export function lintCssTokens({ themes = [], components, externals = [] }: CssTo
     if (tokenRefs.has(name)) continue;
     for (const { nodes, at } of locals.get(name) ?? []) {
       const parts = significant(nodes);
-      if (parts.length === 1 && parts[0].type === "word" && Number.isFinite(Number(parts[0].value))) continue;
+      if (parts.length === 1 && (isNumber(parts[0]) || tokenValue(parts[0], ratios, true))) continue;
       if (!tokenExpression(nodes, ratios, ratios)) violations.push(at);
     }
   }

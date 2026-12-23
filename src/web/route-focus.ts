@@ -53,6 +53,10 @@ function clearOrigin(event: FocusEvent) {
   release(target);
 }
 
+// 見出しと nav だけを受け付ける。role は、要素本来の役割を明示する場合に限る。
+const startSelector = ":is(h1,h2,h3,h4,h5,h6):is(:not([role]),[role='heading' i])," +
+  "nav:is(:not([role]),[role='navigation' i])";
+
 function isActive(target: HTMLElement) {
   return (target.getRootNode() as Document | ShadowRoot).activeElement === target;
 }
@@ -67,7 +71,7 @@ export function focusRouteStart(
 ): boolean {
   if (!target?.isConnected || target.isContentEditable ||
       target.closest("[hidden], [inert], [aria-hidden='true' i]") ||
-      !target.matches("h1,h2,h3,h4,h5,h6,nav") || target.hasAttribute("role") ||
+      !target.matches(startSelector) ||
       target.getAttribute("tabindex") !== "-1") return false;
 
   if (target.matches("nav") &&
