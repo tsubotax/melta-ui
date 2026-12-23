@@ -18,6 +18,7 @@ test("テーマの定義、別ファイルの別名、トークンを使った�
         padding: 0 calc(var(--local-gap) * 2);
         font-size: var(--size);
         border: 1px solid var(--accent, var(--ink));
+        border-spacing: var(--space) 0; -webkit-box-shadow: 0 1px 2px var(--ink);
         border-top: thin solid currentColor;
         border-radius: 50%;
         background: url("icon-12px.svg#abc") no-repeat transparent;
@@ -40,6 +41,7 @@ test("部品の宣言内の直書きを検出し、宣言単位で位置を返�
     "grid-row-gap: 8px", "filter: drop-shadow(0 0 2px #fff)",
     "border: blue solid thin", "background-image: linear-gradient(red, var(--ink))",
     "padding: var(--space, calc(1px + var(--size)))", "margin: 2PX !important",
+    "border-spacing: 0 8px", "-webkit-margin-start: 8px", "-webkit-box-shadow: 0 1px 2px black",
   ]) {
     const result = check(`@media (min-width: 40rem) {\n.x { ${declaration} }\n}`);
     expect(result.passed, declaration).toBe(false);
@@ -121,20 +123,20 @@ test("相対色は元の成分とトークンを許可し、成分の直書き�
     "rgb(from currentColor 255 0 0)", "rgb(from Red r g b)", "rgb(from #fff r g b)",
   ]) expect(check(`.x { color: ${color} }`).violations.map(v => v.kind), color).toEqual(["literal"]);
   // 色名を調べないプロパティでも、元の色の直書きは関数の中で見つける。
-  expect(check(".x { -webkit-box-shadow: 0 1px rgb(from red r g b / .5) }").passed).toBe(false);
+  expect(check(".x { caret: rgb(from red r g b / .5) bar }").passed).toBe(false);
   expect(check(".x { --red: 255; color: rgb(from var(--ink) var(--red) g b) }")
     .violations.map(v => v.property)).toEqual(["--red"]);
 });
 
 test("数式の倍率は別名と入れ子を許し、フォントの直書きは区別する", () => {
   expect(check(`.x {
-    --ratio: 1.25; --scale: var(--ratio); --step: var(--ratio, 1);
+    --ratio: 1.25; --scale: var(--ratio); --step: var(--ratio, 1); --third: calc(4 / 3);
     font-size: calc(var(--size) * var(--scale));
     font-size: clamp(var(--space), calc(var(--size) * 1.25), var(--size));
     font-size: calc((var(--size) * var(--scale)));
     font-size: min(var(--size)*var(--scale), var(--space));
     font-size: calc(var(--size) * var(--scale, 1));
-    font-size: calc(var(--size) * var(--step));
+    font-size: calc(var(--size) * var(--step)); font-size: calc(var(--size) * var(--third));
   }`).violations).toEqual([]);
   expect(check(`.x {
     --value: 700; --alias: var(--value);
@@ -206,6 +208,27 @@ test("フォント一括指定と色のカンマ記法はトークンを組み�
     "color: rgba(10, 20, 30, .5)", "color: rgb(var(--r), var(--g), 0)",
     "color: rgba(var(--local, 255 0 0), .5)",
     "color: color(display-p3 var(--r) 0 0)", "color: color(srgb 1 0 0)",
+  ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
+});
+
+test("var() の代替値は、その場所に直接書く値と同じ条件で調べる", () => {
+  const tokens = { file: "tokens.css", css: ":root { --w: 600; --s: 1rem; --lh: 1.5; --f: Arial; --ink: #111; --rgb: 1 2 3; --r: 1 }" };
+  const lint = (decl: string) =>
+    lintCssTokens({ themes: [tokens], components: [{ file: "card.css", css: `.card { ${decl} }` }] });
+  for (const decl of [
+    "font-size: var(--s, inherit)", "font-size: var(--s, calc(var(--s) * 1.25))",
+    "font-size: max(var(--s), var(--s, calc(var(--s) * 1.25)))",
+    "--title: var(--s, calc(var(--s) * 1.25)); font-size: var(--title)",
+    "font-family: var(--f, var(--f), var(--f))", "font: var(--f, var(--w) var(--s)/var(--lh) var(--f))",
+    "color: rgb(var(--rgb, var(--r) var(--r) var(--r)) / .5)",
+    "color: rgb(from var(--ink, currentColor) r g b / .5)", "color: rgb(from var(--ink) var(--r, r) g b)",
+  ]) expect(lint(decl).violations, decl).toEqual([]);
+  for (const decl of [
+    "font-size: var(--s, 14px)", "font-size: var(--s, calc(var(--s) + 1rem))", "font-size: var(--s, calc(1 * 2))",
+    "--title: var(--s, 1.25em); font-size: var(--title)",
+    "font-weight: var(--w, 700)", "font-family: var(--f, var(--f), Arial)", "font: var(--f, var(--w) 1rem var(--f))",
+    "color: rgb(var(--rgb, var(--r) 0 0) / .5)",
+    "color: rgb(from var(--ink, #fff) r g b / .5)", "color: rgb(from var(--ink) var(--r, 255) g b)",
   ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
 

@@ -24,11 +24,11 @@ export interface CssTokenViolation {
   token: string;
 }
 
-const spacing = /^(?:(?:scroll-)?(?:padding|margin)(?:-|$)|(?:grid-)?(?:row-|column-)?gap$|border(?:-.*)?-radius$)/;
+const spacing = /^(?:(?:scroll-)?(?:padding|margin)(?:-|$)|(?:grid-)?(?:row-|column-)?gap$|border-spacing$|border(?:-.*)?-radius$)/;
 const colorProperties = new Set([
   "color", "background", "background-image", "fill", "stroke", "outline", "text-shadow",
   "box-shadow", "filter", "backdrop-filter", "text-decoration", "text-emphasis", "column-rule",
-  "border-image", "border-image-source", "-webkit-text-stroke",
+  "border-image", "border-image-source", "text-stroke",
 ]);
 const border = /^border(?:-(?:block|inline)(?:-(?:start|end))?|-(?:top|right|bottom|left))?$/;
 const colorFunction = /^(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color|device-cmyk)$/i;
@@ -44,18 +44,15 @@ function significant(nodes: parse.Node[]) {
   return nodes.filter(n => n.type !== "space" && n.type !== "comment");
 }
 
-function isNumber(node: parse.Node) {
-  return node.type === "word" && Number.isFinite(Number(node.value));
-}
-
-// 有効な var() の参照名を集める。代替値にも部品内の別名を使える。倍率なら単位なしの数値も代替値にできる。
-function tokenValue(node: parse.Node | undefined, refs?: Set<string>, ratio = false): boolean {
-  if (node?.type !== "function" || node.value.toLowerCase() !== "var") return false;
+// 有効な var() の参照名を集める。代替値は、その場所に直接書く値と同じ条件（fallback）で調べる。
+function tokenValue(
+  node: parse.Node, refs: Set<string> | undefined, fallback: (nodes: parse.Node[]) => boolean,
+): boolean {
+  if (node.type !== "function" || node.value.toLowerCase() !== "var") return false;
   const args = significant(node.nodes);
   if (args[0]?.type !== "word") return false;
   refs?.add(args[0].value);
-  return args.length === 1 ||
-    (args.length === 3 && (tokenValue(args[2], refs, ratio) || (ratio && isNumber(args[2]))));
+  return args.length === 1 || (args.length > 2 && fallback(args.slice(2)));
 }
 
 // calc 以外では「1rem*2」や「*var」が1語になる。文字列・コメント・URL は分割しない。
@@ -76,19 +73,25 @@ function parseDeclaration(value: string) {
 const channelName = /^(?:[rgbhslwacxyz]|alpha|none)$/i;
 const mathFunction = /^(?:calc|min|max|clamp)?$/i; // 名前のない関数は式中の括弧。
 
-// 数値だけの計算はトークンにならない。式全体のどこかでトークンか元の色成分を使う。
-function derivedMath(node: parse.Node, refs: Set<string>, relativeColor = false) {
-  let derived = false;
-  function allowed(term: parse.Node): boolean {
-    // 式全体が var() だけなら倍率ではない。数値の代替値は式の中に限る。
-    if (tokenValue(term, refs, term !== node) || (relativeColor && term.type === "word" && channelName.test(term.value))) {
-      derived = true;
-      return true;
-    }
-    if (term.type === "function") return mathFunction.test(term.value) && significant(term.nodes).every(allowed);
-    return term.type === "div" || isNumber(term) || (term.type === "word" && /^[+*/-]$/.test(term.value));
+// 式の中に書けるのは、変数、単位なしの数値、それらの計算。相対色では元の色成分も使える。
+function mathTerm(node: parse.Node, refs: Set<string>, relativeColor = false): boolean {
+  const all = (nodes: parse.Node[]) => nodes.every(n => mathTerm(n, refs, relativeColor));
+  if (node.type === "function") {
+    return tokenValue(node, refs, all) || (mathFunction.test(node.value) && all(significant(node.nodes)));
   }
-  return node.type === "function" && allowed(node) && derived;
+  if (node.type !== "word") return node.type === "div";
+  return /^[+*/-]$/.test(node.value) || Number.isFinite(Number(node.value)) ||
+    (relativeColor && channelName.test(node.value));
+}
+
+// 数値だけの計算はトークンにならない。式全体のどこかで変数か元の色成分を使う。
+function derivedMath(node: parse.Node, refs: Set<string>, relativeColor = false) {
+  if (node.type !== "function" || !mathFunction.test(node.value)) return false;
+  let derived = false;
+  parse.walk([node], n => {
+    if (n.type === "function" ? n.value.toLowerCase() === "var" : n.type === "word" && channelName.test(n.value)) derived = true;
+  });
+  return derived && mathTerm(node, refs, relativeColor);
 }
 
 // 倍率に使った数値の変数と、フォントや色成分そのものの変数を分けて追う。
@@ -97,8 +100,15 @@ function tokenExpression(nodes: parse.Node[], refs: Set<string>, ratios?: Set<st
   if (parts.length === 1 && parts[0].type === "word") return cssWide.test(parts[0].value);
   return parts.some(n => n.type === "function") && parts.every(node => {
     if (node.type === "div") return node.value === "," || node.value === "/";
-    return tokenValue(node, refs) || (!!ratios && derivedMath(node, ratios));
+    return tokenValue(node, refs, rest => tokenExpression(rest, refs, ratios)) ||
+      (!!ratios && derivedMath(node, ratios));
   });
+}
+
+// 相対色の元の色には、変数のほかに currentColor とシステム色を使える。
+function baseColor(nodes: parse.Node[]): boolean {
+  if (nodes.length !== 1) return false;
+  return nodes[0].type === "word" ? !literalColor(nodes[0].value) : tokenValue(nodes[0], undefined, baseColor);
 }
 
 function tokenColor(fn: parse.FunctionNode, refs: Set<string>): boolean {
@@ -108,10 +118,10 @@ function tokenColor(fn: parse.FunctionNode, refs: Set<string>): boolean {
     const start = fn.value.toLowerCase() === "color" ? 3 : 2;
     const slash = args.findIndex(n => n.type === "div" && n.value === "/");
     const channels = args.slice(start, slash < 0 ? undefined : slash);
-    const base = tokenValue(args[1]) || (args[1]?.type === "word" && !literalColor(args[1].value));
-    return base && channels.length > 0 && channels.every(n =>
-      n.type === "word" ? channelName.test(n.value) : derivedMath(n, refs, true)
+    const relative = (nodes: parse.Node[]): boolean => nodes.every(n =>
+      n.type === "word" ? channelName.test(n.value) : tokenValue(n, refs, relative) || derivedMath(n, refs, true)
     );
+    return baseColor(args.slice(1, 2)) && channels.length > 0 && relative(channels);
   }
   // rgb(var(--channels) / .5) と rgba(var(--channels), .5) の両方に対応。
   // カンマ記法は「チャンネル一式とα」か「3成分とα」の末尾だけが透明度。
@@ -123,8 +133,9 @@ function tokenColor(fn: parse.FunctionNode, refs: Set<string>): boolean {
   }
   // color(display-p3 …) の先頭は色空間なので、成分に含めない。
   const start = fn.value.toLowerCase() === "color" && args[0]?.type === "word" ? 1 : 0;
-  const channels = args.slice(start, end).filter(n => n.type !== "div");
-  return channels.length > 0 && channels.every(n => tokenValue(n, refs));
+  const channels = args.slice(start, end);
+  const tokens = (nodes: parse.Node[]): boolean => nodes.every(n => n.type === "div" || tokenValue(n, refs, tokens));
+  return channels.length > 0 && tokens(channels);
 }
 
 function importPath(params: string) {
@@ -140,7 +151,7 @@ function inspectValue(
   ratios: Set<string>,
 ) {
   const parsed = parseDeclaration(value);
-  const prop = property.toLowerCase();
+  const prop = property.toLowerCase().replace(/^-[a-z]+-/, ""); // -webkit- などを外す。--name は変わらない。
   const missing = new Set<string>();
   const checkLength = prop.startsWith("--") || spacing.test(prop);
   // グラデーションの中は、mask のように色を受け取らないプロパティでも色として調べる。
@@ -254,9 +265,7 @@ export function lintCssTokens({ themes = [], components, externals = [] }: CssTo
   for (const name of ratios) {
     if (tokenRefs.has(name)) continue;
     for (const { nodes, at } of locals.get(name) ?? []) {
-      const parts = significant(nodes);
-      if (parts.length === 1 && (isNumber(parts[0]) || tokenValue(parts[0], ratios, true))) continue;
-      if (!tokenExpression(nodes, ratios, ratios)) violations.push(at);
+      if (!tokenExpression(nodes, ratios, ratios) && !significant(nodes).every(n => mathTerm(n, ratios))) violations.push(at);
     }
   }
   return { passed: violations.length === 0, violations };
