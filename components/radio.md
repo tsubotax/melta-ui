@@ -206,11 +206,12 @@ Selected → （同グループの別選択肢を選ぶまで Selected を維持
 一覧の行の高さを、選んだ時点で切り替える。「適用」ボタンは付けない。
 
 - 選択中の項目をCSSの `:has()` で見て、行の余白を変える。スクリプトは要らない。
+- 選択肢の押せる高さは、外側の `div` の指定で44pxに広げている。見た目は「横並び」の見本と同じ。
 - 選んだ値を保存するかは、使う側で決める。
 - 中身のパネルを切り替える操作は対象外。`tabs.md` に従う。
 
 ```html
-<div class="group">
+<div class="group [&_label]:relative [&_label]:after:absolute [&_label]:after:inset-x-0 [&_label]:after:top-1/2 [&_label]:after:h-11 [&_label]:after:-translate-y-1/2">
   <fieldset>
     <legend class="text-sm font-medium text-slate-700 mb-3">行の高さ</legend>
     <div class="flex flex-wrap gap-6">
