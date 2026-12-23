@@ -3663,11 +3663,17 @@ btn.addEventListener('click', () =&gt; {
 
         <!-- Content width reference -->
         <h3 class="text-xl font-semibold text-slate-900 mb-4" style="color:var(--text-heading);">コンテンツ幅</h3>
+        <h4 class="text-sm font-semibold mb-1" style="color:var(--text-heading);">外枠と中身 — 左右の余白を含まない</h4>
+        <div class="ds-token-table space-y-2 mb-6" data-token-group="page-widths">
+          <div class="flex items-center gap-4" data-token="frame"><span class="text-sm font-medium text-slate-900 w-24">外枠</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-[70rem]</code><span class="text-xs text-slate-500">1120px — 一覧、2列の画面の左右の端</span></div>
+          <div class="flex items-center gap-4" data-token="reading"><span class="text-sm font-medium text-slate-900 w-24">読む列</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-[40rem]</code><span class="text-xs text-slate-500">640px — 記事、規約、会話、入力欄</span></div>
+        </div>
+        <h4 class="text-sm font-semibold mb-1" style="color:var(--text-heading);">サイドバー付きのアプリ画面 — 左右の余白を含む</h4>
         <div class="ds-token-table space-y-2 mb-6" data-token-group="layout-widths">
           <div class="flex items-center gap-4" data-token="narrow"><span class="text-sm font-medium text-slate-900 w-24">Narrow</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-2xl</code><span class="text-xs text-slate-500">672px — フォーム、設定</span></div>
-          <div class="flex items-center gap-4" data-token="medium"><span class="text-sm font-medium text-slate-900 w-24">Medium</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-5xl</code><span class="text-xs text-slate-500">1024px — 記事、ドキュメント</span></div>
-          <div class="flex items-center gap-4" data-token="wide"><span class="text-sm font-medium text-slate-900 w-24">Wide</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-7xl</code><span class="text-xs text-slate-500">1280px — ダッシュボード</span></div>
-          <div class="flex items-center gap-4" data-token="full"><span class="text-sm font-medium text-slate-900 w-24">Full</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">w-full</code><span class="text-xs text-slate-500">テーブル、データ一覧</span></div>
+          <div class="flex items-center gap-4" data-token="medium"><span class="text-sm font-medium text-slate-900 w-24">Medium</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-5xl</code><span class="text-xs text-slate-500">1024px — 一般的なコンテンツページ</span></div>
+          <div class="flex items-center gap-4" data-token="wide"><span class="text-sm font-medium text-slate-900 w-24">Wide</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-7xl</code><span class="text-xs text-slate-500">1280px — ダッシュボード、テーブル</span></div>
+          <div class="flex items-center gap-4" data-token="full"><span class="text-sm font-medium text-slate-900 w-24">Full</span><code class="text-xs font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">max-w-none</code><span class="text-xs text-slate-500">上限なし — 管理画面、特殊レイアウト</span></div>
         </div>
         <p class="text-sm text-slate-500" style="color:var(--text-muted);">→ 詳細: <code class="font-mono">patterns/layout.md</code></p>
       </section>
