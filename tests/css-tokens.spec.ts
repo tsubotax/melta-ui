@@ -209,6 +209,7 @@ test("フォント一括指定と色のカンマ記法はトークンを組み�
   ]) expect(lint(decl).violations, decl).toEqual([]);
   for (const decl of [
     "font: 700 var(--s)/var(--lh) var(--f)", "font: var(--w) var(--s)/var(--lh) Arial",
+    "font: italic var(--w) var(--s)/var(--lh) var(--f)", "font: var(--w) var(--s)/1.5 var(--f)",
     "color: rgba(10, 20, 30, .5)", "color: rgb(var(--r), var(--g), 0)", "color: rgb(10, var(--g), var(--b))",
     "color: rgba(var(--local, 255 0 0), .5)",
     "color: color(display-p3 var(--r) 0 0)", "color: color(srgb 1 0 0)",

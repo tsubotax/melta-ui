@@ -611,7 +611,7 @@ npx melta-lint --css --theme tokens.css --theme theme.css article.css controls.c
 - 値を定義するファイルだけに `--theme` を付ける。指定したファイル全体で直接値を許可する。
 - 部品側では、余白（`margin`、`padding`、`gap`、`border-spacing`）・角丸・カスタムプロパティの px と rem、色の直書き、フォントの直接指定（`font`、`font-size`、`font-weight`、`font-family`）を報告する。文字サイズは `120%` や `1.25em` も直接指定に含む。`width` や `inset` のような寸法と位置は対象にしない。
 - 線幅、角丸などの比率、`currentColor`、`transparent`、システム色、`@font-face` の定義は使える。マスクのグラデーションも色を調べるので、不透明な部分は `black` でなく `currentColor` で書く。
-- トークンは `font: var(--weight) var(--size)/var(--leading) var(--family)` や `rgba(var(--channels), .5)` のように組み合わせて指定できる。
+- トークンは `font: var(--weight) var(--size)/var(--leading) var(--family)` や `rgba(var(--channels), .5)` のように組み合わせて指定できる。`font` の中では `italic` や行の高さの `1.5` も直接指定に含むので、`font-style` や `line-height` に分けて書く。
 - 文字サイズは `calc(var(--size) * 1.25)` のように、トークンへ単位なしの倍率を掛けて計算できる。倍率は変数にしてもよく、`clamp()` の中でも `calc()` を使える。色成分は `calc(var(--lightness) - 10%)` のように、トークンからの増減でも計算できる。
 - 相対色は `rgb(from var(--ink) r g b / .5)` のように元の色成分や変数を使う。元の色には `currentColor` とシステム色も使える。`255 0 0` のように成分を直接指定すると違反になる。
 - フォントや色成分に部品内の変数を使うときは、別名をたどって値の定義元を検査する。色の式に使う部品内の変数へ数値を書くと、成分か増減の幅かを区別できないため違反になる。`var()` の代替値は、その場所に直接書く値と同じ条件で調べる。
