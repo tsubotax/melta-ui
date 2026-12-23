@@ -35,6 +35,8 @@ const border = /^border(?:-(?:block|inline)(?:-(?:start|end))?|-(?:top|right|bot
 const colorFunction = /^(?:rgba?|hsla?|hwb|(?:ok)?l(?:ab|ch)|color|device-cmyk)$/i;
 const fontProperty = /^font(?:-(?:size|weight|family))?$/;
 const cssWide = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
+// 「solid#fff」や「0%#fff」は、空白がなくても # から色になる。パーサーは1語で返すので、語の途中も探す。\# は名前の一部。
+const hexColor = /(?<!\\)#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})(?![\w-])/;
 
 // 色名と16進数だけを直書きとする。transparent、currentColor、強制カラーのシステム色はそのまま使える。
 function literalColor(word: string) {
@@ -72,13 +74,13 @@ function isMath(node: parse.Node): node is parse.FunctionNode {
   return node.type === "function" && mathFunction.test(node.value);
 }
 
-// 数値だけの計算はトークンにならない。式のどこかで変数か元の色成分を使う。
-function usesToken(nodes: parse.Node[]) {
-  let found = false;
-  parse.walk(nodes, n => {
-    if (varArgs(n) || (n.type === "word" && channelName.test(n.value))) found = true;
+// 数値だけの計算はトークンにならない。変数がどれも代替値に置き換わっても、変数か元の色成分が残る式だけを通す。
+function usesToken(nodes: parse.Node[]): boolean {
+  return nodes.some(n => {
+    const args = varArgs(n);
+    if (args) return args.length < 3 || usesToken(args.slice(2));
+    return n.type === "function" ? usesToken(n.nodes) : n.type === "word" && channelName.test(n.value);
   });
-  return found;
 }
 
 /**
@@ -88,13 +90,13 @@ function usesToken(nodes: parse.Node[]) {
 type Place = "face" | "font" | "ratio" | "color" | "channel";
 type Uses = Record<Place, Set<string>>;
 
-/** 代替値を外した並びと、代替値を1つだけ var() の位置に直接書いた並びを返す。式の中の代替値も展開する。 */
+/** 元の並びと、代替値を1つだけ var() の位置に直接書いた並びを返す。式の中の代替値も展開する。 */
 function forms(nodes: parse.Node[]): parse.Node[][] {
   const options = significant(nodes).map((n): parse.Node[][] => {
     if (n.type !== "function") return [[n]];
     const args = varArgs(n);
     if (!args) return forms(n.nodes).map(inner => [{ ...n, nodes: inner }]);
-    return [[{ ...n, nodes: args.slice(0, 1) }], ...(args.length > 2 ? forms(args.slice(2)) : [])];
+    return [[n], ...(args.length > 2 ? forms(args.slice(2)) : [])];
   });
   const plain = options.map(([first]) => first);
   return [plain.flat(), ...options.flatMap((option, i) =>
@@ -197,7 +199,7 @@ function inspectValue(
       if (unit && (unit.unit === "px" || unit.unit === "rem")) literal = true;
     }
     // 色を受け取らないプロパティでも、色と分かる16進数は報告する。
-    if (/^#(?:[\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/.test(word) || (checkColor && literalColor(word))) literal = true;
+    if (hexColor.test(word) || (checkColor && literalColor(word))) literal = true;
   });
   return { missing, literal, invalidVar, nodes: parsed.nodes };
 }

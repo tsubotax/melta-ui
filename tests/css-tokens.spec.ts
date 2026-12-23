@@ -58,6 +58,20 @@ test("部品の宣言内の直書きを検出し、宣言単位で位置を返�
   expect(check(".x { mask-image: linear-gradient(currentColor, transparent) }").passed).toBe(true);
 });
 
+test("空白を省いた16進色も報告し、URL・文字列・コメントや色でない名前は対象にしない", () => {
+  // 語や数値の直後に続く # は、空白がなくても色の始まりになる。
+  for (const decl of [
+    "border: 1px solid#fff", "box-shadow: 0 0 4px#0008", "text-shadow: 0 1px 0#A1B2C3",
+    "background: linear-gradient(90deg, var(--ink) 0%, 50%#fff)", "mask: linear-gradient(0%#fff, transparent)",
+    "color: rgb(from#fff r g b)",
+  ]) expect(check(`.x { ${decl} }`).violations.map(v => v.kind), decl).toEqual(["literal"]);
+  for (const decl of [
+    "background: url(a.svg#fff)", "mask: url(a.svg#fff) no-repeat", 'content: "1px solid#fff"',
+    "border: 1px solid/* solid#fff */var(--ink)", "--line: solid /* solid#fff */",
+    "composes: text-\\#fff from './parts.css'", "--target: menu#cafeteria",
+  ]) expect(check(`.x { ${decl} }`).violations, decl).toEqual([]);
+});
+
 test("テーマと部品をまたいで変数を照合し、代替値にある未定義名も報告する", () => {
   const { violations } = lintCssTokens({
     themes: [{ file: "theme.css", css: ":root { --background: var(--Missing); --a: #fff }" }],
@@ -218,7 +232,7 @@ test("フォント一括指定と色のカンマ記法はトークンを組み�
 });
 
 test("色成分はトークンから計算でき、計算の元になる成分の直書きは見逃さない", () => {
-  const tokens = { file: "tokens.css", css: ":root { --h: 210; --s: 50%; --l: 40%; --step: 5% }" };
+  const tokens = { file: "tokens.css", css: ":root { --h: 210; --s: 50%; --l: 40%; --step: 5%; --n: .9 }" };
   const lint = (decl: string) =>
     lintCssTokens({ themes: [tokens], components: [{ file: "card.css", css: `.card { ${decl} }` }] });
   for (const decl of [
@@ -226,11 +240,16 @@ test("色成分はトークンから計算でき、計算の元になる成分�
     "color: hsla(calc(var(--h) - 5deg), calc(var(--s) + 10%), min(var(--l) + 5%, 90%), .5)",
     "--dark: calc(var(--l) - 10%); color: hsl(var(--h) var(--s) var(--dark))",
     "color: hsl(var(--h) var(--s) calc(var(--l) - var(--step, 5%)))",
+    "color: hsl(var(--h) var(--s) calc(var(--l) * var(--n)))", "color: hsl(var(--h) var(--s) calc(var(--l, var(--s)) * var(--n, .9)))",
   ]) expect(lint(decl).violations, decl).toEqual([]);
   for (const decl of [
     "color: hsl(var(--h) var(--s) 40%)", "color: hsl(var(--h) var(--s) calc(40% - 5%))",
     "color: hsl(210, 50%, calc(var(--l) + 5%))", "color: hsl(var(--h) var(--s) calc(var(--l, 40%) * .9))",
     "--light: 60%; color: hsl(var(--h) var(--s) calc(var(--light) - 5%))",
+    // 変数がどれも代替値に置き換わると、数値だけの計算になる。
+    "color: hsl(var(--h) var(--s) calc(var(--l, 40%) * var(--n, .9)))",
+    "--light: initial; --scale: initial; color: hsl(var(--h) var(--s) calc(var(--light, 40%) * var(--scale, .9)))",
+    "--dark: calc(var(--l, var(--s, 40%)) * var(--n, .9)); color: hsl(var(--h) var(--s) var(--dark))",
   ]) expect(lint(decl).violations.map(v => v.kind), decl).toEqual(["literal"]);
 });
 
