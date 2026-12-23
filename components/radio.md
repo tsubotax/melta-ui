@@ -10,7 +10,7 @@
 - **排他的な単一選択**: 選択肢群から1つだけを選ぶ場合に使用する。複数選択にはCheckboxを使う
 - **選択肢は2〜5つ**: 選択肢が多すぎる場合はSelect / Dropdownを使用する
 - **全選択肢を同時に表示**: ユーザーが全選択肢を比較して選べるよう、常にすべてを表示する
-- **確定操作が必要**: 選択の切り替えだけでは確定しない。送信/確認ボタンの押下で反映される
+- **確定操作が必要**: 選択の切り替えだけでは確定しない。送信/確認ボタンの押下で反映される。ただし、一覧の行の高さのように、結果がその場で見えてすぐ戻せるものは、選んだ時点で反映してよい
 - **デフォルト選択を設ける**: 原則として1つの選択肢を初期選択状態にする。未選択状態で始めるのは特別な理由がある場合のみ
 
 ---
@@ -198,6 +198,52 @@ Selected → （同グループの別選択肢を選ぶまで Selected を維持
     </label>
   </div>
 </fieldset>
+```
+
+### その場で反映
+
+一覧の行の高さを、選んだ時点で切り替える。「適用」ボタンは付けない。
+
+- 選択中の項目をCSSの `:has()` で見て、行の余白を変える。スクリプトは要らない。
+- 選んだ値を保存するかは、使う側で決める。
+
+```html
+<div class="group">
+  <fieldset>
+    <legend class="text-sm font-medium text-slate-700 mb-3">行の高さ</legend>
+    <div class="flex flex-wrap gap-6">
+      <label class="inline-flex items-center gap-2 cursor-pointer">
+        <input type="radio" name="row_height" value="loose"
+          class="text-primary-500 border-slate-300 focus:ring-2 focus:ring-primary-500/50">
+        <span class="text-sm text-slate-700">ゆったり</span>
+      </label>
+      <label class="inline-flex items-center gap-2 cursor-pointer">
+        <input type="radio" name="row_height" value="normal" checked
+          class="text-primary-500 border-slate-300 focus:ring-2 focus:ring-primary-500/50">
+        <span class="text-sm text-slate-700">標準</span>
+      </label>
+      <label class="inline-flex items-center gap-2 cursor-pointer">
+        <input type="radio" name="row_height" value="tight"
+          class="text-primary-500 border-slate-300 focus:ring-2 focus:ring-primary-500/50">
+        <span class="text-sm text-slate-700">詰める</span>
+      </label>
+    </div>
+  </fieldset>
+  <ul class="mt-6 bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
+    <li class="flex flex-wrap items-center justify-between gap-x-4 px-4 py-3 group-has-[[value=loose]:checked]:py-5 group-has-[[value=tight]:checked]:py-2">
+      <span class="text-sm font-medium text-slate-900">打ち合わせのメモ</span>
+      <span class="text-sm text-body">12月22日</span>
+    </li>
+    <li class="flex flex-wrap items-center justify-between gap-x-4 px-4 py-3 group-has-[[value=loose]:checked]:py-5 group-has-[[value=tight]:checked]:py-2">
+      <span class="text-sm font-medium text-slate-900">請求書の確認</span>
+      <span class="text-sm text-body">12月21日</span>
+    </li>
+    <li class="flex flex-wrap items-center justify-between gap-x-4 px-4 py-3 group-has-[[value=loose]:checked]:py-5 group-has-[[value=tight]:checked]:py-2">
+      <span class="text-sm font-medium text-slate-900">写真の整理</span>
+      <span class="text-sm text-body">12月19日</span>
+    </li>
+  </ul>
+</div>
 ```
 
 ### 説明付き（カードスタイル）
