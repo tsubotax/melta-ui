@@ -252,7 +252,7 @@
   <section class="mb-16">
     <div class="max-w-7xl mx-auto px-8">
       <h2 class="text-2xl font-semibold text-slate-900 mb-1">2. コンパクトサイドバー（w-16）</h2>
-      <p class="text-base text-body mb-6">アイコンのみ表示。ツールチップでテキスト補完。タブレット幅やユーザー設定で使用。</p>
+      <p class="text-base text-body mb-6">アイコンのみ表示。ツールチップでテキスト補完。利用者が切り替える設定で使用。</p>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: 520px;">
         <div class="flex h-full">
@@ -402,7 +402,7 @@
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: 520px; max-width: 420px;">
         <div class="relative h-full">
           <!-- Mobile Header -->
-          <div class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+          <div data-drawer-background="demo4" class="bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
             <div class="flex items-center gap-2">
               <svg class="w-6 h-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
@@ -417,7 +417,7 @@
           </div>
 
           <!-- Main Content -->
-          <div class="bg-gray-50 h-full overflow-y-auto px-4 py-6">
+          <div data-drawer-background="demo4" class="bg-gray-50 h-full overflow-y-auto px-4 py-6">
             <h3 class="text-2xl font-bold text-slate-900 mb-4">ダッシュボード</h3>
             <p class="text-base text-body mb-4">ハンバーガーボタンをクリックしてDrawerを開いてください。</p>
             <div class="space-y-3">
@@ -436,7 +436,7 @@
           <div id="sidebar-overlay" class="sidebar-overlay is-hidden absolute inset-0 bg-black/50 z-40 cursor-pointer" onclick="closeDrawer()"></div>
 
           <!-- Drawer -->
-          <aside id="sidebar-drawer" class="sidebar-drawer is-closed absolute inset-y-0 left-0 w-64 bg-white z-50 flex flex-col shadow-xl" role="dialog" aria-modal="true" aria-label="ナビゲーションメニュー">
+          <aside id="sidebar-drawer" inert class="sidebar-drawer is-closed absolute inset-y-0 left-0 w-64 bg-white z-50 flex flex-col" role="dialog" aria-modal="true" aria-label="ナビゲーションメニュー">
             <!-- Header with close button -->
             <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between">
               <div class="flex items-center gap-2">
@@ -567,7 +567,7 @@
       <p class="text-base text-body mb-6">ブラウザ幅を変えて確認。<code class="text-sm bg-slate-100 px-1.5 py-0.5 rounded">lg:</code> 以上で固定表示、それ未満でDrawer化。</p>
 
       <div class="bg-slate-100 rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: 520px;">
-        <div class="flex h-full">
+        <div class="relative flex h-full">
           <!-- Desktop Sidebar (lg: 以上で表示) -->
           <aside class="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-slate-200 flex-shrink-0 h-full">
             <div class="px-4 py-4 border-b border-slate-200">
@@ -610,26 +610,37 @@
             </div>
           </aside>
 
-          <!-- Mobile Header (lg: 未満で表示) -->
-          <div class="lg:hidden absolute top-0 left-0 right-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between z-10">
-            <div class="flex items-center gap-2">
-              <svg class="w-6 h-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-              </svg>
-              <span class="text-lg font-bold text-slate-900">AppName</span>
+          <!-- Drawer の背面（モバイルヘッダー + メイン）。Drawer が開いている間は inert にする -->
+          <div data-drawer-background="demo6" class="flex-1 min-w-0 flex flex-col">
+            <!-- Mobile Header (lg: 未満で表示) -->
+            <div class="lg:hidden flex-shrink-0 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <svg class="w-6 h-6 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <span class="text-lg font-bold text-slate-900">AppName</span>
+              </div>
+              <button id="responsive-drawer-trigger" onclick="openResponsiveDrawer()" aria-label="メニューを開く" aria-expanded="false" aria-controls="responsive-drawer" class="w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
+                <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+              </button>
             </div>
-            <button id="responsive-drawer-trigger" onclick="openResponsiveDrawer()" aria-label="メニューを開く" aria-expanded="false" aria-controls="responsive-drawer" class="w-10 h-10 inline-flex items-center justify-center rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
-              <svg class="w-6 h-6 text-slate-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
-              </svg>
-            </button>
+
+            <!-- Main -->
+            <main class="flex-1 bg-gray-50 overflow-y-auto">
+              <div class="px-4 py-6 lg:px-6 lg:py-8">
+                <h3 class="text-2xl lg:text-3xl font-bold text-slate-900 mb-4">レスポンシブデモ</h3>
+                <p class="text-base text-body">ブラウザの幅を <code class="text-sm bg-slate-100 px-1.5 py-0.5 rounded">1024px</code> 未満にするとモバイルヘッダー + Drawerに切り替わります。</p>
+              </div>
+            </main>
           </div>
 
           <!-- Responsive Drawer Overlay -->
           <div id="responsive-overlay" class="sidebar-overlay is-hidden lg:hidden absolute inset-0 bg-black/50 z-40 cursor-pointer" onclick="closeResponsiveDrawer()"></div>
 
           <!-- Responsive Drawer -->
-          <aside id="responsive-drawer" class="sidebar-drawer is-closed lg:hidden absolute inset-y-0 left-0 w-64 bg-white z-50 flex flex-col shadow-xl" role="dialog" aria-modal="true" aria-label="ナビゲーションメニュー">
+          <aside id="responsive-drawer" inert class="sidebar-drawer is-closed lg:hidden absolute inset-y-0 left-0 w-64 bg-white z-50 flex flex-col" role="dialog" aria-modal="true" aria-label="ナビゲーションメニュー">
             <div class="px-4 py-4 border-b border-slate-200 flex items-center justify-between">
               <div class="flex items-center gap-2">
                 <svg class="w-7 h-7 text-primary-500" viewBox="0 0 24 24" fill="currentColor">
@@ -674,14 +685,6 @@
               </div>
             </div>
           </aside>
-
-          <!-- Main -->
-          <main class="flex-1 bg-gray-50 overflow-y-auto pt-14 lg:pt-0">
-            <div class="px-4 py-6 lg:px-6 lg:py-8">
-              <h3 class="text-2xl lg:text-3xl font-bold text-slate-900 mb-4">レスポンシブデモ</h3>
-              <p class="text-base text-body">ブラウザの幅を <code class="text-sm bg-slate-100 px-1.5 py-0.5 rounded">1024px</code> 未満にするとモバイルヘッダー + Drawerに切り替わります。</p>
-            </div>
-          </main>
         </div>
       </div>
     </div>
@@ -782,7 +785,7 @@
             </tr>
             <tr class="border-b border-slate-100">
               <td class="py-2 text-slate-500">Tablet (md:)</td>
-              <td class="py-2 text-slate-900">コンパクト w-16</td>
+              <td class="py-2 text-slate-900">Drawer（スライドイン）</td>
             </tr>
             <tr class="border-b border-slate-100">
               <td class="py-2 text-slate-500">Mobile</td>
@@ -823,14 +826,24 @@
     }
 
     // === Focus Trap Utility ===
-    function trapFocus(drawerEl) {
-      var focusable = drawerEl.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])');
-      if (focusable.length === 0) return;
-      var first = focusable[0];
-      var last = focusable[focusable.length - 1];
+    // Tab で止まる要素を集める（非表示・無効・inert の中・tabindex="-1" を除く）
+    function getFocusable(container) {
+      return Array.prototype.filter.call(
+        container.querySelectorAll('a[href], button, [tabindex]'),
+        function(el) {
+          return !el.matches(':disabled') && !el.closest('[inert]') && el.tabIndex >= 0 &&
+            el.getClientRects().length > 0 && getComputedStyle(el).visibility === 'visible';
+        }
+      );
+    }
 
+    function trapFocus(drawerEl) {
       drawerEl._focusTrapHandler = function(e) {
         if (e.key !== 'Tab') return;
+        var focusable = getFocusable(drawerEl);
+        if (focusable.length === 0) { e.preventDefault(); return; }
+        var first = focusable[0];
+        var last = focusable[focusable.length - 1];
         if (e.shiftKey) {
           if (document.activeElement === first) { e.preventDefault(); last.focus(); }
         } else {
@@ -847,80 +860,86 @@
       }
     }
 
-    // === Demo 4: Drawer ===
-    function openDrawer() {
-      var overlay = document.getElementById('sidebar-overlay');
-      var drawer = document.getElementById('sidebar-drawer');
-      var trigger = document.getElementById('drawer-trigger');
+    // === Drawer の開閉（Demo 4 と Demo 6 で共通）===
+    var DEMO4_DRAWER = { drawer: 'sidebar-drawer', overlay: 'sidebar-overlay', trigger: 'drawer-trigger', background: 'demo4' };
+    var DEMO6_DRAWER = { drawer: 'responsive-drawer', overlay: 'responsive-overlay', trigger: 'responsive-drawer-trigger', background: 'demo6' };
+
+    function isDemoDrawerOpen(ids) {
+      return !document.getElementById(ids.drawer).classList.contains('is-closed');
+    }
+
+    // Drawer の背面（同じデモ枠のヘッダーとメイン）を、開いている間は inert にする
+    function setDemoBackgroundInert(ids, value) {
+      var parts = document.querySelectorAll('[data-drawer-background="' + ids.background + '"]');
+      Array.prototype.forEach.call(parts, function(el) { el.inert = value; });
+    }
+
+    function openDemoDrawer(ids) {
+      if (isDemoDrawerOpen(ids)) return;
+      var overlay = document.getElementById(ids.overlay);
+      var drawer = document.getElementById(ids.drawer);
+      var trigger = document.getElementById(ids.trigger);
 
       overlay.classList.remove('is-hidden');
+      drawer.inert = false;
       drawer.classList.remove('is-closed');
+      drawer.classList.add('shadow-xl');
+      setDemoBackgroundInert(ids, true);
       trigger.setAttribute('aria-expanded', 'true');
       document.body.style.overflow = 'hidden';
 
       trapFocus(drawer);
-      var firstLink = drawer.querySelector('nav a');
-      if (firstLink) firstLink.focus();
+      // 最初のナビ項目へ。無ければ Drawer の最初の要素（閉じるボタン）へ
+      var nav = drawer.querySelector('nav');
+      var target = (nav && getFocusable(nav)[0]) || getFocusable(drawer)[0];
+      if (target) target.focus();
     }
 
-    function closeDrawer() {
-      var overlay = document.getElementById('sidebar-overlay');
-      var drawer = document.getElementById('sidebar-drawer');
-      var trigger = document.getElementById('drawer-trigger');
+    function closeDemoDrawer(ids) {
+      if (!isDemoDrawerOpen(ids)) return;
+      var overlay = document.getElementById(ids.overlay);
+      var drawer = document.getElementById(ids.drawer);
+      var trigger = document.getElementById(ids.trigger);
 
       releaseFocusTrap(drawer);
       drawer.classList.add('is-closed');
+      drawer.classList.remove('shadow-xl');
+      drawer.inert = true;
       overlay.classList.add('is-hidden');
+      setDemoBackgroundInert(ids, false);
       trigger.setAttribute('aria-expanded', 'false');
       document.body.style.overflow = '';
       trigger.focus();
     }
+
+    // === Demo 4: Drawer ===
+    function openDrawer() { openDemoDrawer(DEMO4_DRAWER); }
+    function closeDrawer() { closeDemoDrawer(DEMO4_DRAWER); }
 
     // === Demo 6: Responsive Drawer ===
-    function openResponsiveDrawer() {
-      var overlay = document.getElementById('responsive-overlay');
-      var drawer = document.getElementById('responsive-drawer');
-      var trigger = document.getElementById('responsive-drawer-trigger');
+    function openResponsiveDrawer() { openDemoDrawer(DEMO6_DRAWER); }
+    function closeResponsiveDrawer() { closeDemoDrawer(DEMO6_DRAWER); }
 
-      overlay.classList.remove('is-hidden');
-      drawer.classList.remove('is-closed');
-      trigger.setAttribute('aria-expanded', 'true');
-      document.body.style.overflow = 'hidden';
-
-      trapFocus(drawer);
-      var firstLink = drawer.querySelector('nav a');
-      if (firstLink) firstLink.focus();
-    }
-
-    function closeResponsiveDrawer() {
-      var overlay = document.getElementById('responsive-overlay');
-      var drawer = document.getElementById('responsive-drawer');
-      var trigger = document.getElementById('responsive-drawer-trigger');
-
-      releaseFocusTrap(drawer);
-      drawer.classList.add('is-closed');
-      overlay.classList.add('is-hidden');
-      trigger.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
-      trigger.focus();
-    }
+    // === デモのナビは行き先を持たない（href="#"）。Drawer の中の項目を選んだら、ページを動かさずに閉じる ===
+    [DEMO4_DRAWER, DEMO6_DRAWER].forEach(function(ids) {
+      document.getElementById(ids.drawer).addEventListener('click', function(e) {
+        if (!e.target.closest('nav a[href="#"]')) return;
+        e.preventDefault();
+        closeDemoDrawer(ids);
+      });
+    });
 
     // === Global: Escape key closes any open drawer ===
     document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') {
-        // Demo 4
-        var drawer4 = document.getElementById('sidebar-drawer');
-        if (drawer4 && !drawer4.classList.contains('is-closed')) {
-          closeDrawer();
-          return;
-        }
-        // Demo 6
-        var drawer6 = document.getElementById('responsive-drawer');
-        if (drawer6 && !drawer6.classList.contains('is-closed')) {
-          closeResponsiveDrawer();
-          return;
-        }
-      }
+      if (e.key !== 'Escape') return;
+      if (isDemoDrawerOpen(DEMO4_DRAWER)) { closeDrawer(); return; }
+      closeResponsiveDrawer();
+    });
+
+    // === Demo 6: 画面が広がって CSS が Drawer を隠したら、開いた状態を片づける ===
+    window.addEventListener('resize', function() {
+      var drawer = document.getElementById(DEMO6_DRAWER.drawer);
+      if (isDemoDrawerOpen(DEMO6_DRAWER) && drawer.getClientRects().length === 0) closeResponsiveDrawer();
     });
   </script>
 
