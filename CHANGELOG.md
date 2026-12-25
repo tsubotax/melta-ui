@@ -12,8 +12,8 @@
 
 ### Changed
 
-- 文書と契約で食い違っていた値を、契約とトークンに合わせた。`bg-primary-50` に載せる文字は `text-primary-600`。`DESIGN.md` のQuick Referenceのナビ（Active）、`components/avatar.md`、`patterns/interaction-states.md` が `text-primary-500` のままで、コントラスト比が4.12:1だった。`text-base` は18px、`text-sm` は15px、`shadow-xl` のライトの不透明度は0.1。サイドバーとメインの間は空けない。パスワード欄の見本のアイコンは `w-5 h-5`。
-- RadioとSelectの使い分けを、選択肢が5つまではRadio、6つからはSelectに揃えた。5つのとき、両方の説明に当てはまっていた。横並びの検索フォームのように場所が限られるときは、5つ以下でもSelectを使える。
+- 文書と契約で食い違っていた値を、契約とトークンに合わせた。ナビのActive、Avatarのinitials、Buttonのlightedは、`bg-primary-50` に載せる文字を契約どおり `text-primary-600` に揃えた。`DESIGN.md` のQuick Reference、`components/avatar.md`、`patterns/interaction-states.md` が `text-primary-500` のままで、コントラスト比が4.12:1だった。`text-base` は18px、`text-sm` は15px、`shadow-xl` のライトの不透明度は0.1。サイドバーとメインの間は空けない。パスワード欄の見本のアイコンは `w-5 h-5`。
+- RadioとSelectの使い分けを、選択肢が2〜5つならRadioを検討し、6つ以上ならSelectを使う形に揃えた。5つのとき、両方の説明に当てはまっていた。横並びの検索フォームのように場所が限られるときは、5つ以下でもSelectを使える。
 - 契約の `tokenRefs` の文字色を、同じ契約のclassとレシピに合わせた。対象はButtonのlightedとAvatarのinitials。禁止ルール `TYPO_NO_XS_BODY` の代替の説明も18pxに直した。この3つに合わせて `melta-contracts` を0.11.1に上げた。classと生成するレシピは変わらない。
 - ページ幅の決まりを「1サイト内では全ページ同一幅」から、外枠を1サイト内で揃え、中身を画面の目的に合わせて割る形に改めた。基準値は外枠70rem、読む列・入力欄40rem、操作する列24rem、2列の間隔6rem。`DESIGN.md` の `max-w-[1042px]` をこの4つに置き換えた。サイドバー付きのアプリ画面の幅は変えていない。ショーケースの「コンテンツ幅」の表は、用途の書き方を `patterns/layout.md` に揃えた。
 - Radioで、選んだ時点で反映してよい場合を定めた。一覧の行の高さのように、結果がその場で見えてすぐ戻せるものに限る。ON/OFFの切り替えは、これまでどおりToggleで作る。選んだだけで、ページの移動、フォームの送信、グループの外へのフォーカス移動はしない。`DESIGN.md` のQuick Referenceに、その場で反映する選択と、送信して確定する選択の使い分けを足した。
