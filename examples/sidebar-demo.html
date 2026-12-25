@@ -252,7 +252,7 @@
   <section class="mb-16">
     <div class="max-w-7xl mx-auto px-8">
       <h2 class="text-2xl font-semibold text-slate-900 mb-1">2. コンパクトサイドバー（w-16）</h2>
-      <p class="text-base text-body mb-6">アイコンのみ表示。ツールチップでテキスト補完。利用者が切り替える設定で使用。</p>
+      <p class="text-base text-body mb-6">アイコンのみ表示。ツールチップでテキスト補完。利用者が切り替える設定などで使用。</p>
 
       <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden" style="height: 520px;">
         <div class="flex h-full">
@@ -868,10 +868,19 @@
       return !document.getElementById(ids.drawer).classList.contains('is-closed');
     }
 
-    // Drawer の背面（同じデモ枠のヘッダーとメイン）を、開いている間は inert にする
+    // Drawer の背面を、開いている間は inert にする。
+    // 同じデモ枠のヘッダーとメインに加えて、枠の外（ほかのデモと見出し）も含める。
+    // 枠の外のリンクでページが動くと、スクロールを止めたまま Drawer が画面の外へ出てしまう
     function setDemoBackgroundInert(ids, value) {
       var parts = document.querySelectorAll('[data-drawer-background="' + ids.background + '"]');
       Array.prototype.forEach.call(parts, function(el) { el.inert = value; });
+
+      var frame = document.getElementById(ids.drawer).parentElement;
+      for (var el = frame; el !== document.body; el = el.parentElement) {
+        Array.prototype.forEach.call(el.parentElement.children, function(sibling) {
+          if (sibling !== el) sibling.inert = value;
+        });
+      }
     }
 
     function openDemoDrawer(ids) {

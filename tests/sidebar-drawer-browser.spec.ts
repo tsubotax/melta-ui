@@ -406,6 +406,19 @@ test.describe("サイドバーのデモ（examples/sidebar-demo.html）", () => 
       };
     }, demo.overlay);
 
+  /** デモの枠（Drawer の親）の外にあって、まだ操作できる要素の数 */
+  const reachableOutsideFrame = (page: Page, demo: Demo): Promise<number> =>
+    page.locator(demo.drawer).evaluate((el) => {
+      const frame = el.parentElement!;
+      return Array.from(document.querySelectorAll("a[href], button, input, select, textarea, [tabindex]")).filter(
+        (candidate) => !frame.contains(candidate) && !candidate.closest("[inert]")
+      ).length;
+    });
+
+  /** inert が付いている要素（id で表す） */
+  const inertElements = (page: Page): Promise<string[]> =>
+    page.locator("[inert]").evaluateAll((els) => els.map((el) => el.id || el.tagName.toLowerCase()).sort());
+
   /** フォーカスが Drawer の中にあるか */
   const focusInDrawer = (page: Page, demo: Demo): Promise<boolean> =>
     page.evaluate((selector) => !!document.activeElement?.closest(selector), demo.drawer);
@@ -417,6 +430,11 @@ test.describe("サイドバーのデモ（examples/sidebar-demo.html）", () => 
     await expect(page.locator("body")).toHaveCSS("overflow", "hidden");
     // 開いた Drawer とオーバーレイは、デモの枠に重なる（枠の relative が無いと、ページの左上を基準に置かれる）
     await expect.poll(() => overlapsFrame(page, demo)).toEqual({ drawer: true, overlay: true });
+    // オーバーレイは見えていて、押せる
+    await expect(page.locator(demo.overlay)).toHaveCSS("opacity", "1");
+    await expect(page.locator(demo.overlay)).toHaveCSS("pointer-events", "auto");
+    // デモの枠の外（ほかのデモ）も操作できない。枠の外のリンクでページが動くと、Drawer を閉じる手段が画面から消える
+    await expect.poll(() => reachableOutsideFrame(page, demo)).toBe(0);
   }
 
   async function expectDemoClosed(page: Page, demo: Demo): Promise<void> {
@@ -424,6 +442,9 @@ test.describe("サイドバーのデモ（examples/sidebar-demo.html）", () => 
     await expect(page.locator(demo.drawer)).toHaveJSProperty("inert", true);
     await expect.poll(() => backgroundInert(page, demo)).toEqual(Array(demo.backgrounds).fill(false));
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
+    await expect(page.locator(demo.overlay)).toHaveCSS("pointer-events", "none");
+    // inert が残るのは、閉じている 2 つの Drawer だけ（枠の外とほかのデモは、操作できる状態へ戻る）
+    await expect.poll(() => inertElements(page)).toEqual(["responsive-drawer", "sidebar-drawer"]);
   }
 
   test("Demo 4: 閉じた Drawer に Tab が入らず、開閉でフォーカスが行き来する", async ({ page }) => {
@@ -469,6 +490,37 @@ test.describe("サイドバーのデモ（examples/sidebar-demo.html）", () => 
       await expect(trigger).toBeFocused();
     });
   }
+
+  test("Demo 6: 開いている間は、隣のデモのリンクを押してもページが動かない", async ({ page }) => {
+    await openDemo(page, DEMO6);
+    const trigger = page.locator(DEMO6.trigger);
+
+    // Demo 5 の最後の項目（行き先を持たない href="#"）と、Demo 6 のメニューを開くボタンを同じ画面に入れる
+    const neighbour = page.locator('nav[aria-label="状態デモ"] a[href="#"]').last();
+    await neighbour.evaluate((el) => window.scrollBy(0, el.getBoundingClientRect().top - 40));
+    await expect(neighbour).toBeInViewport({ ratio: 1 });
+    await expect(trigger).toBeInViewport({ ratio: 1 });
+
+    await trigger.click();
+    await expectDemoOpen(page, DEMO6);
+
+    // inert の中の要素は locator.click() では押せないので、座標でポインターを送る
+    await expect(neighbour).toBeInViewport({ ratio: 1 });
+    const box = (await neighbour.boundingBox())!;
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(0);
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+
+    // ページは先頭へ飛ばず、Drawer は開いたまま画面に残る
+    expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    await expectDemoOpen(page, DEMO6);
+
+    // そのあと、オーバーレイを押して閉じられる
+    await page.locator(DEMO6.overlay).click();
+    await expectDemoClosed(page, DEMO6);
+    await expect(trigger).toBeFocused();
+  });
 
   test("Demo 6: 開いたまま画面が広がっても、ページを操作できる", async ({ page }) => {
     await openDemo(page, DEMO6);
