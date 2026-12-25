@@ -200,7 +200,7 @@
 |---|---|---|---|---|---|
 | TYPO_NO_ARBITRARY_FONT | warn | tailwind-class-prefix | `font-[` → `font-normal / font-medium / font-semibold などタイポグラフィトークンを使う` | font-[...] で font-weight / font-family を直書きすると typography トークンを回避できる（font-[300] など細すぎる weight の混入経路） | — |
 | TYPO_NO_TRACKING_TIGHT | error | tailwind-class | `tracking-tight` → `tracking-normal 以上（本文2%、見出し1%）` | 日本語の可読性が低下する | — |
-| TYPO_NO_XS_BODY | error | manual | `text-base（16px）` | 本文には小さすぎて読みづらい | llm-judge-candidate |
+| TYPO_NO_XS_BODY | error | manual | `text-base（18px）` | 本文には小さすぎて読みづらい | llm-judge-candidate |
 | TYPO_NO_FONT_LIGHT | error | tailwind-class | `font-light` → `font-normal（400）以上` | 細すぎて可読性が低い | — |
 | TYPO_NO_PLACEHOLDER_ONLY | error | manual | `<label> を必ず使用` | 入力開始で消え、目的がわからなくなる | llm-judge-candidate |
 

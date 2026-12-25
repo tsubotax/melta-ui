@@ -47,7 +47,7 @@
 | 禁止 | 理由 | 代替 |
 |------|------|------|
 | `tracking-tight` | 日本語の可読性が低下する | `tracking-normal` 以上（本文2%、見出し1%） |
-| `text-xs` for body text | 本文には小さすぎて読みづらい | `text-base`（16px） <!-- TYPO_NO_XS_BODY --> |
+| `text-xs` for body text | 本文には小さすぎて読みづらい | `text-base`（18px） <!-- TYPO_NO_XS_BODY --> |
 | `font-light`（300） | 細すぎて可読性が低い | `font-normal`（400）以上 |
 | プレースホルダーのみでラベル省略 | 入力開始で消え、目的がわからなくなる | `<label>` を必ず使用 |
 
