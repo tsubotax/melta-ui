@@ -53,7 +53,7 @@
       "description": "ライテッド（Neutralとペアで使用）",
       "tokenRefs": {
         "bg": "color.primary.50",
-        "text": "color.primary.500",
+        "text": "color.primary.600",
         "radius": "radius.md"
       },
       "tailwind": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium bg-primary-50 text-primary-600 rounded-lg hover:bg-primary-100 transition-colors cursor-pointer"

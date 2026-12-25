@@ -20,7 +20,7 @@
       "description": "イニシャル文字表示（画像なし時のフォールバック）",
       "tokenRefs": {
         "bg": "color.primary.50",
-        "text": "color.primary.500",
+        "text": "color.primary.600",
         "radius": "radius.full"
       },
       "tailwind": "w-10 h-10 rounded-full bg-primary-50 text-primary-600 font-medium inline-flex items-center justify-center text-sm"

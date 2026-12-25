@@ -317,7 +317,7 @@
       "description": "本文には小さすぎて読みづらい",
       "detector": "manual",
       "pattern": null,
-      "alternative": "text-base（16px）",
+      "alternative": "text-base（18px）",
       "contractLint": "skip",
       "automationStatus": "llm-judge-candidate"
     },

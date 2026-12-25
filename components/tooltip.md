@@ -66,7 +66,7 @@ bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2
 |-----------|------|
 | 背景色 | `bg-slate-600` |
 | テキスト色 | `text-white` |
-| フォントサイズ | `text-sm` (14px) |
+| フォントサイズ | `text-sm` (15px) |
 | 角丸 | `rounded-lg` |
 | シャドウ | `shadow-sm` |
 | パディング | `px-3 py-2` |

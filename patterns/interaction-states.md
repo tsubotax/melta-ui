@@ -283,7 +283,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">送信が完了しました</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">お問い合わせありがとうございます。担当者から折り返しご連絡いたします。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors">
+  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors">
     ホームに戻る
   </button>
 </div>
