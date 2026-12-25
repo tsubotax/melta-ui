@@ -66,9 +66,10 @@ function parseToken(raw: string): MatchContext {
   }
 
   // important は先頭（Tailwind 3 / 4）か末尾（Tailwind 4）のどちらか一方に付く。
-  // 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで全ルールを素通りする。
+  // 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで、完全一致で判定する
+  // ルール（tailwind-class と、matchPatterns を持つ tailwind-class-prefix）を素通りする。
   // 両方に付いた形（`!text-black!`）は Tailwind がどちらの版でも CSS を出さないので、
-  // 先頭だけ剥がして base に `!` を残す（= どのルールにも一致させない）。
+  // 先頭だけ剥がして base に `!` を残す（= 完全一致のルールには一致させない）。
   if (rest.startsWith("!")) {
     return { raw, base: rest.substring(1), variants, important: true };
   }

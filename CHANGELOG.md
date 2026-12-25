@@ -17,7 +17,8 @@
 
 ### Fixed
 
-- lintが、末尾に `!` を付けたclassを見逃していた。Tailwind CSS 4はimportantを `text-black!` のように末尾へ書く。この書き方にすると、`text-black`、`shadow-lg`、`border-gray-100` など、完全一致で判定する禁止ルール18件を素通りしていた。先頭に付けた `!text-black` と同じく検出するように直した。`check_html`、lint CLI、hook、`melta-ds-mcp/lint` のどれも同じ結果を返す。Tailwind CSS 3ではこの書き方のclassはCSSを出さないが、同じく違反として報告する。
+- lintが、末尾に `!` を付けたclassを見逃していた。Tailwind CSS 4はimportantを `text-black!` のように末尾へ書く。この書き方にすると、`text-black`、`shadow-lg`、`border-gray-100` など、完全一致で判定する禁止ルール12件を素通りしていた。先頭に付けた `!text-black` と同じく検出するように直した。`check_html`、lint CLI、hook、`melta-ds-mcp/lint` のどれも同じ結果を返す。`check_rule` は、文脈しだいで違反になる6件も条件付きで返す。Tailwind CSS 3ではこの書き方のclassはCSSを出さないが、同じく違反として報告する。
+- 独自の `rules.json` を使う場合、classの照合は、variantとimportantの `!` を外した残りに対して行う。`pattern` の末尾に `!` を書いたルールは一致しなくなる。先頭に書いた `!` は以前から一致しない。
 
 ## [1.10.0] - 2026-12-08
 

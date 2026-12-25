@@ -170,6 +170,8 @@ claude mcp add my-ds -- npx -y melta-ds-mcp@1.6.0 --melta-root=/absolute/path/to
 | `composition` | `compositionCheck`（`nested-selector` → `selector`、`dom-class-required` → `selector` + `requireAnyClass`、`dom-attr-required` → `selector` + `requireAnyAttr`。加えて `excludeWhen` / `when` に `text-glyph` を使うなら `glyphs` が必須）。無ければ宣言のみ | DOM 構造。**`sourceType="html"` のときだけ**走る（JSX では未検査） |
 | `manual` | なし | 自動検査しない。`get_rules` には出る。「未自動検査」の宣言であって、代替の detector ではない |
 
+class を見る 3 つの detector（`tailwind-class` / `tailwind-class-prefix` / `tailwind-class-segment`）は、variant（`hover:` / `md:` / `[&>*]:` 等）と important の `!` を外した残りの class 名に対して照合する。`!` は先頭（`!text-black`）と、Tailwind CSS 4 の末尾（`text-black!`）の両方を外す。`pattern` や `matchPatterns` に variant や `!` を含めても一致しない。
+
 各 detector の実例は参照実装（下記）の `rules.json` にある。schema 検証（`ajv` 等で `rule.schema.json` に通す）は形式のチェックにしかならないので、**必ず MCP を起動して `check_html` を叩くところまでを成功判定にする**。
 
 ### 推奨構成 — 5 ファイル目に `DESIGN.md`

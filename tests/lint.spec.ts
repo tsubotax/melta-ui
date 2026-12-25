@@ -164,8 +164,15 @@ test.describe("lint(): Tailwind 4 の末尾 `!` を付けた禁止 class", () =>
     expect(r.violations).toEqual([]);
   });
 
-  test("負例: 先頭と末尾の両方に `!` が付いた形（Tailwind が CSS を出さない）は違反にしない", () => {
+  test("負例: 先頭と末尾の両方に `!` が付いた形（Tailwind が CSS を出さない）は、完全一致のルールでは違反にしない", () => {
     expect(lint('<p class="!text-black!">x</p>').violations).toEqual([]);
+  });
+
+  test("負例: 文脈依存のルール（requiresContext）は `!` を付けても lint の対象外のまま", () => {
+    // p-0 / py-0.5 / duration-500 は特定の文脈でだけ違反。check_rule は conditional で返すが、
+    // lint()（CI / hook / check_html）は誤検出を避けるために対象から外している
+    const r = lint('<div class="p-0! [&>*]:p-0! py-0.5! duration-500! w-60!">x</div>');
+    expect(r.violations).toEqual([]);
   });
 });
 

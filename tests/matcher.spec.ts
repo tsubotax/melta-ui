@@ -65,7 +65,7 @@ test.describe("tokenize: !important", () => {
 });
 
 // Tailwind 4 は important を末尾に書く（`text-black!`）。先頭の `!` は互換のために残っている。
-// 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで全ルールを素通りする。
+// 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで、完全一致で判定するルールを素通りする。
 // 下の「CSS が出る / 出ない」は Tailwind 3.4.19 と 4.3.5 の実物でコンパイルして確かめた形。
 test.describe("tokenize: Tailwind 4 の末尾 `!`", () => {
   test("末尾の `!` を剥がす（raw は元の文字列のまま）", () => {
@@ -263,8 +263,43 @@ test.describe("matches: Tailwind 4 の末尾 `!` でも検出する", () => {
     expect(matches(ruleTextBlack, tokenize("text-slate-900!")[0])).toBe(false);
   });
 
-  test("負例: 先頭と末尾の両方に `!` が付いた形は検出しない（CSS が出ない）", () => {
+  test("負例: 先頭と末尾の両方に `!` が付いた形は、完全一致のルールでは検出しない（CSS が出ない）", () => {
     expect(matches(ruleTextBlack, tokenize("!text-black!")[0])).toBe(false);
+  });
+
+  test("segment のルール: 色名が末尾の segment でも検出する（text-purple!）", () => {
+    const ruleSegment: RuleEntry = {
+      id: "TEST_NO_PURPLE",
+      category: "color",
+      severity: "error",
+      description: "test",
+      detector: "tailwind-class-segment",
+      pattern: null,
+      matchPatterns: ["purple"],
+      alternative: "primary",
+    };
+    expect(matches(ruleSegment, tokenize("text-purple")[0])).toBe(true);
+    expect(matches(ruleSegment, tokenize("text-purple!")[0])).toBe(true);
+    expect(matches(ruleSegment, tokenize("hover:bg-purple!")[0])).toBe(true);
+  });
+
+  test("負例: opacity modifier 付きは、`!` の有無にかかわらず完全一致のルールに一致しない", () => {
+    // tailwind-class は「class 名の完全一致」が公開仕様（docs/distribution.md）。
+    // `/modifier` まで拾うと、外部 DS の `w-1` 禁止が `w-1/2` を巻き込む
+    expect(matches(ruleTextBlack, tokenize("text-black/50")[0])).toBe(false);
+    expect(matches(ruleTextBlack, tokenize("text-black/50!")[0])).toBe(false);
+    const ruleW1: RuleEntry = {
+      id: "TEST_NO_W1",
+      category: "spacing",
+      severity: "error",
+      description: "test",
+      detector: "tailwind-class",
+      pattern: "w-1",
+      alternative: "w-2",
+    };
+    expect(matches(ruleW1, tokenize("w-1!")[0])).toBe(true);
+    expect(matches(ruleW1, tokenize("w-1/2")[0])).toBe(false);
+    expect(matches(ruleW1, tokenize("w-1/2!")[0])).toBe(false);
   });
 });
 
