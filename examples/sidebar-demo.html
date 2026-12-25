@@ -950,6 +950,13 @@
       var drawer = document.getElementById(DEMO6_DRAWER.drawer);
       if (isDemoDrawerOpen(DEMO6_DRAWER) && drawer.getClientRects().length === 0) closeResponsiveDrawer();
     });
+
+    // === ブラウザの「戻る」「進む」でページが動いたら、開いた状態を片づける ===
+    // 開いたままだと、スクロールを止めた状態で Drawer が画面の外へ出てしまう
+    window.addEventListener('popstate', function() {
+      closeDrawer();
+      closeResponsiveDrawer();
+    });
   </script>
 
 </body>

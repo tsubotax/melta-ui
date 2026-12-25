@@ -522,6 +522,21 @@ test.describe("サイドバーのデモ（examples/sidebar-demo.html）", () => 
     await expect(trigger).toBeFocused();
   });
 
+  test("Demo 6: 開いたままブラウザで戻っても、ページを操作できる", async ({ page }) => {
+    await openDemo(page, DEMO6);
+    // 行き先のないリンク（href="#"）を押すと、履歴が 1 つ増える
+    await page.locator('nav[aria-label="状態デモ"] a[href="#"]').first().click();
+    await expect(page).toHaveURL(/#$/);
+
+    await page.locator(DEMO6.trigger).click();
+    await expectDemoOpen(page, DEMO6);
+
+    // 戻ると、履歴に残っていた位置へページが動く。開いたままだと、スクロールを止めた状態で Drawer が画面の外へ出る
+    await page.goBack();
+    await expect(page).not.toHaveURL(/#$/);
+    await expectDemoClosed(page, DEMO6);
+  });
+
   test("Demo 6: 開いたまま画面が広がっても、ページを操作できる", async ({ page }) => {
     await openDemo(page, DEMO6);
     const trigger = page.locator(DEMO6.trigger);
