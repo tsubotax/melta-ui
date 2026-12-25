@@ -29,6 +29,7 @@ import type { MatchContext, RuleEntry } from "./types.js";
  * - 複数 variant: "md:hover:bg-blue-500" → variants=["md","hover"], base="bg-blue-500"
  * - !important: "!text-black" → important=true, base="text-black"
  * - variant + !important: "md:!text-black" → variants=["md"], important=true, base="text-black"
+ * - 末尾の !important（Tailwind 4）: "hover:text-black!" → variants=["hover"], important=true, base="text-black"
  * - arbitrary variant: "[&>*]:p-0" → variants=["[&>*]"], base="p-0"
  * - arbitrary value: "space-x-[12px]" → base="space-x-[12px]" (variant にしない)
  */
@@ -64,9 +65,17 @@ function parseToken(raw: string): MatchContext {
     break;
   }
 
-  const important = rest.startsWith("!");
-  const base = important ? rest.substring(1) : rest;
-  return { raw, base, variants, important };
+  // important は先頭（Tailwind 3 / 4）か末尾（Tailwind 4）のどちらか一方に付く。
+  // 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで全ルールを素通りする。
+  // 両方に付いた形（`!text-black!`）は Tailwind がどちらの版でも CSS を出さないので、
+  // 先頭だけ剥がして base に `!` を残す（= どのルールにも一致させない）。
+  if (rest.startsWith("!")) {
+    return { raw, base: rest.substring(1), variants, important: true };
+  }
+  if (rest.length > 1 && rest.endsWith("!")) {
+    return { raw, base: rest.substring(0, rest.length - 1), variants, important: true };
+  }
+  return { raw, base: rest, variants, important: false };
 }
 
 /** ネスト対応の角括弧ペア検索。ペアが見つからなければ -1 */
