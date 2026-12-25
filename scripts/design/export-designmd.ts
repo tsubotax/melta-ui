@@ -36,7 +36,7 @@ interface TokenLeaf {
 // ---------------------------------------------------------------------------
 
 /** Tailwind 支援色 → 実値（Tailwind v3 公式パレット）。token が無い色はここで literal 化 */
-const TAILWIND_LITERALS: Record<string, string> = {
+export const TAILWIND_LITERALS: Record<string, string> = {
   "slate-100": "#f1f5f9",
   "slate-200": "#e2e8f0",
   "slate-300": "#cbd5e1",

@@ -415,7 +415,7 @@ Non-Negotiable Principles と禁止ルールはすべての利用先で守る。
 
 ### HTML テンプレート（Tailwind CDN）
 
-> プロトタイプ = この CDN テンプレ（Tailwind v3 構文）/ プロダクション = `foundations/theme.md` の v4 `@theme`。
+> プロトタイプ = この CDN テンプレ（Tailwind v3 構文）/ プロダクション（Tailwind CSS 4）= `melta-ds-mcp/theme.css` を読み込む。中身と使い方は `foundations/theme.md`。
 > 値の SSOT は `design/contracts/tokens.json`（`scripts/ds-config.js` / `ds-theme.css` と同期）。
 > **fontSize は 8 段すべて Tailwind デフォルトと異なる**（本文 18px / 行間 2.0 が melta の核。xxs はタブラベル等の最小ラベル専用）。省略すると DS のタイポグラフィが再現されない。
 

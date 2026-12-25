@@ -58,7 +58,7 @@ You can make an AI read your guidelines. Whether it *follows* them is up to the 
 | Node | 22 or later (CI verifies on 22) |
 | MCP client | Anything speaking stdio MCP (verified with Claude Code; Cursor reads the bundled `.cursor/mcp.json` as its project config — enabling it follows Cursor's own flow. Codex registers the same stdio command) |
 | Styling | **Tailwind, class-based.** Static lint reads class attributes, HTML attributes and DOM structure |
-| Rendering the output | Prototype: Tailwind CDN + the `tailwind.config` in `DESIGN.md`. Production: the v4 `@theme` block in `foundations/theme.md` |
+| Rendering the output | Prototype: Tailwind CDN + the `tailwind.config` in `DESIGN.md`. Production (Tailwind CSS 4): import `melta-ds-mcp/theme.css` ([foundations/theme.md](./foundations/theme.md)) |
 | JSX / Vue | Class and HTML-attribute lint applies. **Composition lint (nesting, a11y DOM) is HTML-only.** Classes reaching JSX through a variable or spread are not statically traceable |
 | License | MIT |
 

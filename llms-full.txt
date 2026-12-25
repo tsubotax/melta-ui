@@ -422,7 +422,7 @@ Non-Negotiable Principles と禁止ルールはすべての利用先で守る。
 
 ### HTML テンプレート（Tailwind CDN）
 
-> プロトタイプ = この CDN テンプレ（Tailwind v3 構文）/ プロダクション = `foundations/theme.md` の v4 `@theme`。
+> プロトタイプ = この CDN テンプレ（Tailwind v3 構文）/ プロダクション（Tailwind CSS 4）= `melta-ds-mcp/theme.css` を読み込む。中身と使い方は `foundations/theme.md`。
 > 値の SSOT は `design/contracts/tokens.json`（`scripts/ds-config.js` / `ds-theme.css` と同期）。
 > **fontSize は 8 段すべて Tailwind デフォルトと異なる**（本文 18px / 行間 2.0 が melta の核。xxs はタブラベル等の最小ラベル専用）。省略すると DS のタイポグラフィが再現されない。
 
@@ -762,6 +762,7 @@ npmのJSONから実行時にクラスを取る場合は、そのファイルもT
 | 成果物 | 生成元 | 用途 |
 |--------|--------|------|
 | `metadata/components.json` | `design/contracts/components/*.contract.json` | MCP サーバー・AI ツール用の集約データ |
+| `web/theme.css` / `foundations/theme.md` のテーマのブロック | `design/contracts/tokens.json` + 生成器が持つ Tailwind CSS 3 の標準色の表（`export-tailwind4-theme.ts`） | Tailwind CSS 4 用のテーマ。npm では `melta-ds-mcp/theme.css` |
 | MCP `melta://design-constitution` レスポンス | `DESIGN.md` | MCP だけで接続する AI の最初の入口（runtime 直読、内容の複製なし） |
 | MCP `melta://rules` レスポンス | `design/contracts/rules.json` | AI エージェントからのルール参照 |
 | `docs/` の component count・nav | contracts + tokens | 公開サイト表示 |
@@ -879,11 +880,36 @@ font-mono: "JetBrains Mono", "SF Mono", monospace
 
 ## CSS変数の定義
 
-`application.css`（または同等のエントリCSS）の `@theme` ブロックで以下を定義する:
+Tailwind CSS 4 では、エントリCSS（`application.css` など）で `tailwindcss` の後に melta のテーマを読み込む。
 
 ```css
+@import "tailwindcss";
+@import "melta-ds-mcp/theme.css";
+
+/* プロジェクト固有の上書きは、テーマの後ろに書く */
 @theme {
-  --color-primary-50:  #f0f5ff;
+  --font-sans: "Noto Sans JP", sans-serif;
+}
+```
+
+`melta-ds-mcp/theme.css` の中身は次のとおり。npm を使わないプロジェクトは、このブロックをエントリCSSの `@import "tailwindcss";` の後ろに貼り付ける。
+
+<!-- BEGIN:tailwind4-theme (npm run design:theme で再生成) -->
+```css
+/*
+ * melta UI — Tailwind CSS 4 用のテーマ
+ *
+ * design/contracts/tokens.json と、Tailwind CSS 3 の標準色の値から生成している。
+ * 直接編集しない（npm run design:theme で再生成）。
+ *
+ * エントリ CSS で tailwindcss の後に読み込む:
+ *   @import "tailwindcss";
+ *   @import "melta-ds-mcp/theme.css";
+ */
+
+@theme {
+  /* ブランドカラーと本文色 */
+  --color-primary-50: #f0f5ff;
   --color-primary-100: #dde8ff;
   --color-primary-200: #c0d4ff;
   --color-primary-300: #95b6ff;
@@ -894,10 +920,209 @@ font-mono: "JetBrains Mono", "SF Mono", monospace
   --color-primary-800: #13318d;
   --color-primary-900: #0e266a;
   --color-primary-950: #07194e;
-
-  /* text-body: 本文デフォルト色（slate-600〜700の中間） */
   --color-body: #3d4b5f;
 
+  /* melta の契約と文書が使う Tailwind の標準色（6 色相）。
+     Tailwind CSS 4 の既定は Tailwind CSS 3 と値が違うので、3 の値で固定する */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #451a03;
+  --color-blue-50: #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-200: #bfdbfe;
+  --color-blue-300: #93c5fd;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+  --color-blue-800: #1e40af;
+  --color-blue-900: #1e3a8a;
+  --color-blue-950: #172554;
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+  --color-gray-50: #f9fafb;
+  --color-gray-100: #f3f4f6;
+  --color-gray-200: #e5e7eb;
+  --color-gray-300: #d1d5db;
+  --color-gray-400: #9ca3af;
+  --color-gray-500: #6b7280;
+  --color-gray-600: #4b5563;
+  --color-gray-700: #374151;
+  --color-gray-800: #1f2937;
+  --color-gray-900: #111827;
+  --color-gray-950: #030712;
+  --color-red-50: #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-200: #fecaca;
+  --color-red-300: #fca5a5;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+  --color-red-800: #991b1b;
+  --color-red-900: #7f1d1d;
+  --color-red-950: #450a0a;
+  --color-slate-50: #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* ワイヤーフレーム用の色 */
+  --color-wf-bg: #FFFFFF;
+  --color-wf-surface: #F5F5F5;
+  --color-wf-border: #E0E0E0;
+  --color-wf-text: #333333;
+  --color-wf-text-sub: #888888;
+  --color-wf-accent: #666666;
+
+  /* 書体 */
+  --font-sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", monospace;
+
+  /* 文字サイズと行間（8 段すべて Tailwind の既定と違う） */
+  --text-xxs: 0.625rem;
+  --text-xxs--line-height: 1.4;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.4;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.7;
+  --text-base: 1.125rem;
+  --text-base--line-height: 2.0;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.5;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.4;
+  --text-2xl: 1.625rem;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 2rem;
+  --text-3xl--line-height: 1.4;
+
+  /* 影。Tailwind CSS 4 は名前が 1 段ずれていて、既定の shadow-sm は
+     Tailwind CSS 3 の shadow にあたる濃い影になる。
+     shadow-md と shadow-xl は 3 と 4 で同じなので、ここには置かない */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+/*
+ * 本文の字間と、見出しの行間・字間。base 層に置くので、text-lg などの utility が勝つ。
+ *
+ * 本文の行間は置いていない。Tailwind CSS 3 の CDN テンプレートにある
+ * body の line-height: 2.0 は、後から入る Preflight の指定に負けて効いていない
+ * （class の無い文字は行間 1.5 で描かれている）。行間 2.0 は text-base が持つ。
+ */
+@layer base {
+  body {
+    letter-spacing: 0.02em;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    line-height: 1.4;
+    letter-spacing: 0.01em;
+  }
+
+  /* Tailwind CSS 4 の Preflight は、ボタンのカーソルを矢印に戻した（3 は pointer）。
+     melta の見本は pointer を前提に書かれている。cursor-* の utility が勝つ */
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/*
+ * Tailwind CSS 4 の outline-none は outline を消す（Tailwind CSS 3 は透明な
+ * outline を残す）。強制カラーモードでは ring（box-shadow）が描かれないので、
+ * focus:outline-none + focus:ring-2 の要素からフォーカスの印が無くなる。
+ * outline-none を使う要素に限り、強制カラーのときだけ outline を戻す。
+ *
+ * 太さと位置は base 層に置く。outline-2 や -outline-offset-2 を書いた要素では
+ * その指定が勝つ。ring-inset の要素は、内側に描く。
+ */
+@layer base {
+  @media (forced-colors: active) {
+    [class*="outline-none"]:focus-visible {
+      outline-width: 2px;
+      outline-offset: 2px;
+    }
+
+    [class*="outline-none"][class*="ring-inset"]:focus-visible {
+      outline-offset: -2px;
+    }
+  }
+}
+
+/*
+ * utilities 層の outline-style: none に勝たせるため、これだけレイヤーの外に置く。
+ * outline-dashed などで線種を書いた要素も、強制カラーでは実線になる
+ * （太さと位置は書いた値のまま）。
+ */
+@media (forced-colors: active) {
+  [class*="outline-none"]:focus-visible {
+    outline-style: solid;
+  }
+}
+```
+<!-- END:tailwind4-theme -->
+
+上のブロックは生成物で、直接編集しない。値を変えるときは、次の元を直して `npm run design:theme` を実行する。
+
+- ブランドカラー・本文色・ワイヤーフレーム用の色・書体・文字サイズ・`shadow-sm`・字間と見出しの行間: `design/contracts/tokens.json`
+- 標準色の 6 色相: `scripts/design/export-tailwind4-theme.ts` の `TAILWIND3_COLORS`（Tailwind CSS 3.4 の値）
+
+利用先だけで値を変えるときは、テーマの後ろに自分の `@theme` を書く。
+
+このテーマの目標は、`DESIGN.md` の CDN テンプレート（Tailwind CSS 3）で描いた見本と同じ見た目を、Tailwind CSS 4 で出すこと。
+
+- **入っているもの**
+  - CDN テンプレートの設定にあたるもの: ブランドカラー、本文色、ワイヤーフレーム用の色、書体、文字サイズと行間の 8 段、本文の字間、見出しの行間・字間
+  - Tailwind CSS 4 で値や既定が変わったものを、見本に合わせる指定: 標準色（slate / gray / red / amber / emerald / blue の 6 色相を Tailwind CSS 3 の値に固定）、`shadow-sm`、ボタンのカーソル、強制カラーモードでのフォーカス表示
+- **入っていないもの**　角丸・余白・太さ・動き・`shadow-md`・`shadow-xl`。Tailwind CSS 4 の既定が見本と同じなので、足すものがない
+- **入れていないもの**
+  - 本文の行間（`body` の `line-height: 2.0`）。CDN テンプレートには書いてあるが、後から入る Preflight に負けて効いていない。本文には `text-base`（行間 2.0）を付ける
+  - セマンティック変数（`--bg-surface` など）とダークモード。使う場合は次の節を足す。入れると、Card の部分テーマが持つフォールバックの代わりに、ここで定義した値が使われる
+
+class を書かなかったときの既定値は、Tailwind CSS 3 と 4 で違うものがある。テーマでは揃えていないので、class で書く。
+
+| 書かなかったもの | Tailwind CSS 3 | Tailwind CSS 4 |
+|---|---|---|
+| `border` の色 | gray-200 | 文字色 |
+| `placeholder` の色 | gray-400 | 文字色の 50% |
+| 入力欄（`input` / `textarea` / `select`）の背景 | 白 | 透明 |
+| 無効な（`disabled`）フォーム部品の不透明度 | ブラウザの既定（Chrome の `select` は 0.7） | 1 |
+
+強制カラーモードでは、`outline-none` を使う要素のフォーカスの印を実線の outline で出す。太さと位置は、class で書いた値がそのまま使われる。`outline-dashed` などで書いた線種は、実線になる。
+
+Tailwind CSS 3 の CDN で作るプロトタイプは、`DESIGN.md` の Quick Reference にある `tailwind.config` を使う。
+
+### セマンティック変数とダークモード（使う場合だけ）
+
+セマンティックカラーを Tailwind の class で使う場合は、テーマの後ろに以下を足す:
+
+```css
+@theme {
   /* セマンティックカラー変数（ダークモード対応） */
   --color-bg-page:        var(--bg-page);
   --color-bg-surface:     var(--bg-surface);

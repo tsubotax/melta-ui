@@ -18,6 +18,8 @@
  *    bin（melta-lint）が node だけで起動し CI gate / hook と同じ判定を返すことを確かめる
  * 5. Web 向けの entry（lint-css / route-focus / route-focus.css）を consumer から読み込め、
  *    melta-lint --css が未定義の変数で exit 1 を返す
+ * 6. Tailwind CSS 4 用テーマ（melta-ds-mcp/theme.css）を consumer から解決でき、
+ *    中身が生成し直した内容と一致する
  *
  * 罠メモ: pipefail 下で「長い出力 | grep」は SIGPIPE 141 で誤失敗するため、
  * このスクリプトは子プロセス出力をすべて変数に落としてから検査する（パイプを使わない）。
@@ -28,6 +30,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { buildTailwind4Theme } from "./export-tailwind4-theme.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "../..");
@@ -262,6 +265,9 @@ async function main(): Promise<void> {
       `import { focusRouteStart } from "melta-ds-mcp/route-focus";\n` +
       `import { readFileSync } from "node:fs";\n` +
       `const style = readFileSync(new URL(import.meta.resolve("melta-ds-mcp/route-focus.css")), "utf8");\n` +
+      // exports と files の両方に入っていないと、ここで解決か読み込みに失敗する
+      `const theme = readFileSync(new URL(import.meta.resolve("melta-ds-mcp/theme.css")), "utf8");\n` +
+      `if (theme !== ${JSON.stringify(buildTailwind4Theme())}) throw Error("theme.css");\n` +
       `const direct = lintCssTokens({ components: [{ file: "app.css", css: ".item { gap: 12px }" }] });\n` +
       `if (direct.passed || direct.violations[0]?.kind !== "literal") throw Error("lint-css");\n` +
       `if (focusRouteStart(null) !== false || !style.includes("data-melta-route-focus")) throw Error("route-focus");\n` +
@@ -315,6 +321,7 @@ async function main(): Promise<void> {
 
   // 読み込みか判定に失敗すると probe が例外で落ち、ここまで来ない
   ok("melta-ds-mcp/lint-css・route-focus・route-focus.css を読み込み、lint-css が直書きを検出");
+  ok("melta-ds-mcp/theme.css を解決でき、生成し直した内容と一致");
 
   // 主の公開 entry。npm 経路の消費者が check_html / CI / hook と同じ判定（composition 込み）を持てること
   if (counts.lintSourceComposition > 0) {
