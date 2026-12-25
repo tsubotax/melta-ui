@@ -573,8 +573,8 @@ for (const d of deployDocs.drifts) drift(d);
 
 // --- 13. Tailwind CSS 4 用テーマの鮮度 ---
 // web/theme.css は npm で配る生成物、foundations/theme.md のブロックはその写し。
-// tokens.json を変えたのに再生成を忘れると、Tailwind CSS 4 の利用先だけ古い値のままになる
-// （npm run design:theme で再生成）。
+// 生成元（tokens.json と、生成器が持つ標準色の表）を変えたのに再生成を忘れると、
+// Tailwind CSS 4 の利用先だけ古い値のままになる（npm run design:theme で再生成）。
 section("13. Tailwind CSS 4 用テーマの鮮度");
 
 const expectedTheme = buildTailwind4Theme();
@@ -582,9 +582,9 @@ const themeCssPath = resolve(root, THEME_CSS_PATH);
 if (!existsSync(themeCssPath)) {
   drift(`${THEME_CSS_PATH} がありません（npm run design:theme で生成）`);
 } else if (readFileSync(themeCssPath, "utf-8") !== expectedTheme) {
-  drift(`${THEME_CSS_PATH} が tokens.json と不一致（npm run design:theme で再生成）`);
+  drift(`${THEME_CSS_PATH} が生成し直した内容と不一致（npm run design:theme で再生成）`);
 } else {
-  ok(`${THEME_CSS_PATH} が tokens.json から再生成した内容と一致`);
+  ok(`${THEME_CSS_PATH} が生成し直した内容と一致`);
 }
 
 const themeDoc = readFileSync(resolve(root, THEME_DOC_PATH), "utf-8");

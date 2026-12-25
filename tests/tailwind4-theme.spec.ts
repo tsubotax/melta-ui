@@ -27,12 +27,14 @@ import {
   injectThemeDocBlock,
   renderThemeDocBlock,
   TAILWIND3_COLORS,
+  TAILWIND4_ONLY_PALETTES,
+  TAILWIND_PALETTES,
   THEME_BEGIN,
   THEME_CSS_PATH,
   THEME_DOC_PATH,
   THEME_END,
 } from "../scripts/design/export-tailwind4-theme.js";
-import { createTailwind4Compiler } from "./support/tailwind4-compile.js";
+import { createTailwind4Compiler, tailwind4DefaultTheme } from "./support/tailwind4-compile.js";
 
 const tokens = JSON.parse(readFileSync(resolve("design/contracts/tokens.json"), "utf-8"));
 
@@ -173,11 +175,14 @@ function recipeClasses(): string[] {
   return [...classes];
 }
 
-const STANDARD_HUES = [
-  "slate", "gray", "zinc", "neutral", "stone",
-  "red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal",
-  "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose",
-];
+/** 文字列に出てくる Tailwind の標準色（`bg-emerald-400` → `emerald-400`）。出てきた順、重複なし */
+function standardColorsIn(text: string): string[] {
+  const color = new RegExp(
+    `(?<![\\w-])(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|divide|outline|fill|stroke|from|via|to|accent|caret|decoration|placeholder|shadow)-(${[...TAILWIND_PALETTES].join("|")})-(\\d{2,3})(?![\\w])`,
+    "g"
+  );
+  return [...new Set([...text.matchAll(color)].map((m) => `${m[1]}-${m[2]}`))];
+}
 
 /**
  * 契約（tokens / 部品の契約 / recipe）と、components・patterns の HTML の見本に出てくる
@@ -185,13 +190,8 @@ const STANDARD_HUES = [
  */
 function standardColorsInUse(): Map<string, string> {
   const found = new Map<string, string>();
-  const color = new RegExp(
-    `(?<![\\w-])(?:bg|text|border(?:-[trblxyse])?|ring(?:-offset)?|divide|outline|fill|stroke|from|via|to|accent|caret|decoration|placeholder|shadow)-(${STANDARD_HUES.join("|")})-(\\d{2,3})(?![\\w])`,
-    "g"
-  );
   const scan = (text: string, file: string): void => {
-    for (const m of text.matchAll(color)) {
-      const key = `${m[1]}-${m[2]}`;
+    for (const key of standardColorsIn(text)) {
       if (!found.has(key)) found.set(key, file);
     }
   };
@@ -383,9 +383,31 @@ test.describe("Tailwind CSS 4 用テーマ: tokens と同じ値が出る", () =>
         return TAILWIND3_COLORS[hue]?.[shade] === undefined;
       })
       .map(([key, file]) => `${key}（${file}）`);
-    // ここで落ちたら: その色相を TAILWIND3_COLORS に足す。足さないと、その色だけ
-    // Tailwind CSS 4 の値（oklch）で描かれ、CDN の見本と色が分かれる
+    // ここで落ちたら:
+    // - Tailwind CSS 3 にもある色相（sky / indigo 等）→ TAILWIND3_COLORS に足す。足さないと、
+    //   その色だけ Tailwind CSS 4 の値（oklch）で描かれ、CDN の見本と色が分かれる
+    // - Tailwind CSS 4 で増えた色相（mauve / olive / mist / taupe）→ 使わない。
+    //   Tailwind CSS 3 の CDN の見本では色が出ない
     expect(missing).toEqual([]);
+  });
+
+  test("標準色の走査は、Tailwind CSS 4 で増えた色相も拾う", () => {
+    // 走査の対象から漏れると、CDN では色が出ない class が見本に入っても気づけない
+    expect(
+      standardColorsIn('<div class="bg-mist-100 text-olive-700 hover:border-slate-200 ring-taupe-500/50 mauve-50">')
+    ).toEqual(["mist-100", "olive-700", "slate-200", "taupe-500"]);
+    for (const hue of TAILWIND4_ONLY_PALETTES) {
+      expect(TAILWIND3_COLORS[hue], `${hue} は Tailwind CSS 3 に無いので、固定する表にも無い`).toBeUndefined();
+    }
+  });
+
+  test("色相の一覧は、同梱の Tailwind CSS 4 が持つ色相と一致する", () => {
+    // Tailwind が色相を増やしたのに一覧へ足し忘れると、その色相だけ走査から漏れる
+    const shipped = new Set(
+      [...tailwind4DefaultTheme().matchAll(/--color-([a-z]+)-500:/g)].map((m) => m[1])
+    );
+    expect(shipped.size).toBeGreaterThanOrEqual(22);
+    expect([...shipped].sort()).toEqual([...TAILWIND_PALETTES].sort());
   });
 });
 
@@ -699,5 +721,15 @@ test.describe("Tailwind CSS 4 用テーマ: 生成物", () => {
       cssVar: "--bg-page",
     };
     expect(() => buildTailwind4Theme(unknown)).toThrow(/標準色 sky-500.*TAILWIND3_COLORS にありません/);
+  });
+
+  test("tokens が Tailwind CSS 4 で増えた色相を使うと、生成が止まる", () => {
+    const tw4only = structuredClone(tokens);
+    tw4only.color.semantic.light["bg-page"] = {
+      value: "#f9fbfb",
+      tailwind: "bg-mist-50",
+      cssVar: "--bg-page",
+    };
+    expect(() => buildTailwind4Theme(tw4only)).toThrow(/標準色 mist-50.*Tailwind CSS 4 で増えた色相/);
   });
 });

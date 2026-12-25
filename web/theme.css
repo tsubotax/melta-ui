@@ -1,8 +1,8 @@
 /*
  * melta UI — Tailwind CSS 4 用のテーマ
  *
- * design/contracts/tokens.json から生成している。直接編集しない
- * （tokens.json を変えて npm run design:theme）。
+ * design/contracts/tokens.json と、Tailwind CSS 3 の標準色の値から生成している。
+ * 直接編集しない（npm run design:theme で再生成）。
  *
  * エントリ CSS で tailwindcss の後に読み込む:
  *   @import "tailwindcss";
@@ -176,7 +176,11 @@
   }
 }
 
-/* utilities 層の outline-style: none に勝たせるため、これだけレイヤーの外に置く */
+/*
+ * utilities 層の outline-style: none に勝たせるため、これだけレイヤーの外に置く。
+ * outline-dashed などで線種を書いた要素も、強制カラーでは実線になる
+ * （太さと位置は書いた値のまま）。
+ */
 @media (forced-colors: active) {
   [class*="outline-none"]:focus-visible {
     outline-style: solid;

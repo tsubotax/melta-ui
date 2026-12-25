@@ -87,6 +87,7 @@ const FOCUS = `
     <button id="explicit-inset" class="outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2">内側の枠を明示</button>
     <button id="ring-inset" class="focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 focus-visible:ring-inset">ring-inset</button>
     <button id="explicit-wide" class="outline-none focus-visible:outline-solid focus-visible:outline-4 focus-visible:outline-offset-4">太さと位置を明示</button>
+    <button id="explicit-dashed" class="outline-none focus-visible:outline-dashed focus-visible:outline-2">線種を明示</button>
     <button id="plain">outline-none を使わない</button>
   </main>`;
 
@@ -131,6 +132,11 @@ test.describe("Tailwind CSS 4 用テーマ（実ブラウザ）: 強制カラー
     await expect(page.locator("#explicit-wide")).toHaveCSS("outline-width", "4px");
     await expect(page.locator("#explicit-wide")).toHaveCSS("outline-offset", "4px");
 
+    // 線種は実線にそろえる（outline-none と見分けられないので、線種までは残さない）
+    await tabTo(page, "explicit-dashed");
+    await expect(page.locator("#explicit-dashed")).toHaveCSS("outline-style", "solid");
+    await expect(page.locator("#explicit-dashed")).toHaveCSS("outline-width", "2px");
+
     // outline-none を使わない要素には触らない（テーマなしのときと同じ、ブラウザ既定のフォーカスリング）
     await tabTo(page, "plain");
     const withTheme = await outlineOf(page, "plain");
@@ -147,6 +153,9 @@ test.describe("Tailwind CSS 4 用テーマ（実ブラウザ）: 強制カラー
     await expect(page.locator("#input")).toHaveCSS("outline-style", "none");
     await tabTo(page, "ring-inset");
     await expect(page.locator("#ring-inset")).toHaveCSS("outline-style", "none");
+    // 利用先が書いた線種は、テーマが無ければそのまま出る
+    await tabTo(page, "explicit-dashed");
+    await expect(page.locator("#explicit-dashed")).toHaveCSS("outline-style", "dashed");
   });
 
   test("テーマあり・通常表示: outline は出さず、ring だけで示す（見た目を変えない）", async ({ page }) => {

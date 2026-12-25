@@ -127,7 +127,7 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 | `design/contracts/recipes/web/*.recipe.json` | `npm run design:recipes` | 契約の `tailwind` フィールド |
 | `design/contracts/tokens.dtcg.json` | `npm run design:dtcg` | `design/contracts/tokens.json` |
 | `DESIGN.md` の YAML front matter | `npm run design:designmd` | `design/contracts/tokens.json` + `recipes/web/*.recipe.json` |
-| `web/theme.css` / `foundations/theme.md` のテーマのブロック | `npm run design:theme` | `design/contracts/tokens.json` |
+| `web/theme.css` / `foundations/theme.md` のテーマのブロック | `npm run design:theme` | `design/contracts/tokens.json` + `scripts/design/export-tailwind4-theme.ts` の標準色の表 |
 | `scripts/ds-theme.css` / `scripts/ds-config.js` / `docs/melta-pen-variables.json` | `npm run generate` | `design/contracts/tokens.json` |
 | `README.md` / `README.en.md` の coverage ブロック | `npm run design:coverage` | `design/contracts/rules.json` + 契約の `stateSpecs` |
 | `docs/index.html` の統計・バージョン表示 | `npm run design:update-showcase` | contracts + `package.json` |

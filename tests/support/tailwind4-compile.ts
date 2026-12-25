@@ -33,6 +33,11 @@ export async function createTailwind4Compiler(
   return compile(`@import "tailwindcss";\n${theme ?? ""}`, { base: resolve("."), loadStylesheet });
 }
 
+/** 同梱の Tailwind CSS 4 が持つ既定のテーマ（`--color-*` などの定義）の CSS */
+export function tailwind4DefaultTheme(): string {
+  return readFileSync(join(tailwindDir, "theme.css"), "utf-8");
+}
+
 /** HTML に書かれた class 属性の値を、class の一覧にする */
 export function classesIn(html: string): string[] {
   const classes = new Set<string>();

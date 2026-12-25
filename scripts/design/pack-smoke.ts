@@ -19,7 +19,7 @@
  * 5. Web 向けの entry（lint-css / route-focus / route-focus.css）を consumer から読み込め、
  *    melta-lint --css が未定義の変数で exit 1 を返す
  * 6. Tailwind CSS 4 用テーマ（melta-ds-mcp/theme.css）を consumer から解決でき、
- *    中身が tokens.json から生成した内容と一致する
+ *    中身が生成し直した内容と一致する
  *
  * 罠メモ: pipefail 下で「長い出力 | grep」は SIGPIPE 141 で誤失敗するため、
  * このスクリプトは子プロセス出力をすべて変数に落としてから検査する（パイプを使わない）。
@@ -321,7 +321,7 @@ async function main(): Promise<void> {
 
   // 読み込みか判定に失敗すると probe が例外で落ち、ここまで来ない
   ok("melta-ds-mcp/lint-css・route-focus・route-focus.css を読み込み、lint-css が直書きを検出");
-  ok("melta-ds-mcp/theme.css を解決でき、tokens.json から生成した内容と一致");
+  ok("melta-ds-mcp/theme.css を解決でき、生成し直した内容と一致");
 
   // 主の公開 entry。npm 経路の消費者が check_html / CI / hook と同じ判定（composition 込み）を持てること
   if (counts.lintSourceComposition > 0) {

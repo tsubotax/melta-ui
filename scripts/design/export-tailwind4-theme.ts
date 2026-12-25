@@ -1,6 +1,9 @@
 /**
- * export-tailwind4-theme.ts — Tailwind CSS 4 用のテーマ CSS を
- * design/contracts/tokens.json から生成する。
+ * export-tailwind4-theme.ts — Tailwind CSS 4 用のテーマ CSS を生成する。
+ *
+ * 生成元:
+ * - design/contracts/tokens.json（ブランドカラー・本文色・書体・文字サイズ・影・字間）
+ * - このファイルの TAILWIND3_COLORS（標準色 6 色相の、Tailwind CSS 3.4 での値）
  *
  * 出力先:
  * - web/theme.css（npm では `melta-ds-mcp/theme.css`）
@@ -61,11 +64,22 @@ interface Tokens {
   wireframe: Record<string, { value: string; tailwind: string }>;
 }
 
-/** Tailwind の標準パレットの色名。tokens の class がこの名前のときに、値を下の表と突き合わせる */
-const TAILWIND_PALETTES = new Set([
+/**
+ * Tailwind CSS 4 で増えた色相。Tailwind CSS 3 には無いので、CDN の見本では色が出ない。
+ * melta の契約と見本では使えない。
+ */
+export const TAILWIND4_ONLY_PALETTES = new Set(["mauve", "olive", "mist", "taupe"]);
+
+/**
+ * Tailwind の標準パレットの色相名（Tailwind CSS 4.3 時点）。tokens の class が
+ * この名前のときに、値を下の表と突き合わせる。Tailwind が色相を増やしたらここに足す
+ * （tests/tailwind4-theme.spec.ts が、同梱の Tailwind CSS 4 と突き合わせて知らせる）。
+ */
+export const TAILWIND_PALETTES = new Set([
   "slate", "gray", "zinc", "neutral", "stone",
   "red", "orange", "amber", "yellow", "lime", "green", "emerald", "teal",
   "cyan", "sky", "blue", "indigo", "violet", "purple", "fuchsia", "pink", "rose",
+  ...TAILWIND4_ONLY_PALETTES,
 ]);
 
 /**
@@ -130,12 +144,18 @@ function loadTokens(): Tokens {
  *   ならないので対象外
  * - export-designmd が DESIGN.md front matter に実値で出している支援色
  *
- * 表に無い色相か、表と違う値が来たら throw する。Tailwind の標準色の名前のまま
- * 別の値を公表すると、CDN の見本（Tailwind 3 の値で描く）とテーマで色が分かれる。
+ * 表に無い色相か、表と違う値か、Tailwind CSS 4 で増えた色相が来たら throw する。
+ * Tailwind の標準色の名前のまま別の値を公表すると、CDN の見本（Tailwind 3 の値で描く）と
+ * テーマで色が分かれる。
  */
 export function collectPinnedPaletteColors(tokens: Tokens = loadTokens()): Map<string, string> {
   const check = (key: string, value: string, from: string): void => {
     const [hue, shade] = key.split("-");
+    if (TAILWIND4_ONLY_PALETTES.has(hue)) {
+      throw new Error(
+        `標準色 ${key}（${from}）は Tailwind CSS 4 で増えた色相です。Tailwind CSS 3 の CDN テンプレートでは色が出ないので、使えません`
+      );
+    }
     const expected = TAILWIND3_COLORS[hue]?.[shade];
     if (!expected) {
       throw new Error(
@@ -198,8 +218,8 @@ export function buildTailwind4Theme(tokens: Tokens = loadTokens()): string {
     "/*",
     " * melta UI — Tailwind CSS 4 用のテーマ",
     " *",
-    " * design/contracts/tokens.json から生成している。直接編集しない",
-    " * （tokens.json を変えて npm run design:theme）。",
+    " * design/contracts/tokens.json と、Tailwind CSS 3 の標準色の値から生成している。",
+    " * 直接編集しない（npm run design:theme で再生成）。",
     " *",
     " * エントリ CSS で tailwindcss の後に読み込む:",
     ' *   @import "tailwindcss";',
@@ -251,6 +271,10 @@ export function buildTailwind4Theme(tokens: Tokens = loadTokens()): string {
   }
   lines.push("}", "");
 
+  // 強制カラーの線種について: 利用先が書いた線種（focus-visible:outline-dashed 等）を残すには、
+  // レイヤーの外の規則からその要素を外す必要がある。class の文字列からは「フォーカス時に効く
+  // 線種か」を見分けられず（hover:outline-dashed でも一致する）、外した要素で印が消えうる。
+  // 印が必ず出る方を取り、線種は実線にそろえる。
   const { lineHeight, letterSpacing } = tokens.typography;
   lines.push(
     "/*",
@@ -300,7 +324,11 @@ export function buildTailwind4Theme(tokens: Tokens = loadTokens()): string {
     "  }",
     "}",
     "",
-    "/* utilities 層の outline-style: none に勝たせるため、これだけレイヤーの外に置く */",
+    "/*",
+    " * utilities 層の outline-style: none に勝たせるため、これだけレイヤーの外に置く。",
+    " * outline-dashed などで線種を書いた要素も、強制カラーでは実線になる",
+    " * （太さと位置は書いた値のまま）。",
+    " */",
     "@media (forced-colors: active) {",
     '  [class*="outline-none"]:focus-visible {',
     "    outline-style: solid;",

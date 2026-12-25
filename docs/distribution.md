@@ -195,7 +195,7 @@ npm 上の 1.4.0 が古い contracts を同梱したまま stale 化した事故
 1. `npm pack` した tarball を展開
 2. registry の `melta-contracts` version とリポの contracts version を同期検査（registry が先行 = リポが stale なら fail、リポが先行なら「contracts を先に publish せよ」の warn、取得不能なら warn 継続）
 3. 同梱スキーマ 3 種の存在と JSON parse
-4. tmp consumer に `npm install <tarball>` して、公開 entry と互換 passthrough の**両 specifier**で lint が発火するか確認。あわせて `melta-ds-mcp/lint` の `lint()` がネスト modal（composition 違反）を検出するか確認。Web 向けの `lint-css` / `route-focus` / `route-focus.css` も読み込む。`theme.css` は、`tokens.json` から生成した内容と一致するかまで確認する
+4. tmp consumer に `npm install <tarball>` して、公開 entry と互換 passthrough の**両 specifier**で lint が発火するか確認。あわせて `melta-ds-mcp/lint` の `lint()` がネスト modal（composition 違反）を検出するか確認。Web 向けの `lint-css` / `route-focus` / `route-focus.css` も読み込む。`theme.css` は、生成し直した内容と一致するかまで確認する
 5. consumer の `node_modules/.bin/melta-lint` を node だけで起動し、ネスト modal で exit 1、違反なしで exit 0、`--hook` で block の JSON を返すか確認。`--css` は未定義の変数で exit 1 を返すか確認
 
 あわせて `prepack` が `npm run build` を強制するため、dist の作り忘れによる空配布も起きない。
