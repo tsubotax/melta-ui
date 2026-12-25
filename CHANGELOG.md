@@ -4,6 +4,7 @@
 
 ### Added
 
+- Tailwind CSS 4 用のテーマ `melta-ds-mcp/theme.css` を追加した。エントリ CSS で `tailwindcss` の後に読み込むと、Tailwind CSS 3 の CDN テンプレートで描いた見本と同じ文字サイズ・書体・色・影になる。中身は `design/contracts/tokens.json` から生成し、`foundations/theme.md` にも同じものを載せる。これまで `foundations/theme.md` に手書きしていた `@theme` はブランドカラーと本文色だけで、文字サイズ・書体・影が Tailwind の既定に戻っていた。セマンティック変数とダークモードの記述は「使う場合だけ」の節に分けた。
 - Web の部品 CSS で値の直書きや未定義の変数を検出する `melta-lint --css` と `melta-ds-mcp/lint-css` を追加した。
 - SPA の画面遷移後に、入力方法に応じて移動先の目印を出し分ける `melta-ds-mcp/route-focus` と専用 CSS を追加した。
 - CSS の検査に使う `postcss`・`postcss-value-parser`・`color-name` を `melta-ds-mcp` の実行時の依存に追加した。

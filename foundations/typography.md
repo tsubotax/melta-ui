@@ -11,7 +11,7 @@ font-sans: "Inter", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP"
 font-mono: "JetBrains Mono", "SF Mono", monospace
 ```
 
-Tailwind CSS 4のデフォルト`font-sans`を使用。日本語環境ではシステムフォントにフォールバック。
+`font-sans` と `font-mono` にこの並びを設定して使う。Tailwind CSS 4 では `melta-ds-mcp/theme.css` が設定する（読み込まないと、Tailwind の既定のシステムフォントになる）。
 
 > プロジェクト固有のフォントは `foundations/theme.md` の Font Stack で上書き可能。
 

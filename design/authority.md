@@ -22,6 +22,7 @@
 | 成果物 | 生成元 | 用途 |
 |--------|--------|------|
 | `metadata/components.json` | `design/contracts/components/*.contract.json` | MCP サーバー・AI ツール用の集約データ |
+| `web/theme.css` / `foundations/theme.md` のテーマのブロック | `design/contracts/tokens.json`（`export-tailwind4-theme.ts`） | Tailwind CSS 4 用のテーマ。npm では `melta-ds-mcp/theme.css` |
 | MCP `melta://design-constitution` レスポンス | `DESIGN.md` | MCP だけで接続する AI の最初の入口（runtime 直読、内容の複製なし） |
 | MCP `melta://rules` レスポンス | `design/contracts/rules.json` | AI エージェントからのルール参照 |
 | `docs/` の component count・nav | contracts + tokens | 公開サイト表示 |

@@ -20,6 +20,7 @@ const STUB_FILES = [
   "dist/web/css-tokens.js",
   "dist/web/route-focus.js",
   "web/route-focus.css",
+  "web/theme.css",
   "dist/utils/lint-core.js",
   "dist/utils/loader.js",
   "design/contracts/tokens.json",
@@ -75,6 +76,7 @@ test.describe("npm 配布の exports map", () => {
         ["melta-ds-mcp/lint-css", "dist/web/css-tokens.js"],
         ["melta-ds-mcp/route-focus", "dist/web/route-focus.js"],
         ["melta-ds-mcp/route-focus.css", "web/route-focus.css"],
+        ["melta-ds-mcp/theme.css", "web/theme.css"],
         ["melta-ds-mcp/lint-core", "dist/utils/lint-core.js"],
         ["melta-ds-mcp/package.json", "package.json"],
         // 既存の deep import（exports 新設で壊してはいけない経路）
@@ -91,6 +93,23 @@ test.describe("npm 配布の exports map", () => {
       }
     } finally {
       cleanup();
+    }
+  });
+
+  test("exports が指すファイルは files に入っている（宣言だけして同梱し忘れない）", () => {
+    const pkg = JSON.parse(readFileSync(resolve("package.json"), "utf-8")) as {
+      exports: Record<string, string>;
+      files: string[];
+    };
+    const targets = Object.entries(pkg.exports).filter(
+      // package.json は npm が必ず同梱する。pattern（./dist/*）は下の dist / design / metadata が受ける
+      ([specifier, target]) => specifier !== "./package.json" && !target.includes("*")
+    );
+    expect(targets.length).toBeGreaterThanOrEqual(6);
+    for (const [specifier, target] of targets) {
+      const rel = target.replace(/^\.\//, "");
+      const shipped = pkg.files.some((entry) => rel === entry || rel.startsWith(`${entry}/`));
+      expect(shipped, `${specifier} → ${target} が files に入っていること`).toBe(true);
     }
   });
 

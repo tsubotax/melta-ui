@@ -9,6 +9,7 @@
  * 4. 全 contract に対応する components/*.md が存在するか
  * 5. rules.json の全ルール ID が一意（validate.ts と重複するが独立チェック）
  * 6. README.md ↔ README.en.md の構造 parity（check-readme-parity.ts に委譲）
+ * 7. Tailwind CSS 4 用テーマ（web/theme.css と foundations/theme.md のブロック）の鮮度
  */
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -18,6 +19,14 @@ import { getContractStats } from "../../src/utils/contract-stats.js";
 import { isAutoDetectable } from "../../src/utils/matcher.js";
 import { getAllRules } from "../../src/utils/loader.js";
 import { buildFrontMatter } from "./export-designmd.js";
+import {
+  buildTailwind4Theme,
+  renderThemeDocBlock,
+  THEME_BEGIN,
+  THEME_CSS_PATH,
+  THEME_DOC_PATH,
+  THEME_END,
+} from "./export-tailwind4-theme.js";
 import { checkReadmeParity } from "./check-readme-parity.js";
 import { checkDeployDocs } from "./check-deploy-docs.js";
 import {
@@ -561,6 +570,35 @@ section("12. AGENTS.md デプロイ手順 ↔ netlify.toml");
 const deployDocs = checkDeployDocs(root);
 for (const o of deployDocs.oks) ok(o);
 for (const d of deployDocs.drifts) drift(d);
+
+// --- 13. Tailwind CSS 4 用テーマの鮮度 ---
+// web/theme.css は npm で配る生成物、foundations/theme.md のブロックはその写し。
+// tokens.json を変えたのに再生成を忘れると、Tailwind CSS 4 の利用先だけ古い値のままになる
+// （npm run design:theme で再生成）。
+section("13. Tailwind CSS 4 用テーマの鮮度");
+
+const expectedTheme = buildTailwind4Theme();
+const themeCssPath = resolve(root, THEME_CSS_PATH);
+if (!existsSync(themeCssPath)) {
+  drift(`${THEME_CSS_PATH} がありません（npm run design:theme で生成）`);
+} else if (readFileSync(themeCssPath, "utf-8") !== expectedTheme) {
+  drift(`${THEME_CSS_PATH} が tokens.json と不一致（npm run design:theme で再生成）`);
+} else {
+  ok(`${THEME_CSS_PATH} が tokens.json から再生成した内容と一致`);
+}
+
+const themeDoc = readFileSync(resolve(root, THEME_DOC_PATH), "utf-8");
+const themeDocBegin = themeDoc.indexOf(THEME_BEGIN);
+const themeDocEnd = themeDoc.indexOf(THEME_END);
+if (themeDocBegin < 0 || themeDocEnd < themeDocBegin) {
+  drift(`${THEME_DOC_PATH} にテーマのアンカーが見つかりません`);
+} else if (
+  themeDoc.slice(themeDocBegin, themeDocEnd + THEME_END.length) !== renderThemeDocBlock(expectedTheme)
+) {
+  drift(`${THEME_DOC_PATH} のテーマのブロックが ${THEME_CSS_PATH} と不一致（npm run design:theme で再生成）`);
+} else {
+  ok(`${THEME_DOC_PATH} のテーマのブロックが ${THEME_CSS_PATH} と一致`);
+}
 
 // --- Summary ---
 section("Summary");

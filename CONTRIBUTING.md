@@ -127,12 +127,13 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 | `design/contracts/recipes/web/*.recipe.json` | `npm run design:recipes` | 契約の `tailwind` フィールド |
 | `design/contracts/tokens.dtcg.json` | `npm run design:dtcg` | `design/contracts/tokens.json` |
 | `DESIGN.md` の YAML front matter | `npm run design:designmd` | `design/contracts/tokens.json` + `recipes/web/*.recipe.json` |
+| `web/theme.css` / `foundations/theme.md` のテーマのブロック | `npm run design:theme` | `design/contracts/tokens.json` |
 | `scripts/ds-theme.css` / `scripts/ds-config.js` / `docs/melta-pen-variables.json` | `npm run generate` | `design/contracts/tokens.json` |
 | `README.md` / `README.en.md` の coverage ブロック | `npm run design:coverage` | `design/contracts/rules.json` + 契約の `stateSpecs` |
 | `docs/index.html` の統計・バージョン表示 | `npm run design:update-showcase` | contracts + `package.json` |
 | `dist/` | `npm run build` | `src/` |
 
-`npm run design:build` は build-legacy → recipes → DESIGN.md front matter → DTCG → llms.txt → tsc
+`npm run design:build` は build-legacy → recipes → DESIGN.md front matter → Tailwind CSS 4 用テーマ → DTCG → llms.txt → tsc
 をまとめて回すので、契約を触ったらまずこれを実行してください。
 
 ### 人間の承認が要る変更（write-protect）
