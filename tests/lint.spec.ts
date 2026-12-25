@@ -114,6 +114,68 @@ test.describe("lint(): passed / errorCount / warnCount の整合", () => {
   });
 });
 
+// Tailwind 4 は important を末尾に書く（`text-black!`）。禁止 class に `!` を足すだけで
+// 素通りしないことを、rules.json の実ルールを通して確かめる（matcher 単体は tests/matcher.spec.ts）。
+test.describe("lint(): Tailwind 4 の末尾 `!` を付けた禁止 class", () => {
+  const CASES: Array<[cls: string, ruleId: string]> = [
+    // 完全一致か matchPatterns で判定するルール。末尾の `!` を剥がさないと素通りする
+    ["text-black!", "COLOR_NO_TEXT_BLACK"],
+    ["hover:text-black!", "COLOR_NO_TEXT_BLACK"],
+    ["md:hover:shadow-2xl!", "SPACE_NO_SHADOW_2XL"],
+    ["bg-gray-300!", "COLOR_NO_DARK_BG_GRAY"],
+    // 前方一致か segment で判定するルール。`!` を剥がす前から検出できていた形で、
+    // 剥がした後も検出が続くことを見る
+    ["text-purple-600!", "AI_NO_DECORATIVE_PURPLE"],
+    ["bg-blue-500!", "COLOR_NO_BLUE_BG"],
+    ["bg-gray-300/20!", "COLOR_NO_DARK_BG_GRAY"],
+    ["bg-[#3b82f6]!", "COLOR_NO_ARBITRARY_BG_HEX"],
+  ];
+
+  for (const [cls, ruleId] of CASES) {
+    test(`${cls} → ${ruleId}（html / jsx）`, () => {
+      const html = lint(`<p class="${cls}">x</p>`);
+      expect(html.violations.map((v) => v.ruleId)).toContain(ruleId);
+      const jsx = lint(`<p className="${cls}">x</p>`, { sourceType: "jsx" });
+      expect(jsx.violations.map((v) => v.ruleId)).toContain(ruleId);
+    });
+  }
+
+  test("error のルールなら passed: false になり、token には書かれたままの文字列を返す", () => {
+    const r = lint('<p class="text-black!">x</p>');
+    expect(r.passed).toBe(false);
+    expect(r.violations.find((v) => v.ruleId === "COLOR_NO_TEXT_BLACK")?.token).toBe("text-black!");
+  });
+
+  test("check_html も同じ判定を返す", () => {
+    const html = '<p class="hover:text-black!">x</p>';
+    expect(checkHtml(html).passed).toBe(false);
+    expect(checkHtml(html).violations).toEqual(lint(html).violations);
+  });
+
+  test("負例: 禁止でない class に `!` を足しても違反にならない", () => {
+    const r = lint('<div class="text-slate-900! p-6! shadow-sm! bg-primary-500! rounded-xl!">x</div>');
+    expect(r.violations).toEqual([]);
+  });
+
+  test("負例: `!` を含む正しい class を誤検知しない", () => {
+    const r = lint(
+      `<div class="after:content-['!'] before:content-['Hi!'] [&:not(.a)]:p-4 w-1/2 bg-black/50 !mt-4">x</div>`
+    );
+    expect(r.violations).toEqual([]);
+  });
+
+  test("負例: 先頭と末尾の両方に `!` が付いた形（Tailwind が CSS を出さない）は、完全一致のルールでは違反にしない", () => {
+    expect(lint('<p class="!text-black!">x</p>').violations).toEqual([]);
+  });
+
+  test("負例: 文脈依存のルール（requiresContext）は `!` を付けても lint の対象外のまま", () => {
+    // p-0 / py-0.5 / duration-500 は特定の文脈でだけ違反。check_rule は conditional で返すが、
+    // lint()（CI / hook / check_html）は誤検出を避けるために対象から外している
+    const r = lint('<div class="p-0! [&>*]:p-0! py-0.5! duration-500! w-60!">x</div>');
+    expect(r.violations).toEqual([]);
+  });
+});
+
 test.describe("lint(): 入力検証（fail-open を作らない）", () => {
   for (const bad of ["htlm", "HTML", "banana", ""]) {
     test(`未知の sourceType ${JSON.stringify(bad)} は throw する`, () => {

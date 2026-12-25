@@ -255,6 +255,7 @@ export interface RuleFilter {
  *
  * 例: "hover:!bg-blue-500" → { raw: "hover:!bg-blue-500", base: "bg-blue-500",
  *                              variants: ["hover"], important: true }
+ *     "hover:bg-blue-500!"（Tailwind 4 の書き方）も同じ base / variants / important になる
  */
 export interface MatchContext {
   raw: string;

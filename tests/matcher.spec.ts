@@ -64,6 +64,75 @@ test.describe("tokenize: !important", () => {
   });
 });
 
+// Tailwind 4 は important を末尾に書く（`text-black!`）。先頭の `!` は互換のために残っている。
+// 末尾の `!` を base に残すと、禁止 class に `!` を足すだけで、完全一致で判定するルールを素通りする。
+// 下の「CSS が出る / 出ない」は Tailwind 3.4.19 と 4.3.5 の実物でコンパイルして確かめた形。
+test.describe("tokenize: Tailwind 4 の末尾 `!`", () => {
+  test("末尾の `!` を剥がす（raw は元の文字列のまま）", () => {
+    const [ctx] = tokenize("text-black!");
+    expect(ctx).toEqual({
+      raw: "text-black!",
+      base: "text-black",
+      variants: [],
+      important: true,
+    });
+  });
+
+  test("variant + 末尾の `!`", () => {
+    const [ctx] = tokenize("md:hover:text-black!");
+    expect(ctx.base).toBe("text-black");
+    expect(ctx.variants).toEqual(["md", "hover"]);
+    expect(ctx.important).toBe(true);
+  });
+
+  test("arbitrary variant + 末尾の `!`", () => {
+    const [ctx] = tokenize("[&>*]:p-0!");
+    expect(ctx.base).toBe("p-0");
+    expect(ctx.variants).toEqual(["[&>*]"]);
+    expect(ctx.important).toBe(true);
+  });
+
+  test("arbitrary value / opacity modifier の後ろの `!`", () => {
+    const [hex] = tokenize("bg-[#000]!");
+    expect(hex.base).toBe("bg-[#000]");
+    expect(hex.important).toBe(true);
+
+    const [alpha] = tokenize("bg-gray-300/20!");
+    expect(alpha.base).toBe("bg-gray-300/20");
+    expect(alpha.important).toBe(true);
+  });
+
+  test("先頭と末尾の両方に付いた形は、先頭だけ剥がす（Tailwind はどちらの版でも CSS を出さない）", () => {
+    const [ctx] = tokenize("!text-black!");
+    expect(ctx.base).toBe("text-black!");
+    expect(ctx.important).toBe(true);
+  });
+
+  test("負例: arbitrary value の中の `!` は base に残す", () => {
+    const [bare] = tokenize("content-['!']");
+    expect(bare.base).toBe("content-['!']");
+    expect(bare.important).toBe(false);
+
+    const [withVariant] = tokenize("after:content-['Hi!']");
+    expect(withVariant.base).toBe("content-['Hi!']");
+    expect(withVariant.variants).toEqual(["after"]);
+    expect(withVariant.important).toBe(false);
+  });
+
+  test("負例: arbitrary variant の中の `!` で variant の切り出しを止めない", () => {
+    const [ctx] = tokenize("[&:not(.a!)]:p-4");
+    expect(ctx.base).toBe("p-4");
+    expect(ctx.variants).toEqual(["[&:not(.a!)]"]);
+    expect(ctx.important).toBe(false);
+  });
+
+  test("`!!` は先頭だけ剥がす（parser が安全に終わる）", () => {
+    const [ctx] = tokenize("!!");
+    expect(ctx.base).toBe("!");
+    expect(ctx.important).toBe(true);
+  });
+});
+
 test.describe("tokenize: arbitrary", () => {
   test("arbitrary variant を剥がす", () => {
     const [ctx] = tokenize("[&>*]:p-0");
@@ -170,6 +239,67 @@ test.describe("matches: tailwind-class（完全一致）", () => {
   test("base が異なる → false", () => {
     const [ctx] = tokenize("text-slate-900");
     expect(matches(ruleTextBlack, ctx)).toBe(false);
+  });
+});
+
+test.describe("matches: Tailwind 4 の末尾 `!` でも検出する", () => {
+  test("完全一致のルール: text-black! / hover:text-black! / p-0!", () => {
+    expect(matches(ruleTextBlack, tokenize("text-black!")[0])).toBe(true);
+    expect(matches(ruleTextBlack, tokenize("hover:text-black!")[0])).toBe(true);
+    expect(matches(rulePZero, tokenize("p-0!")[0])).toBe(true);
+  });
+
+  test("前方一致のルール: bg-blue-500! / bg-gray-300! / bg-gray-300/20!", () => {
+    expect(matches(ruleBgBluePrefix, tokenize("bg-blue-500!")[0])).toBe(true);
+    expect(matches(ruleWithMatchPatterns, tokenize("bg-gray-300!")[0])).toBe(true);
+    expect(matches(ruleWithMatchPatterns, tokenize("bg-gray-300/20!")[0])).toBe(true);
+  });
+
+  test("負例: `!` を足しても、もともと一致しない class は一致しない", () => {
+    // top-0 → p-0 の誤検出と、bg-gray-300x の偽 token ガードが `!` で崩れないこと
+    expect(matches(rulePZero, tokenize("top-0!")[0])).toBe(false);
+    expect(matches(ruleWithMatchPatterns, tokenize("bg-gray-300x!")[0])).toBe(false);
+    expect(matches(ruleWithMatchPatterns, tokenize("bg-gray-100!")[0])).toBe(false);
+    expect(matches(ruleTextBlack, tokenize("text-slate-900!")[0])).toBe(false);
+  });
+
+  test("負例: 先頭と末尾の両方に `!` が付いた形は、完全一致のルールでは検出しない（CSS が出ない）", () => {
+    expect(matches(ruleTextBlack, tokenize("!text-black!")[0])).toBe(false);
+  });
+
+  test("segment のルール: 色名が末尾の segment でも検出する（text-purple!）", () => {
+    const ruleSegment: RuleEntry = {
+      id: "TEST_NO_PURPLE",
+      category: "color",
+      severity: "error",
+      description: "test",
+      detector: "tailwind-class-segment",
+      pattern: null,
+      matchPatterns: ["purple"],
+      alternative: "primary",
+    };
+    expect(matches(ruleSegment, tokenize("text-purple")[0])).toBe(true);
+    expect(matches(ruleSegment, tokenize("text-purple!")[0])).toBe(true);
+    expect(matches(ruleSegment, tokenize("hover:bg-purple!")[0])).toBe(true);
+  });
+
+  test("負例: opacity modifier 付きは、`!` の有無にかかわらず完全一致のルールに一致しない", () => {
+    // tailwind-class は「class 名の完全一致」が公開仕様（docs/distribution.md）。
+    // `/modifier` まで拾うと、外部 DS の `w-1` 禁止が `w-1/2` を巻き込む
+    expect(matches(ruleTextBlack, tokenize("text-black/50")[0])).toBe(false);
+    expect(matches(ruleTextBlack, tokenize("text-black/50!")[0])).toBe(false);
+    const ruleW1: RuleEntry = {
+      id: "TEST_NO_W1",
+      category: "spacing",
+      severity: "error",
+      description: "test",
+      detector: "tailwind-class",
+      pattern: "w-1",
+      alternative: "w-2",
+    };
+    expect(matches(ruleW1, tokenize("w-1!")[0])).toBe(true);
+    expect(matches(ruleW1, tokenize("w-1/2")[0])).toBe(false);
+    expect(matches(ruleW1, tokenize("w-1/2!")[0])).toBe(false);
   });
 });
 

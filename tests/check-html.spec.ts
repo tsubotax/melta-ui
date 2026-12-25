@@ -103,6 +103,19 @@ test.describe("check_rule: requiresContext ルールの conditional 化（P1-2�
     expect(v!.conditional).toBeUndefined();
     expect(v!.reason).not.toContain("文脈依存");
   });
+
+  test("Tailwind 4 の末尾 `!` を付けた class も、付けない class と同じルールで返る", () => {
+    const plain = checkRule("text-black")[0];
+    const important = checkRule("hover:text-black!").find((x) => x.ruleId === "COLOR_NO_TEXT_BLACK");
+    expect(important).toBeTruthy();
+    expect(important!.class).toBe("hover:text-black!");
+    expect(important!.severity).toBe(plain.severity);
+
+    // 文脈依存ルールは `!` を付けても conditional のまま（無条件の違反に格上げしない）
+    const conditional = checkRule("[&>*]:p-0!").find((x) => x.ruleId === "SPACE_NO_P0_CARDS");
+    expect(conditional).toBeTruthy();
+    expect(conditional!.conditional).toBe(true);
+  });
 });
 
 test.describe("search: 空クエリ reject と件数上限（P1-2）", () => {
