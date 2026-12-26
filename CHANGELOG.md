@@ -26,6 +26,7 @@
 
 - `components/accordion.md`・`components/alert.md`・`components/copy-button.md` の見本が、ボタンを押しても動かなかった。HTMLが `toggleAccordion`・`closeAlert`・`copyCode` を呼ぶのに、その関数が文書のどこにも載っていなかった。それぞれの文書にJavaScriptを足した。Accordionは、閉じたPanelに `inert` を付け、開き終わったら高さの上限を外す。デフォルト展開の `max-height: 200px` も外した。中身が200pxより高いと、下が切れていた。Alertは、フェードしてからDOMから外す。Copy Buttonは、コピーに成功したときだけ完了の表示にし、`aria-label` を「コピーしました」に変えて2秒後に戻す。これまでのJavaScriptは、失敗しても完了の表示になり、`aria-label` を変えなかった。コードブロックでの使用例は、Tailwind CSS 4でボタンが右上に来なかったので、位置の指定を `style` に移した。
 - `components/dropdown.md` のJavaScriptが、メニューを開閉するたびに、ページにあるすべての `aria-expanded` を `false` に書き換え、すべての `role="menu"` を閉じていた。同じページのAccordionなどが、開いているのに閉じた扱いになった。扱う対象を、このJavaScriptが開いたメニューと、そのメニューを開いたボタンだけにした。別の実装のメニューには触らない。
+- `components/alert.md` の閉じるボタンつきの見本で、閉じるアイコンが、先頭のアイコンより4px上にずれていた。閉じるボタンに `mt-1` を足して、先頭のアイコンと同じ高さ（メッセージの1行目の中央）にそろえた。
 - 文書の見本でボタンが呼ぶ関数が、同じ文書のJavaScriptに定義されているかを、テストで確かめるようにした。
 - lintが、末尾に `!` を付けたclassを見逃していた。Tailwind CSS 4はimportantを `text-black!` のように末尾へ書く。この書き方にすると、`text-black`、`shadow-lg`、`border-gray-100` など、完全一致で判定する禁止ルール12件を素通りしていた。先頭に付けた `!text-black` と同じく検出するように直した。`check_html`、lint CLI、hook、`melta-ds-mcp/lint` のどれも同じ結果を返す。`check_rule` は、文脈しだいで違反になる6件も条件付きで返す。Tailwind CSS 3ではこの書き方のclassはCSSを出さないが、同じく違反として報告する。
 - 独自の `rules.json` を使う場合、classの照合は、variantとimportantの `!` を外した残りに対して行う。`pattern` の末尾に `!` を書いたルールは一致しなくなる。先頭に書いた `!` は以前から一致しない。

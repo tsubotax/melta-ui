@@ -8,7 +8,7 @@
  * 見ていること:
  * - ボタンから関数を呼ぶ見本は、どの文書もエラーなく読み込め、呼ぶ関数がページにある
  * - Accordion: 開閉、単一展開と複数展開、閉じた Panel に Tab が入らない、開いたあと幅が変わっても切れない
- * - Alert: 閉じるボタンでフェードして消える
+ * - Alert: 閉じるボタンでフェードして消える。閉じるボタンのアイコンが、メッセージの 1 行目の中央にある
  * - Copy Button: クリップボードに入り、成功したときだけ完了の表示になり、2 秒後に戻る
  * - Dropdown: 開閉しても、ページにあるほかの部品（aria-expanded を持つ部品、別の実装のメニュー）に触らない
  *
@@ -506,6 +506,40 @@ test.describe("Alert の見本（components/alert.md）", () => {
     await expect(alerts(page)).toHaveCount(5);
     // 見本はフォーカスを動かさない。ボタンごと消えるので、フォーカスの位置は無くなる
     expect(await focusedName(page)).toBe("(なし)");
+  });
+
+  /** 閉じるボタンのアイコンの中心が、先頭のアイコン・メッセージの 1 行目の中心より、どれだけ下にあるか（px） */
+  const closeIconOffset = (page: Page): Promise<{ fromIcon: number; fromFirstLine: number }> =>
+    closable(page).evaluate((alertEl) => {
+      const middle = (selector: string): number => {
+        const box = alertEl.querySelector(selector)?.getBoundingClientRect();
+        return box ? box.top + box.height / 2 : NaN;
+      };
+      // 1 行目の中心は、文字の形（フォント）に左右されないよう、行の高さから求める
+      const message = alertEl.querySelector("p");
+      const firstLine = message
+        ? message.getBoundingClientRect().top + parseFloat(getComputedStyle(message).lineHeight) / 2
+        : NaN;
+      return {
+        fromIcon: middle("button svg") - middle(":scope > svg"),
+        fromFirstLine: middle("button svg") - firstLine,
+      };
+    });
+
+  test("閉じるボタンのアイコンは、先頭のアイコンと同じ高さで、メッセージの 1 行目の中央にある", async ({ page }) => {
+    await openSample(page, alertDoc, { classes });
+
+    const offset = await closeIconOffset(page);
+    expect(offset.fromIcon).toBeCloseTo(0, 1);
+    expect(Math.abs(offset.fromFirstLine)).toBeLessThan(1);
+  });
+
+  test("対照: 閉じるボタンを下げないと、アイコンが先頭のアイコンより 4px 上にずれる", async ({ page }) => {
+    const html = alertDoc.html.map((block) => block.code);
+    html[5] = replaceOnce(html[5], 'flex-shrink-0 mt-1">', 'flex-shrink-0">');
+    await openSample(page, alertDoc, { classes, html });
+
+    expect((await closeIconOffset(page)).fromIcon).toBeCloseTo(-4, 1);
   });
 });
 
