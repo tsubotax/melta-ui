@@ -53,7 +53,9 @@ test.describe("文書の見本: ボタンが呼ぶ関数", () => {
         "components/alert.md",
         "components/copy-button.md",
         "components/dropdown.md",
+        "components/modal.md",
         "components/sidebar.md",
+        "components/toast.md",
       ])
     );
   });
@@ -70,6 +72,8 @@ test.describe("文書の見本: ボタンが呼ぶ関数", () => {
     ["components/alert.md", ["closeAlert"]],
     ["components/copy-button.md", ["copyText", "copyCode"]],
     ["components/dropdown.md", ["toggleMenu"]],
+    ["components/modal.md", ["openModal", "closeModal"]],
+    ["components/toast.md", ["closeToast", "showToast"]],
   ] as const) {
     test(`対照: ${path} から JavaScript を外すと、${names.join("・")} が見つからなくなる`, () => {
       const missing = missingFunctions({ ...readDocSample(path), scripts: [] }).map((m) => m.name);
