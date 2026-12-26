@@ -73,20 +73,36 @@ Default → Hover(scale 1.05) → Active(scale 0.9) → Copied(icon swap) → De
 - 2つの SVG を `position: absolute` で重ねる
 - `opacity` + `scale` の同時遷移で pop エフェクトを実現
 - `.copied` クラスの付け外しで状態を制御
+- コピーに成功したときだけ `.copied` を付ける。失敗したとき（権限がない、`http` のページなど）は表示を変えない
 
 ### JavaScript
 
-```js
-const btn = document.getElementById('copyBtn');
-const textToCopy = '対象テキスト';
-let timer;
+```javascript
+// text をコピーし、成功したら 2 秒だけ完了の表示にする
+function copyText(button, text) {
+  // http のページなど、クリップボードが使えない環境では何もしない
+  if (!navigator.clipboard) return;
 
-btn.addEventListener('click', () => {
-  navigator.clipboard.writeText(textToCopy).catch(() => {});
-  btn.classList.add('copied');
-  clearTimeout(timer);
-  timer = setTimeout(() => btn.classList.remove('copied'), 2000);
-});
+  navigator.clipboard.writeText(text).then(function() {
+    // 元の aria-label を覚える。完了の表示の間にもう一度押されたときは、覚え直さない
+    if (!button._copyLabel) button._copyLabel = button.getAttribute('aria-label');
+    button.classList.add('copied');
+    button.setAttribute('aria-label', 'コピーしました');
+    clearTimeout(button._copyTimer);
+    button._copyTimer = setTimeout(function() {
+      button.classList.remove('copied');
+      button.setAttribute('aria-label', button._copyLabel);
+      button._copyLabel = null;
+    }, 2000);
+  }, function() {
+    // コピーできなかったときは、完了の表示にしない
+  });
+}
+
+// コードブロック用: 同じブロックにある <code> の中身をコピーする
+function copyCode(button) {
+  copyText(button, button.parentElement.querySelector('code').textContent);
+}
 ```
 
 ---
@@ -172,13 +188,16 @@ btn.addEventListener('click', () => {
 
 ## 7. Tailwind サンプル
 
+> HTML は、§6 の CSS と §4 の JavaScript と組で使う。アイコンの重ね合わせと切替は §6 の CSS が受け持つ。
+
 ### Medium（デフォルト — Outlined）
 
 ```html
 <button
+  type="button"
   class="copy-button"
   aria-label="コピー"
-  id="copyBtn"
+  onclick="copyText(this, '対象テキスト')"
 >
   <svg class="cb-icon cb-icon-copy w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="13" height="13" rx="2.5" ry="2.5"></rect>
@@ -195,9 +214,11 @@ btn.addEventListener('click', () => {
 
 ```html
 <button
+  type="button"
   class="copy-button"
   style="width:32px;height:32px;border:none;background:transparent;"
   aria-label="コピー"
+  onclick="copyText(this, '対象テキスト')"
 >
   <svg class="cb-icon cb-icon-copy w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="13" height="13" rx="2.5" ry="2.5"></rect>
@@ -216,8 +237,9 @@ btn.addEventListener('click', () => {
 <div class="relative bg-slate-900 rounded-xl p-4">
   <pre class="text-sm text-slate-100"><code>npm install melta-ui</code></pre>
   <button
-    class="copy-button absolute top-3 right-3 text-slate-400 hover:text-slate-200"
-    style="width:32px;height:32px;border:none;background:transparent;"
+    type="button"
+    class="copy-button top-3 right-3 text-slate-400 hover:text-slate-200"
+    style="position:absolute;width:32px;height:32px;border:none;background:transparent;"
     aria-label="コピー"
     onclick="copyCode(this)"
   >

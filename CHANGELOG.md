@@ -24,6 +24,7 @@
 
 - `components/sidebar.md` のレスポンシブ切替の見本（§6-3・§6-4）が、狭い画面で動かなかった。メニューを開くボタンに処理がつながっておらず、閉じたDrawerの中の見えないリンクにTabキーで入れた。ボタンから開閉できるように直し、閉じたDrawerと、開いている間の背面に `inert` を付けた。開いたまま `lg:` 以上に広げたときは、開いた状態を片づける。`examples/sidebar-demo.html` のDemo 4・6も同じ形に直した。デモでは、Drawerの中の項目を選んだときと、ブラウザで戻ったときにDrawerを閉じ、開いている間はほかのデモも操作できなくした。これまでは、項目やほかのデモのリンクを押すとページの先頭へ移動し、スクロールできないまま残った。
 
+- `components/accordion.md`・`components/alert.md`・`components/copy-button.md` の見本が、ボタンを押しても動かなかった。HTMLが `toggleAccordion`・`closeAlert`・`copyCode` を呼ぶのに、その関数が文書のどこにも載っていなかった。それぞれの文書にJavaScriptを足した。Accordionは、閉じたPanelに `inert` を付け、開き終わったら高さの上限を外す。デフォルト展開の `max-height: 200px` も外した。中身が200pxより高いと、下が切れていた。Alertは、フェードしてからDOMから外す。Copy Buttonは、コピーに成功したときだけ完了の表示にし、`aria-label` を「コピーしました」に変えて2秒後に戻す。これまでのJavaScriptは、失敗しても完了の表示になり、`aria-label` を変えなかった。コードブロックでの使用例は、Tailwind CSS 4でボタンが右上に来なかったので、位置の指定を `style` に移した。
 - lintが、末尾に `!` を付けたclassを見逃していた。Tailwind CSS 4はimportantを `text-black!` のように末尾へ書く。この書き方にすると、`text-black`、`shadow-lg`、`border-gray-100` など、完全一致で判定する禁止ルール12件を素通りしていた。先頭に付けた `!text-black` と同じく検出するように直した。`check_html`、lint CLI、hook、`melta-ds-mcp/lint` のどれも同じ結果を返す。`check_rule` は、文脈しだいで違反になる6件も条件付きで返す。Tailwind CSS 3ではこの書き方のclassはCSSを出さないが、同じく違反として報告する。
 - 独自の `rules.json` を使う場合、classの照合は、variantとimportantの `!` を外した残りに対して行う。`pattern` の末尾に `!` を書いたルールは一致しなくなる。先頭に書いた `!` は以前から一致しない。
 
