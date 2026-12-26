@@ -243,19 +243,35 @@
 ### 6-4. JavaScript（メニュー開閉・キーボードナビ・外部クリック閉じ）
 
 ```javascript
+// このスクリプトが扱うのは、toggleMenu で開いたメニューと、そのメニューを開閉するボタン（Trigger）だけ。
+// ページにあるほかの部品（別の実装のメニューや、aria-expanded を持つ部品）には触らない
+
+// toggleMenu で開いたメニューのうち、いま開いているもの。toggleMenu は、メニューに Trigger を覚えさせる（_trigger）
+function openDropdownMenus() {
+  return Array.from(document.querySelectorAll('[role="menu"]:not(.hidden)')).filter(function(menu) {
+    return menu._trigger;
+  });
+}
+
+// メニューを閉じて、その Trigger を返す
+function closeDropdownMenu(menu) {
+  menu.classList.add('hidden');
+  menu._trigger.setAttribute('aria-expanded', 'false');
+  return menu._trigger;
+}
+
 function toggleMenu(menuId, trigger) {
   var menu = document.getElementById(menuId);
   var isOpen = !menu.classList.contains('hidden');
 
-  // 全メニューを閉じる
-  document.querySelectorAll('[role="menu"]').forEach(function(m) {
-    m.classList.add('hidden');
-  });
-  document.querySelectorAll('[aria-expanded]').forEach(function(btn) {
-    btn.setAttribute('aria-expanded', 'false');
-  });
+  // HTML で最初から開いているメニューは、まだ Trigger を覚えていない。押されたボタンを Trigger にする
+  if (isOpen && !menu._trigger) menu._trigger = trigger;
+  // 開いているメニューを閉じる
+  openDropdownMenus().forEach(closeDropdownMenu);
 
   if (!isOpen) {
+    // 開いたボタンを覚える。1 つのメニューを複数のボタンから開くときも、閉じるときに戻す相手は開いたボタン
+    menu._trigger = trigger;
     menu.classList.remove('hidden');
     trigger.setAttribute('aria-expanded', 'true');
     // 最初のアイテムにフォーカス
@@ -267,7 +283,7 @@ function toggleMenu(menuId, trigger) {
 // キーボードナビゲーション
 document.addEventListener('keydown', function(e) {
   var menu = e.target.closest('[role="menu"]');
-  if (!menu) return;
+  if (openDropdownMenus().indexOf(menu) === -1) return;
 
   var items = Array.from(menu.querySelectorAll('[role="menuitem"]:not([aria-disabled="true"])'));
   var idx = items.indexOf(e.target);
@@ -283,12 +299,7 @@ document.addEventListener('keydown', function(e) {
   } else if (e.key === 'End') {
     newIdx = items.length - 1;
   } else if (e.key === 'Escape') {
-    var trigger = document.querySelector('[aria-expanded="true"]');
-    menu.classList.add('hidden');
-    if (trigger) {
-      trigger.setAttribute('aria-expanded', 'false');
-      trigger.focus();
-    }
+    closeDropdownMenu(menu).focus();
     e.preventDefault();
     return;
   }
@@ -301,12 +312,8 @@ document.addEventListener('keydown', function(e) {
 
 // 外部クリックで閉じる
 document.addEventListener('click', function(e) {
-  document.querySelectorAll('[role="menu"]:not(.hidden)').forEach(function(menu) {
-    var trigger = document.querySelector('[aria-expanded="true"]');
-    if (!menu.contains(e.target) && (!trigger || !trigger.contains(e.target))) {
-      menu.classList.add('hidden');
-      if (trigger) trigger.setAttribute('aria-expanded', 'false');
-    }
+  openDropdownMenus().forEach(function(menu) {
+    if (!menu.contains(e.target) && !menu._trigger.contains(e.target)) closeDropdownMenu(menu);
   });
 });
 ```

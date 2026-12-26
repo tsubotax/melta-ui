@@ -70,7 +70,7 @@
 | 動作 | ルール |
 |------|--------|
 | 閉じるアニメーション | フェードアウト（`opacity 0`, `150ms`）→ DOM から除去 |
-| `prefers-reduced-motion` | アニメーションを無効にし、即時非表示 |
+| `prefers-reduced-motion` | アニメーションを無効にし、即時非表示（`motion-reduce:transition-none`） |
 
 ### 4-2. 配置
 
@@ -85,7 +85,8 @@
 | 項目 | 要件 |
 |------|------|
 | Role | Info / Success: `role="status"`。Warning / Error: `role="alert"` |
-| 閉じるボタン | `aria-label="閉じる"` を付与 |
+| 閉じるボタン | `aria-label="閉じる"` を付与。フォームの中に置いても送信しないよう `type="button"` にする |
+| 閉じたあとのフォーカス | 見本はフォーカスを動かさない。閉じるボタンにフォーカスがあるまま閉じると、ボタンごと消えてフォーカスの位置が失われる。続けて操作する要素が決まっている画面では、閉じたあとにその要素へ `focus()` する |
 | コントラスト | テキスト・アイコンは WCAG AA (4.5:1) を満たす |
 | 色の併用 | 色だけで種類を伝達しない。アイコンを必ず併用する |
 | モーション | `prefers-reduced-motion` 時は閉じるアニメーションを無効にする |
@@ -176,17 +177,34 @@
 
 ```html
 <div role="status"
-  class="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
+  class="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg transition-opacity duration-150 motion-reduce:transition-none">
   <svg class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
   </svg>
   <p class="flex-1 text-sm text-emerald-800">プロフィールが更新されました。</p>
-  <button onclick="closeAlert(this)" aria-label="閉じる"
-    class="text-emerald-400 hover:text-emerald-600 transition-colors flex-shrink-0">
+  <button type="button" onclick="closeAlert(this)" aria-label="閉じる"
+    class="text-emerald-400 hover:text-emerald-600 transition-colors flex-shrink-0 mt-1">
     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
       <!-- Close.svg -->
       <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/>
     </svg>
   </button>
 </div>
+```
+
+### 6-7. JavaScript（閉じる）
+
+> §6-6 の HTML は、この JavaScript と組で使う。
+
+```javascript
+function closeAlert(button) {
+  var alertEl = button.closest('[role="status"], [role="alert"]');
+  if (!alertEl) return;
+
+  // フェードアウトしてから DOM から外す。transition が無効（prefers-reduced-motion）ならすぐに外す
+  var style = getComputedStyle(alertEl);
+  var wait = style.transitionProperty === 'none' ? 0 : parseFloat(style.transitionDuration) * 1000;
+  alertEl.classList.add('opacity-0');
+  setTimeout(function() { alertEl.remove(); }, wait);
+}
 ```
