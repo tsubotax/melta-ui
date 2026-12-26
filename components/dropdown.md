@@ -93,7 +93,8 @@
 | Enter / Space | フォーカス時にメニューを開閉する |
 | Escape | メニューを閉じ、フォーカスをトリガーボタンに戻す |
 | メニューアイテムクリック | アクションを実行しメニューを閉じる |
-| 外部クリック | メニューを閉じる |
+| メニューの外をクリック、または右クリックする | メニューを閉じる |
+| スクロールバーを操作する | 開いたままにする。長いメニューの続きを見られる |
 
 ### 4-2. キーボードナビゲーション
 
@@ -162,9 +163,9 @@
     id="basic-menu"
     role="menu"
     class="hidden absolute top-full left-0 mt-1 w-48 bg-white rounded-lg border border-slate-200 shadow-md z-20 py-1 transition-opacity duration-150 ease-out">
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('編集')">編集</button>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('複製')">複製</button>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('共有')">共有</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('編集')">編集</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('複製')">複製</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors" onclick="alert('共有')">共有</button>
   </div>
 </div>
 ```
@@ -188,16 +189,16 @@
     id="icon-menu"
     role="menu"
     class="hidden absolute top-full left-0 mt-1 w-56 bg-white rounded-lg border border-slate-200 shadow-md z-20 py-1 transition-opacity duration-150 ease-out">
-    <button role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">
+    <button type="button" role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">
       <svg class="w-4 h-4 text-body" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
       プロフィール
     </button>
-    <button role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">
+    <button type="button" role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">
       <svg class="w-4 h-4 text-body" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.066 2.573c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.573 1.066c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.066-2.573c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
       設定
     </button>
     <div role="separator" class="border-t border-slate-200 my-1"></div>
-    <button role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+    <button type="button" role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
       ログアウト
     </button>
@@ -227,15 +228,15 @@
     <div class="px-3 py-1.5">
       <p class="text-xs font-medium text-slate-500">編集</p>
     </div>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">元に戻す</button>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">やり直す</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">元に戻す</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">やり直す</button>
     <div role="separator" class="border-t border-slate-200 my-1"></div>
     <div class="px-3 py-1.5">
       <p class="text-xs font-medium text-slate-500">管理</p>
     </div>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">アーカイブ</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">アーカイブ</button>
     <div role="separator" class="border-t border-slate-200 my-1"></div>
-    <button role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">削除</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">削除</button>
   </div>
 </div>
 ```
@@ -280,8 +281,36 @@ function toggleMenu(menuId, trigger) {
   }
 }
 
-// キーボードナビゲーション
+// キーボードナビゲーション。
+// キャプチャで受けて、メニューが処理した Escape を外側の部品（Modal や Drawer）に渡さない
 document.addEventListener('keydown', function(e) {
+  // Escape: メニューを閉じて、Trigger にフォーカスを戻す。フォーカスが、メニューの中か Trigger にあるときと、
+  // メニューを含む要素にあるときに効く。メニューの余白やスクロールバーを押すと、フォーカスは、メニューを含む要素のうち、
+  // フォーカスを受けられるいちばん近いもの（スクロールする領域など）へ移る。無ければ、どこにも無くなる（body）。
+  // メニューに入力欄を置いたとき、かな漢字変換を取り消す Escape では閉じない
+  if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) {
+    var open = openDropdownMenus().filter(function(menu) {
+      return e.target.contains(menu) || menu.contains(e.target) || menu._trigger.contains(e.target);
+    });
+    if (open.length === 0) return;
+    open.forEach(function(menu) { closeDropdownMenu(menu).focus(); });
+    e.preventDefault();
+    e.stopPropagation();
+    return;
+  }
+
+  // Tab: フォーカスが次（Shift+Tab なら前）の要素へ移ってから、メニューを閉じる。
+  // Escape と同じく、フォーカスが、メニューの中か Trigger にあるときと、メニューを含む要素にあるときに効く
+  if (e.key === 'Tab') {
+    openDropdownMenus().forEach(function(menu) {
+      if (!e.target.contains(menu) && !menu.contains(e.target) && !menu._trigger.contains(e.target)) return;
+      setTimeout(function() {
+        if (!menu.contains(document.activeElement)) closeDropdownMenu(menu);
+      }, 0);
+    });
+    return;
+  }
+
   var menu = e.target.closest('[role="menu"]');
   if (openDropdownMenus().indexOf(menu) === -1) return;
 
@@ -298,20 +327,44 @@ document.addEventListener('keydown', function(e) {
     newIdx = 0;
   } else if (e.key === 'End') {
     newIdx = items.length - 1;
-  } else if (e.key === 'Escape') {
-    closeDropdownMenu(menu).focus();
-    e.preventDefault();
-    return;
   }
 
   if (newIdx >= 0) {
     e.preventDefault();
     items[newIdx].focus();
   }
+}, true);
+
+// 選べないアイテム（aria-disabled="true"）は、押しても何も起きないようにする。
+// キャプチャで受けて、フォーカスの移動（mousedown）と、アイテムの onclick（click）を止める
+['mousedown', 'click'].forEach(function(type) {
+  document.addEventListener(type, function(e) {
+    var item = e.target.closest('[role="menuitem"][aria-disabled="true"]');
+    if (!item || openDropdownMenus().indexOf(item.closest('[role="menu"]')) === -1) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
 });
 
-// 外部クリックで閉じる
+// 外部クリックと、アイテムの選択で閉じる。
+// 外側を押した時点（mousedown）では、まだ閉じない。閉じてスクロールの位置が変わると、押したボタンがクリックにならないことがある
 document.addEventListener('click', function(e) {
+  openDropdownMenus().forEach(function(menu) {
+    // Trigger のクリックは toggleMenu が扱う
+    if (menu._trigger.contains(e.target)) return;
+    if (!menu.contains(e.target)) { closeDropdownMenu(menu); return; }
+
+    // アイテムを選んだら閉じる（アイテムの onclick は、この前に動いている）
+    if (!e.target.closest('[role="menuitem"]')) return;
+    // フォーカスがメニューに残っていれば、Trigger に戻す。アイテムの処理がフォーカスを移していれば、そのままにする
+    var hadFocus = menu.contains(document.activeElement);
+    closeDropdownMenu(menu);
+    if (hadFocus) menu._trigger.focus();
+  });
+});
+
+// 外側の右クリックでも閉じる。右クリックでは click が起きない
+document.addEventListener('contextmenu', function(e) {
   openDropdownMenus().forEach(function(menu) {
     if (!menu.contains(e.target) && !menu._trigger.contains(e.target)) closeDropdownMenu(menu);
   });
