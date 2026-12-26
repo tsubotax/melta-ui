@@ -469,6 +469,7 @@ tailwind.config = {
 2列の間隔          : gap-24（96px。読む列と操作する列の間）
 左右の余白         : px-4 md:px-6 lg:px-8（外枠の外側の要素に付ける）
 サイドバー＋メイン : flex h-screen（ボーダー分離、gap不要）
+サイドバーの出し方 : lg 以上は固定表示、lg 未満はヘッダーのメニューボタンから Drawer を開く（閉じている間は Drawer、開いている間は背面を inert。見本は components/sidebar.md §6-3・§6-4）
 メインの中身       : max-w-5xl mx-auto px-6 py-8（フォーム・設定は max-w-2xl、ダッシュボード・表は max-w-7xl、画面いっぱいの管理画面は max-w-none。この幅は左右の余白を含む）
 セクション間隔     : mt-10 〜 mt-14
 仕切り線           : border-t border-slate-200
