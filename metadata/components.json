@@ -1771,7 +1771,7 @@
         "destructive": {
           "description": "破壊的アクションの menuItem。menuItem 基底への overlay 差分。",
           "tailwind": "text-red-700 hover:bg-red-50",
-          "htmlNote": "「削除」等の危険操作項目に適用。アイコンも text-red-600 に揃える。",
+          "htmlNote": "「削除」等の危険操作項目に適用。アイコンも text-red-700 に揃える。",
           "class": "text-red-700 hover:bg-red-50"
         },
         "disabled": {
