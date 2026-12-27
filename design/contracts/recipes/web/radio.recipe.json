@@ -6,7 +6,7 @@
   "generatedFrom": "components/radio.contract.json",
   "variants": {
     "vertical": {
-      "tailwind": "flex flex-col gap-3"
+      "tailwind": "flex flex-col gap-4"
     },
     "horizontal": {
       "tailwind": "flex gap-4"

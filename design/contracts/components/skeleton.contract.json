@@ -51,7 +51,7 @@
     "role": "status",
     "required": [
       "aria-busy=\"true\"",
-      "aria-label=\"読み込み中\""
+      "sr-only text（読み込み中）"
     ],
     "keyboard": [],
     "focusRing": "N/A"

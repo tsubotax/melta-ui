@@ -12,7 +12,7 @@
     "vertical": {
       "description": "縦並びレイアウト。標準的な配置",
       "tokenRefs": {},
-      "tailwind": "flex flex-col gap-3"
+      "tailwind": "flex flex-col gap-4"
     },
     "horizontal": {
       "description": "横並びレイアウト。2〜3個の短いラベル向け",

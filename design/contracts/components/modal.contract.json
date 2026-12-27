@@ -8,7 +8,7 @@
   "intent": "フォーカストラップとバックドロップを備えたモーダルダイアログ。",
   "docPath": "components/modal.md",
   "anatomy": {
-    "overlay":     { "description": "背景バックドロップ。クリックで閉じる。MODAL_OVERLAY_REQUIRED。", "element": "div", "tailwind": "bg-black/50 absolute inset-0" },
+    "overlay":     { "description": "背景バックドロップ。クリックで閉じる。MODAL_OVERLAY_REQUIRED。", "element": "div", "tailwind": "bg-black/50 fixed inset-0" },
     "container":   { "description": "ダイアログ本体。フォーカストラップ範囲。", "element": "div", "roles": "role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\"", "tailwind": "bg-white rounded-xl p-6 shadow-xl relative z-10" },
     "header":      { "description": "タイトル。aria-labelledby 参照先。", "element": "h2", "roles": "id=\"modal-title\"", "tailwind": "text-2xl font-bold text-slate-900" },
     "body":        { "description": "本文。", "element": "div", "tailwind": "text-body mt-2" },
@@ -23,7 +23,7 @@
         "radius": "radius.lg",
         "elevation": "elevation.overlay"
       },
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     },
     "form": {
       "description": "フォーム入力ダイアログ",
@@ -32,7 +32,7 @@
         "radius": "radius.lg",
         "elevation": "elevation.overlay"
       },
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     },
     "alert": {
       "description": "警告ダイアログ",
@@ -41,7 +41,7 @@
         "radius": "radius.lg",
         "elevation": "elevation.overlay"
       },
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     }
   },
   "sizes": {
@@ -52,7 +52,7 @@
   "states": ["default", "open", "closing"],
   "stateSpecs": {
     "default": { "description": "閉。DOM 上 hidden。", "tailwind": "hidden", "ariaChanges": "aria-hidden=\"true\"。" },
-    "open":    { "description": "表示。フォーカストラップ作動。", "tailwind": "", "ariaChanges": "aria-modal=\"true\"。Escape で閉じる(MODAL_ESC_CLOSE_REQUIRED)。", "htmlNote": "variant tailwind（fixed inset-0 flex items-center justify-center z-50）がそのまま open の表示。open は variant 基底＝差分なし。" },
+    "open":    { "description": "表示。フォーカストラップ作動。", "tailwind": "", "ariaChanges": "aria-modal=\"true\"。Escape で閉じる(MODAL_ESC_CLOSE_REQUIRED)。", "htmlNote": "variant tailwind（fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto）がそのまま open の表示。open は variant 基底＝差分なし。" },
     "closing": { "description": "閉アニメ中。完了後 hidden に戻し focus 復帰。", "tailwind": "opacity-0 transition-opacity duration-150", "htmlNote": "トランジション終了で default(hidden) へ。" }
   },
   "a11y": {
@@ -70,6 +70,6 @@
     { "id": "MODAL_NO_NESTED", "severity": "error" }
   ],
   "htmlSample": {
-    "confirmation": "<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\" class=\"fixed inset-0 flex items-center justify-center z-50\"><div class=\"bg-black/50 absolute inset-0\"></div><div class=\"bg-white rounded-xl p-6 w-96 shadow-xl relative z-10\"><h2 id=\"modal-title\" class=\"text-2xl font-bold text-slate-900\">確認</h2><p class=\"text-body mt-2\">この操作を実行しますか？</p><div class=\"flex justify-end gap-3 mt-6\"><button class=\"inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-gray-50 cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2\">キャンセル</button><button class=\"inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-700 cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2\">実行</button></div></div></div>"
+    "confirmation": "<div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"modal-title\" class=\"fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto\"><div class=\"bg-black/50 absolute inset-0\"></div><div class=\"bg-white rounded-xl p-6 w-96 shadow-xl relative z-10\"><h2 id=\"modal-title\" class=\"text-2xl font-bold text-slate-900\">確認</h2><p class=\"text-body mt-2\">この操作を実行しますか？</p><div class=\"flex justify-end gap-3 mt-6\"><button class=\"inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium bg-white text-slate-700 border border-slate-200 rounded-lg hover:bg-gray-50 cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2\">キャンセル</button><button class=\"inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium bg-primary-500 text-white rounded-lg hover:bg-primary-700 cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2\">実行</button></div></div></div>"
   }
 }

@@ -5,7 +5,7 @@
   "name": "Checkbox",
   "category": "form-input",
   "appStatus": "implemented",
-  "intent": "複数選択フォームコントロール。CSS 18px サイズ。",
+  "intent": "複数選択フォームコントロール。16px サイズ。",
   "docPath": "components/checkbox.md",
   "anatomy": ["box", "checkmark?", "indeterminateMark?", "label", "groupLabel?", "helperText?", "errorText?"],
   "variants": {

@@ -60,7 +60,7 @@
   "a11y": {
     "role": "dialog (popup)",
     "required": [
-      "aria-label=\"カレンダーを開く\"",
+      "label association",
       "aria-selected (day)",
       "keyboard navigation"
     ],
