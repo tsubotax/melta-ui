@@ -155,6 +155,22 @@ export function replaceOnce(text: string, from: string, to: string): string {
   return text.replace(from, () => to);
 }
 
+/** 見出しの直後にある、指定した言語のコードブロックの中身 */
+export function codeBlockAfter(markdown: string, heading: string, lang: string): string {
+  const start = markdown.indexOf(heading);
+  if (start < 0) throw new Error(`見出しが見つかりません: ${heading}`);
+  const block = codeBlocks(markdown.slice(start)).find((b) => b.lang === lang);
+  if (!block) throw new Error(`コードブロックが見つかりません: ${heading}（${lang}）`);
+  return `${block.code}\n`;
+}
+
+/** ダークモードの節（foundations/theme.md）にある、CSS と HTML の見本 */
+export function darkModeSample(): { css: string; html: string } {
+  const markdown = readFileSync(resolve("foundations/theme.md"), "utf-8");
+  const heading = "### セマンティック変数とダークモード";
+  return { css: codeBlockAfter(markdown, heading, "css"), html: codeBlockAfter(markdown, heading, "html") };
+}
+
 export interface SamplePage {
   /** 見本の HTML。1 つのコードブロックが 1 要素 */
   html: string[];

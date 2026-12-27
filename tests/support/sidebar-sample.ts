@@ -9,18 +9,9 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { codeBlocks } from "../../scripts/design/doc-code-blocks.js";
+import { codeBlockAfter } from "./doc-samples.js";
 
 export const SIDEBAR_DOC_PATH = "components/sidebar.md";
-
-/** 見出しの直後にある、指定した言語のコードブロックの中身 */
-export function codeBlockAfter(markdown: string, heading: string, lang: string): string {
-  const start = markdown.indexOf(heading);
-  if (start < 0) throw new Error(`見出しが見つかりません: ${heading}`);
-  const block = codeBlocks(markdown.slice(start)).find((b) => b.lang === lang);
-  if (!block) throw new Error(`コードブロックが見つかりません: ${heading}（${lang}）`);
-  return `${block.code}\n`;
-}
 
 export interface SidebarSample {
   /** §6-3 の HTML（見本に書かれたまま） */
