@@ -1102,7 +1102,7 @@ Tailwind CSS 4 では、エントリCSS（`application.css` など）で `tailwi
 - **入っていないもの**　角丸・余白・太さ・動き・`shadow-md`・`shadow-xl`。Tailwind CSS 4 の既定が見本と同じなので、足すものがない
 - **入れていないもの**
   - 本文の行間（`body` の `line-height: 2.0`）。CDN テンプレートには書いてあるが、後から入る Preflight に負けて効いていない。本文には `text-base`（行間 2.0）を付ける
-  - セマンティック変数（`--bg-surface` など）とダークモード。使う場合は次の節を足す。入れると、Card の部分テーマが持つフォールバックの代わりに、ここで定義した値が使われる
+  - セマンティック変数（`--bg-surface` など）とダークモード。使う場合は次の節を足す。入れると、Card の部分テーマは、フォールバックの代わりにここで定義した色を使う。明暗は、その領域の `color-scheme` に合う
 
 class を書かなかったときの既定値は、Tailwind CSS 3 と 4 で違うものがある。テーマでは揃えていないので、class で書く。
 
@@ -1119,63 +1119,75 @@ Tailwind CSS 3 の CDN で作るプロトタイプは、`DESIGN.md` の Quick Re
 
 ### セマンティック変数とダークモード（使う場合だけ）
 
-セマンティックカラーを Tailwind の class で使う場合は、テーマの後ろに以下を足す:
+ダークモードに対応させるときは、テーマの後ろに以下を足す:
 
 ```css
 @theme {
-  /* セマンティックカラー変数（ダークモード対応） */
+  /* セマンティック変数を、bg-bg-surface のような class でも使えるようにする */
   --color-bg-page:        var(--bg-page);
   --color-bg-surface:     var(--bg-surface);
   --color-text-heading:   var(--text-heading);
   --color-text-default:   var(--text-default);
   --color-text-muted:     var(--text-muted);
   --color-border-default: var(--border-default);
+  /* text-body の色も、画面の明暗に合わせる */
+  --color-body:           var(--text-default);
 }
 
-/* ---- Light Theme (default) ---- */
+/* 明暗の切り替え。属性が無ければ OS の設定に合わせる */
+:root { color-scheme: light dark; }
+html[data-theme="light"] { color-scheme: light; }
+html[data-theme="dark"]  { color-scheme: dark; }
+
+/* light-dark(明るい画面の色, 暗い画面の色) */
 :root {
-  --bg-page:        #f9fafb;   /* gray-50 */
-  --bg-page-alt:    #f3f4f6;   /* gray-100 */
-  --bg-surface:     #ffffff;
-  --bg-surface-alt: #f9fafb;   /* gray-50 */
-  --text-heading:   #0f172a;   /* slate-900 */
-  --text-default:   #3d4b5f;   /* body */
-  --text-muted:     #64748b;   /* slate-500 */
-  --border-default: #e2e8f0;   /* slate-200 */
-  --border-strong:  #cbd5e1;   /* slate-300 */
-  --input-bg:       #ffffff;
-  --input-border:   #cbd5e1;   /* slate-300 */
-  --shadow-color:   0, 0, 0;   /* black base */
-  --shadow-opacity: 0.05;
+  --bg-page:        light-dark(#f9fafb, #161718);
+  --bg-page-alt:    light-dark(#f3f4f6, #232525);
+  --bg-surface:     light-dark(#ffffff, #1b1c1d);
+  --bg-surface-alt: light-dark(#f9fafb, #161718);
+  --text-heading:   light-dark(#0f172a, #eeeeee);
+  --text-default:   light-dark(#3d4b5f, #eeeeee);
+  --text-muted:     light-dark(#64748b, #a3a3a3);
+  --text-accent:    light-dark(#2b70ef, #6492ff);
+  --text-on-accent: light-dark(#ffffff, #ffffff);
+  --border-default: light-dark(#e2e8f0, #373839);
+  --border-strong:  light-dark(#cbd5e1, #777777);
+  --input-bg:       light-dark(#ffffff, #161718);
+  --input-border:   light-dark(#cbd5e1, #777777);
 }
 
-/* ---- Dark Theme ---- */
-/* 切替: prefers-color-scheme OR html[data-theme="dark"] */
-@media (prefers-color-scheme: dark) {
-  :root { @mixin dark-tokens; }
+/* dark: の class も、同じ切り替えに合わせる */
+@custom-variant dark {
+  &:where(html[data-theme="dark"], html[data-theme="dark"] *) { @slot; }
+  @media (prefers-color-scheme: dark) {
+    &:where(html:not([data-theme="light"]), html:not([data-theme="light"]) *) { @slot; }
+  }
 }
-html[data-theme="dark"] { @mixin dark-tokens; }
-
-/* dark-tokens mixin（実際のCSS実装では共通ブロックにまとめる） */
-/*
-  --bg-page:        #161718;
-  --bg-page-alt:    #232525;
-  --bg-surface:     #1b1c1d;
-  --bg-surface-alt: #161718;
-  --text-heading:   #eeeeee;
-  --text-default:   #eeeeee;
-  --text-muted:     #a3a3a3;
-  --border-default: #373839;
-  --border-strong:  #777777;
-  --input-bg:       #161718;
-  --input-border:   #777777;
-  --shadow-color:   0, 0, 0;
-  --shadow-opacity: 0.3;
-*/
 ```
 
-> `text-body` は Tailwind 4 のカスタムカラーとして `--color-body` で定義する。`text-body` クラスで自動的に適用される。
-> ダークモードでは `--color-body` を `:root` の `--text-default` にバインドし、`prefers-color-scheme: dark` または `data-theme="dark"` で `#eeeeee`に切り替える。
+| `<html>` の `data-theme` | 画面の明暗 |
+|---|---|
+| 書かない | OS の設定に合わせる |
+| `light` | 明るい画面に固定する |
+| `dark` | 暗い画面に固定する |
+
+色の class は、`foundations/color.md` の「Light クラス」に、「Dark クラス」を `dark:` で足す:
+
+```html
+<section class="bg-white dark:bg-[var(--bg-surface)] border border-slate-200 dark:border-[var(--border-default)] rounded-xl p-6">
+  <h2 class="text-xl font-semibold text-slate-900 dark:text-[var(--text-heading)]">今月の集計</h2>
+  <p class="mt-2 text-base text-body">先月より 12 件増えました。</p>
+  <a href="/reports" class="mt-4 inline-flex min-h-11 items-center underline text-primary-500 hover:text-primary-700 dark:text-primary-400 dark:hover:text-primary-300">集計を見る</a>
+</section>
+```
+
+`text-body` は、上の CSS で明暗の両方に合うので、`dark:` を足さなくてよい。
+
+気をつけること:
+
+- 部品の見本（`components/*.md`）は、明るい画面の色で書いてある。同じように `dark:` の class を足す。足し忘れたところは、暗い画面でも明るい色のまま残る
+- 白い面（`bg-white`）を残すと、明るくなった文字が載って読めなくなる。`text-body` の文字と、親にも色の指定が無い文字は、`dark:` を足さなくても明るくなる
+- `dark:` が見るのは、`<html>` の `data-theme` と OS の設定だけ。画面の一部だけを暗くする領域（`color-scheme: dark` を付けた要素）の中では、`dark:` を使わず、`bg-[var(--bg-surface)]` のように変数を直接書く
 
 ---
 
