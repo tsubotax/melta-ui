@@ -160,6 +160,8 @@ html *, html *::before, html *::after {
 }
 /* Reboot のテーブル既定（caption-side / tr ボーダー）も同様に明示で固定 */
 table { caption-side: top; border-color: inherit; }
+/* Reboot は区切り線を opacity: 0.25 で薄くする → 既定の 1 に固定 */
+hr { opacity: 1; }
 /* 4. kiso.css の :where(:root){ scrollbar-gutter: stable } は、クラシックスクロールバーの
    環境（Linux 等。macOS はオーバーレイで幅 0 なので発現しない）でスクロールバー幅ぶんの
    余白を予約する。fullPage 撮影でスクロールバー自体が出ない場合でも予約は効くため、

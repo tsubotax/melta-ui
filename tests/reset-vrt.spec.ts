@@ -17,11 +17,12 @@
  */
 
 import { test, expect, type Page, type TestInfo } from "@playwright/test";
-import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "fs";
+import { writeFileSync, mkdirSync } from "fs";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
+import { contractSamples } from "./support/contract-samples.js";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const GEN_DIR = join(ROOT, "tests", "fixtures", "reset-vrt-generated");
@@ -36,20 +37,9 @@ const RESETS = [
 
 /** 契約 htmlSample を全部並べた fixture body を組み立てる */
 function buildBody(): string {
-  const dir = join(ROOT, "design", "contracts", "components");
-  const sections: string[] = [];
-  for (const f of readdirSync(dir).filter((f) => f.endsWith(".contract.json"))) {
-    const c = JSON.parse(readFileSync(join(dir, f), "utf8"));
-    const samples = Object.entries(c.htmlSample ?? {}).filter(
-      ([, v]) => typeof v === "string"
-    ) as [string, string][];
-    if (samples.length === 0) continue;
-    const blocks = samples
-      .map(([key, html]) => `<div data-sample="${c.id}:${key}" class="p-2">${html}</div>`)
-      .join("\n");
-    sections.push(`<section class="p-4">${blocks}</section>`);
-  }
-  return sections.join("\n");
+  return contractSamples()
+    .map(({ name, html }) => `<section data-sample="${name}" class="p-4">${html}</section>`)
+    .join("\n");
 }
 
 /**

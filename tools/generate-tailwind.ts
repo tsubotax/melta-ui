@@ -78,7 +78,8 @@ ${Object.entries(fontFamilies)
 ${Object.entries(fontSizes)
   .map(
     ([k, [size, opts]]) =>
-      `        ${k.includes("-") ? `'${k}'` : k}: ['${size}', { lineHeight: '${opts.lineHeight}' }],`
+      // 2xl のように、そのままではキーに書けない名前は引用符で囲む
+      `        ${/^[a-z]\w*$/.test(k) ? k : `'${k}'`}: ['${size}', { lineHeight: '${opts.lineHeight}' }],`
   )
   .join("\n")}
       },
