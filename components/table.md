@@ -98,7 +98,7 @@
 
 ### 基本テーブル
 
-```html
+```html contract=basic
 <div class="bg-white rounded-xl border border-slate-200 overflow-hidden">
   <table class="w-full text-sm">
     <caption class="sr-only">アイテムの一覧</caption>

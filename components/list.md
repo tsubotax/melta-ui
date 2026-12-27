@@ -217,7 +217,7 @@
 
 ### Overview List（プレビュー付き）
 
-```html
+```html contract
 <ul class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-100 overflow-hidden">
   <li>
     <a href="#" class="block px-4 py-3 hover:bg-gray-50 transition-colors">

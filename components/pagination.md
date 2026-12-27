@@ -108,7 +108,7 @@ flex items-center gap-1
 
 ### 基本
 
-```html
+```html contract
 <nav aria-label="ページネーション">
   <ul class="flex items-center gap-1">
     <li>

@@ -86,7 +86,7 @@
 
 ### 基本
 
-```html
+```html contract
 <nav aria-label="パンくずリスト">
   <ol class="flex items-center gap-2 text-sm">
     <li><a href="#" class="text-slate-500 hover:text-slate-700 transition-colors">ホーム</a></li>

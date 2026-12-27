@@ -153,7 +153,7 @@ Enabled → Disabled（条件未達時）
 
 ### Contained（Primary CTA）— Medium
 
-```html
+```html contract=contained
 <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   保存する
 </button>
@@ -161,7 +161,7 @@ Enabled → Disabled（条件未達時）
 
 ### Brand Outline（primary のアウトライン）
 
-```html
+```html contract=brand-outline
 <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 active:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   フォロー
 </button>
@@ -169,7 +169,7 @@ Enabled → Disabled（条件未達時）
 
 ### Outlined（slate のセカンダリ）
 
-```html
+```html contract=outlined
 <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   戻る
 </button>
@@ -219,7 +219,7 @@ Enabled → Disabled（条件未達時）
 
 ### アイコンボタン
 
-```html
+```html contract=iconOnly
 <!-- Medium (40px) -->
 <button type="button" aria-label="閉じる" class="inline-flex items-center justify-center w-10 h-10 text-body rounded-lg hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer">
   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

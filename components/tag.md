@@ -135,7 +135,7 @@ Inactive:  ┌──────────────────┐
 
 ### Basic Tag（5色バリエーション）
 
-```html
+```html contract
 <!-- Primary -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
   デザイン

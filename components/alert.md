@@ -147,7 +147,7 @@
 
 ### 6-4. Error
 
-```html
+```html contract
 <div role="alert" aria-live="assertive"
   class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg">
   <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">

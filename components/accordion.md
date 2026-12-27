@@ -105,7 +105,7 @@
 
 ### 6-1. 単一展開（ボーダーあり）
 
-```html
+```html contract
 <div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-200">
   <!-- Item 1 -->
   <div>
@@ -276,7 +276,7 @@
 
 > §6-1〜§6-4 の HTML は、この JavaScript と組で使う。前提は 2 つ。Trigger の `aria-controls` が Panel の `id` を指すこと。Panel の親が Item、Item の親が Container であること。
 
-```javascript
+```javascript contract
 // Trigger が属する Accordion の Container（Panel の親が Item、Item の親が Container）
 function accordionContainer(trigger) {
   var panel = document.getElementById(trigger.getAttribute('aria-controls'));

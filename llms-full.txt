@@ -760,6 +760,7 @@ npmのJSONから実行時にクラスを取る場合は、そのファイルもT
 
 | 成果物 | 生成元 | 用途 |
 |--------|--------|------|
+| `design/contracts/components/*.contract.json` の `htmlSample` | `components/*.md` の `contract` の印を付けたコードブロック（`export-samples.ts`） | MCP の `get_component` と npm で AI に渡す見本。見本の中の値が契約のほかの欄と食い違ったら、文書の見本を契約の値に合わせて直し、写し直す |
 | `metadata/components.json` | `design/contracts/components/*.contract.json` | MCP サーバー・AI ツール用の集約データ |
 | `web/theme.css` / `foundations/theme.md` のテーマのブロック | `design/contracts/tokens.json` + 生成器が持つ Tailwind CSS 3 の標準色の表（`export-tailwind4-theme.ts`） | Tailwind CSS 4 用のテーマ。npm では `melta-ds-mcp/theme.css` |
 | MCP `melta://design-constitution` レスポンス | `DESIGN.md` | MCP だけで接続する AI の最初の入口（runtime 直読、内容の複製なし） |
@@ -780,8 +781,8 @@ npmのJSONから実行時にクラスを取る場合は、そのファイルもT
 
 ## 移行ルール
 
-1. **値を変更するときは authoring source を編集する**。generated view は `build-legacy.ts` で再生成する
-2. **contracts に移行済みのコンポーネント**は `*.contract.json` が SSOT。`components/*.md` と `metadata/components.json` は参照用
+1. **値を変更するときは authoring source を編集する**。generated view は `npm run design:build` で再生成する
+2. **contracts に移行済みのコンポーネント**は `*.contract.json` が SSOT。`components/*.md` と `metadata/components.json` は参照用。ただし見本（`htmlSample`）は、`components/*.md` の `contract` の印を付けたコードブロックが元
 3. **contracts 未移行のコンポーネント**は当面 `metadata/components.json` の既存データが SSOT
 4. **禁止ルール**の SSOT は `design/contracts/rules.json`。`foundations/prohibited.md` は人間向けの説明文書
 5. **drift が発生したら**、authoring source を正として generated view を再生成する

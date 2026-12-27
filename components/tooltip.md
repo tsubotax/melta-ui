@@ -100,7 +100,7 @@ transition-opacity duration-200
 
 ### 基本（Top）
 
-```html
+```html contract
 <div class="relative inline-block">
   <button
     type="button"
@@ -143,7 +143,7 @@ transition-opacity duration-200
 
 ### JavaScript
 
-```javascript
+```javascript contract
 function showTooltip(id) {
   var el = document.getElementById(id);
   if (el) {

@@ -190,7 +190,7 @@
 
 ### 6-1. 標準サイドバー（3ゾーン + グループ）
 
-```html
+```html contract=standard
 <div class="flex h-screen">
   <aside class="w-64 bg-white border-r border-slate-200 flex-shrink-0 flex flex-col h-full">
     <!-- Header -->

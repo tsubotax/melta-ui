@@ -74,5 +74,5 @@
       "severity": "warn"
     }
   ],
-  "htmlSample": "<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700\">未着手</span>"
+  "htmlSample": "<!-- デフォルト/ニュートラル -->\n<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700\">未着手</span>\n\n<!-- 成功/完了 -->\n<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700\">完了</span>\n\n<!-- 警告/進行中 -->\n<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700\">進行中</span>\n\n<!-- エラー/ブロック -->\n<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700\">ブロック</span>\n\n<!-- アクセント -->\n<span class=\"inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700\">新規</span>"
 }

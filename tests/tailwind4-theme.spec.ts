@@ -21,6 +21,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test, expect } from "@playwright/test";
 import postcss, { type AtRule, type ChildNode, type Container, type Root, type Rule } from "postcss";
+import { codeBlocks } from "../scripts/design/doc-code-blocks.js";
 import {
   buildTailwind4Theme,
   collectPinnedPaletteColors,
@@ -205,7 +206,10 @@ function standardColorsInUse(): Map<string, string> {
   const whole = (text: string): string => text;
   // md は HTML の見本（```html のブロック）だけを見る。本文の説明は対象にしない
   const htmlBlocks = (text: string): string =>
-    [...text.matchAll(/```html\n([\s\S]*?)```/g)].map((m) => m[1]).join("\n");
+    codeBlocks(text)
+      .filter((block) => block.lang === "html")
+      .map((block) => block.code)
+      .join("\n");
 
   scan(readFileSync(resolve("design/contracts/tokens.json"), "utf-8"), "design/contracts/tokens.json");
   walk("design/contracts/components", (name) => name.endsWith(".json"), whole);

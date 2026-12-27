@@ -134,7 +134,7 @@ Path: M5 13l4 4L19 7（stroke-linecap="round" stroke-linejoin="round"）
 
 ### 6-1. 水平（3ステップ、Step 2 Active）
 
-```html
+```html contract
 <div role="list" class="flex items-center">
   <!-- Step 1: Completed -->
   <div role="listitem" class="flex items-center">

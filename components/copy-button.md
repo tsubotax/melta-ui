@@ -77,7 +77,7 @@ Default → Hover(scale 1.05) → Active(scale 0.9) → Copied(icon swap) → De
 
 ### JavaScript
 
-```javascript
+```javascript contract
 // text をコピーし、成功したら 2 秒だけ完了の表示にする
 function copyText(button, text) {
   // http のページなど、クリップボードが使えない環境では何もしない
@@ -129,7 +129,7 @@ function copyCode(button) {
 
 ### Medium（デフォルト — Outlined）
 
-```html
+```html contract
 <button
   type="button"
   class="group relative inline-flex items-center justify-center w-10 h-10 rounded-xl

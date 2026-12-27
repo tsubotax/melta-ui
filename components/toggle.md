@@ -129,7 +129,7 @@ ON → OFF（クリック / Space / Enter）
 
 ### 6-1. 基本
 
-```html
+```html contract
 <div class="flex items-center justify-between">
   <label id="toggle-label" class="text-sm font-medium text-slate-700">メール通知</label>
   <button

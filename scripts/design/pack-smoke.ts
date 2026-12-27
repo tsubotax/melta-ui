@@ -224,7 +224,10 @@ async function main(): Promise<void> {
   if (guide.includes(card.htmlSample.link) && card.htmlSample.link.includes(recipe.variants.link.tailwind)) {
     ok("同梱ガイドのリンクカードが契約のHTML例・Webレシピと一致");
   } else {
-    fail("同梱ガイドのリンクカードと契約のHTML例・Webレシピが不一致");
+    fail(
+      "同梱ガイドのリンクカードと契約のHTML例・Webレシピが不一致" +
+        "（契約のHTML例は components/card.md の写し。DESIGN.md のリンクカードも同じ見本に直す）"
+    );
   }
 
   section("4. consumer install → specifier 経由の import");

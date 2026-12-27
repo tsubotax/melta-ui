@@ -9,6 +9,7 @@
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { codeBlocks } from "../../scripts/design/doc-code-blocks.js";
 
 export const SIDEBAR_DOC_PATH = "components/sidebar.md";
 
@@ -16,9 +17,9 @@ export const SIDEBAR_DOC_PATH = "components/sidebar.md";
 export function codeBlockAfter(markdown: string, heading: string, lang: string): string {
   const start = markdown.indexOf(heading);
   if (start < 0) throw new Error(`見出しが見つかりません: ${heading}`);
-  const m = markdown.slice(start).match(new RegExp("```" + lang + "\\n([\\s\\S]*?)```"));
-  if (!m) throw new Error(`コードブロックが見つかりません: ${heading}（${lang}）`);
-  return m[1];
+  const block = codeBlocks(markdown.slice(start)).find((b) => b.lang === lang);
+  if (!block) throw new Error(`コードブロックが見つかりません: ${heading}（${lang}）`);
+  return `${block.code}\n`;
 }
 
 export interface SidebarSample {

@@ -133,7 +133,7 @@ Checked → Unchecked（クリックで全解除）
 
 ### 単一チェックボックス
 
-```html
+```html contract
 <label class="inline-flex items-center gap-3 cursor-pointer">
   <input type="checkbox" name="agree"
     class="w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50">

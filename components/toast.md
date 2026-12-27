@@ -121,7 +121,7 @@
 
 ### 6-1. トーストコンテナ（表示位置）
 
-```html
+```html contract
 <!-- 右上固定のトーストコンテナ。ページの最初から、<body> の直下の、モーダルより後ろに置いておく。
      sm: 未満は、左右に 16px を空けて画面の幅に合わせる -->
 <div id="toast-container" role="region" aria-label="通知" aria-live="polite"
@@ -132,7 +132,7 @@
 
 ### 6-2. Success
 
-```html
+```html contract
 <template id="toast-success">
   <div role="status" aria-live="polite" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
@@ -243,7 +243,7 @@
 
 ### 6-7. 表示する
 
-```html
+```html contract
 <!-- 表示の例。アプリでは、保存の成功や失敗が分かったところで showToast を呼ぶ -->
 <button type="button" onclick="showToast('toast-success')"
   class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
@@ -272,7 +272,7 @@
 
 > §6-1〜§6-7 の HTML は、この JavaScript と組で使う。
 
-```javascript
+```javascript contract
 // Success / Info（role="status"）を自動で消すまでの時間（ミリ秒）
 var TOAST_DURATION = 5000;
 // 同時に出すトーストの上限

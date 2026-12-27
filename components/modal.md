@@ -161,7 +161,7 @@
 
 ### 6-1. 確認ダイアログ
 
-```html
+```html contract=confirmation
 <!-- モーダルを開くトリガーボタン -->
 <button
   type="button"
@@ -328,7 +328,7 @@
 
 > §6-1〜§6-3 の HTML は、この JavaScript と組で使う。
 
-```javascript
+```javascript contract=confirmation
 // 開いているモーダル。モーダルは重ねない（§4-4）ので、1 つだけ
 var currentModal = null;
 

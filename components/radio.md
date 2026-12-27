@@ -153,7 +153,7 @@ Selected → （同グループの別選択肢を選ぶまで Selected を維持
 
 ### 基本（縦並び）
 
-```html
+```html contract
 <fieldset>
   <legend class="text-sm font-medium text-slate-700 mb-3">お支払い方法</legend>
   <div class="flex flex-col gap-4">

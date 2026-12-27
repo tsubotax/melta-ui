@@ -107,7 +107,7 @@ Line : border-l border-slate-200 self-stretch
 
 ### 6-1. 水平（デフォルト）
 
-```html
+```html contract
 <hr class="border-t border-slate-200 my-6">
 ```
 

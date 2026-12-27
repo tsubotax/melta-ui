@@ -187,7 +187,7 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
 ### 6-1. HTML
 
-```html
+```html contract
 <div class="relative" id="dp-wrapper">
   <label for="dp-trigger" class="block text-sm font-medium text-slate-900 mb-1">日付</label>
   <button id="dp-trigger" type="button"
@@ -248,7 +248,7 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
 ### 6-2. JavaScript
 
-```html
+```html contract
 <script>
 // 1 つのページに 2 つ以上置くときは、id（dp-…）と、window に置く関数の名前を、それぞれ別にする
 (function() {

@@ -14,40 +14,12 @@ import { join, resolve } from "node:path";
 import vm from "node:vm";
 import { parse } from "node-html-parser";
 import ts from "typescript";
+import { codeBlocks, type CodeBlock } from "../../scripts/design/doc-code-blocks.js";
+
+export { codeBlocks, type CodeBlock };
 
 /** 見本を載せている文書のフォルダ */
 export const DOC_DIRS = ["components", "patterns", "foundations"];
-
-export interface CodeBlock {
-  /** ``` の後ろに書かれた言語（無ければ空文字） */
-  lang: string;
-  code: string;
-  /** コードブロックが始まる行（1 始まり） */
-  line: number;
-}
-
-/** Markdown のコードブロックを、書かれた順に返す。箇条書きの中などに、字下げして書いたものも読む */
-export function codeBlocks(markdown: string): CodeBlock[] {
-  const blocks: CodeBlock[] = [];
-  let open: { fence: string; lang: string; line: number; body: string[] } | null = null;
-  markdown.split("\n").forEach((text, index) => {
-    if (!open) {
-      // 言語は ``` の直後の 1 語。そのあとに情報（title や :ファイル名）が付いていても、同じ言語として読む
-      const start = /^\s*(`{3,})\s*([^`\s:]*)[^`]*$/.exec(text);
-      if (start) open = { fence: start[1], lang: start[2].toLowerCase(), line: index + 1, body: [] };
-      return;
-    }
-    const end = /^\s*(`{3,})\s*$/.exec(text);
-    if (end && end[1].length >= open.fence.length) {
-      blocks.push({ lang: open.lang, code: open.body.join("\n"), line: open.line });
-      open = null;
-      return;
-    }
-    open.body.push(text);
-  });
-  if (open) throw new Error(`コードブロックが閉じていません（${(open as { line: number }).line} 行目から）`);
-  return blocks;
-}
 
 export interface InlineHandler {
   /** onclick などの属性名（小文字にそろえたもの） */

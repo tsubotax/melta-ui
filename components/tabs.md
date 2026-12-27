@@ -146,7 +146,7 @@ py-4
 
 ### キーボードナビゲーション JavaScript
 
-```javascript
+```javascript contract=underline,bar
 // 矢印キー・Home・End で、ほかのタブへ移る。選べないタブは飛ばす。role="tablist" の要素の onkeydown に付ける
 function handleTabKeydown(event) {
   var tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
@@ -176,7 +176,7 @@ function handleTabKeydown(event) {
 
 ### underline: 基本タブ
 
-```html
+```html contract=underline
 <div>
   <div role="tablist" aria-label="設定タブ" class="flex border-b border-slate-200" id="tablist-1" onkeydown="handleTabKeydown(event)">
     <button type="button" role="tab" aria-selected="true" aria-controls="tab-panel-1" id="tab-1" tabindex="0"
@@ -210,7 +210,7 @@ function handleTabKeydown(event) {
 
 ### underline: JavaScript
 
-```javascript
+```javascript contract=underline
 function switchTab(tablistId, activeTabId) {
   var tablist = document.getElementById(tablistId);
   var tabs = tablist.querySelectorAll('[role="tab"]');
@@ -238,7 +238,7 @@ function switchTab(tablistId, activeTabId) {
 
 ### bar: 基本タブ
 
-```html
+```html contract=bar
 <div>
   <div role="tablist" aria-label="プロフィールタブ" class="flex border-b border-slate-200" id="bar-tablist-1" onkeydown="handleTabKeydown(event)">
     <button type="button" role="tab" aria-selected="true" aria-controls="bar-panel-1" id="bar-tab-1" tabindex="0"
@@ -272,7 +272,7 @@ function switchTab(tablistId, activeTabId) {
 
 ### bar: JavaScript
 
-```javascript
+```javascript contract=bar
 function switchBarTab(tablistId, activeTabId) {
   var tablist = document.getElementById(tablistId);
   var tabs = tablist.querySelectorAll('[role="tab"]');

@@ -161,7 +161,7 @@
 
 ### カードスケルトン
 
-```html
+```html contract
 <!-- skeleton-pulse を点滅させる CSS は、components/skeleton.md の「スケルトン CSS」にある。無くても、灰色の形は表示される -->
 <div aria-busy="true" role="status" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
   <span class="sr-only">読み込み中</span>

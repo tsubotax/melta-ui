@@ -104,7 +104,7 @@
 
 ### 基本カード
 
-```html
+```html contract=basic
 <div class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm">
   <h3 class="text-xl font-semibold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">カードタイトル</h3>
   <p class="mt-2 text-base">カードの説明文がここに入ります。</p>
@@ -123,7 +123,7 @@
 
 ### メディアカード
 
-```html
+```html contract=media
 <div class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] shadow-sm overflow-hidden">
   <img src="..." alt="画像の説明" class="w-full h-48 object-cover">
   <div class="p-6">
@@ -135,7 +135,7 @@
 
 ### アクションカード
 
-```html
+```html contract=action
 <article class="bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:shadow-md transition-shadow">
   <h3 class="text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">レビューの記録</h3>
   <p class="mt-2">前回のレビューで決めたことを確認できます。</p>
@@ -154,7 +154,7 @@
 
 ### リンクカード
 
-```html
+```html contract=link
 <article class="relative bg-white text-slate-700 in-data-melta-card-theme:bg-[color:var(--bg-surface,light-dark(#ffffff,#1b1c1d))] in-data-melta-card-theme:text-[color:var(--text-default,light-dark(#3d4b5f,#eeeeee))] rounded-xl border border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))] p-6 shadow-sm hover:border-blue-300 in-data-melta-card-theme:hover:border-[color:var(--text-accent,light-dark(#95b6ff,#6492ff))] transition-all">
   <h3 class="text-lg font-bold text-slate-900 in-data-melta-card-theme:text-[color:var(--text-heading,light-dark(#0f172a,#eeeeee))]">レビューの記録</h3>
   <p class="mt-2">前回のレビューで決めたことを確認できます。</p>

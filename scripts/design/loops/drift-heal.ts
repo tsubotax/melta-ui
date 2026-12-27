@@ -9,6 +9,7 @@ import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { checkContractSamples } from "../export-samples.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = resolve(__dirname, "../../..");
@@ -213,6 +214,19 @@ export function main(): number {
         "loop playbook drift is not repairable by regeneration",
         ["Initial design:drift reported section 10 Loop playbook self-drift."],
         "Is this a governance document update, a package script mismatch, or a drift-check bug?"
+      );
+      finish("escalated", commands, getChangedPaths(), payload);
+      return 1;
+    }
+
+    // 契約の見本が文書とずれていると、design:build が契約（design/contracts/）を書き換える。
+    // 契約の変更は人が決めるので、書き換える前に止める
+    const samples = checkContractSamples(root);
+    if (samples.errors.length > 0 || samples.stale.length > 0) {
+      const payload = escalation(
+        "contract samples do not match components/*.md",
+        [...samples.errors, ...samples.stale.map(({ path }) => `design:build would rewrite htmlSample in ${path}`)],
+        "Are the samples in components/*.md right, so that npm run design:build may copy them into the contracts?"
       );
       finish("escalated", commands, getChangedPaths(), payload);
       return 1;
