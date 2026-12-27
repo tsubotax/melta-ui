@@ -63,7 +63,7 @@
 | Focus | `text-slate-900 bg-gray-50 outline-none ring-2 ring-primary-500/50` | キーボードフォーカス時 |
 | Active | `text-slate-900 bg-gray-100` | クリック中 |
 | Disabled | `text-slate-400 cursor-not-allowed` | 選択不可 |
-| Destructive | `text-red-600 hover:bg-red-50` | 破壊的アクション（削除等） |
+| Destructive | `text-red-700 hover:bg-red-50` | 破壊的アクション（削除等） |
 
 ### 3-2. 配置
 
@@ -198,7 +198,7 @@
       設定
     </button>
     <div role="separator" class="border-t border-slate-200 my-1"></div>
-    <button type="button" role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">
+    <button type="button" role="menuitem" tabindex="-1" class="w-full flex items-center gap-3 px-3 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
       ログアウト
     </button>
@@ -236,7 +236,7 @@
     </div>
     <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-slate-700 hover:bg-gray-50 hover:text-slate-900 transition-colors">アーカイブ</button>
     <div role="separator" class="border-t border-slate-200 my-1"></div>
-    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors">削除</button>
+    <button type="button" role="menuitem" tabindex="-1" class="w-full text-left px-3 py-2 text-sm text-red-700 hover:bg-red-50 transition-colors">削除</button>
   </div>
 </div>
 ```

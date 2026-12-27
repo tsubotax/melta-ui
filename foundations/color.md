@@ -58,8 +58,8 @@ UIは3層で構成する。ダークモードでも同じレイヤー構造を�
 | bg-surface-success-subtle | #ecfdf5 | `bg-emerald-50` | — | `bg-emerald-500/[.12]` |
 | bg-surface-warning | #d97706 | `bg-amber-600` | — | （共通） |
 | bg-surface-warning-subtle | #fffbeb | `bg-amber-50` | — | `bg-amber-500/[.12]` |
-| bg-surface-danger | #ef4444 | `bg-red-500` | — | （共通） |
-| bg-surface-danger-subtle | #fef2f2 | `bg-red-50` | — | `bg-red-500/[.12]` |
+| bg-surface-danger | #dc2626 | `bg-red-600` | — | （共通） |
+| bg-surface-danger-subtle | #fef2f2 | `bg-red-50` | — | `bg-red-600/[.12]` |
 
 > **ダークモードのSubtle背景**: Light の `-50` 系は Dark では `rgba(color, 0.12)` の透過に変換する。暗い背景に馴染みつつ、色のセマンティクスを保持する。
 
@@ -80,9 +80,9 @@ UIは3層で構成する。ダークモードでも同じレイヤー構造を�
 | text-tertiary | `text-slate-500` | `text-[var(--text-muted)]` |
 | text-inverse | `text-white` | `text-slate-900` |
 | text-accent | `text-primary-500` | `text-primary-400` |
-| text-success | `text-emerald-600` | `text-emerald-300` |
-| text-warning | `text-amber-600` | `text-amber-300` |
-| text-danger | `text-red-500` | `text-red-300` |
+| text-success | `text-emerald-700` | `text-emerald-300` |
+| text-warning | `text-amber-700` | `text-amber-300` |
+| text-danger | `text-red-700` | `text-red-300` |
 | text-link | `text-primary-500` | `text-primary-400` |
 | text-link-hover | `text-primary-700` | `text-primary-300` |
 
@@ -132,9 +132,9 @@ UIは3層で構成する。ダークモードでも同じレイヤー構造を�
 | 本文テキスト | `text-body` (#3d4b5f) |
 | 補助テキスト | `text-slate-500` |
 | アクセント（CTA） | `bg-primary-500 text-white` |
-| 成功 | `bg-emerald-600` / `text-emerald-600` |
-| 警告 | `bg-amber-600` / `text-amber-600` |
-| エラー/危険 | `bg-red-500` / `text-red-500` |
+| 成功 | `bg-emerald-600`（背景）/ `text-emerald-700`（テキスト） |
+| 警告 | `bg-amber-600`（背景）/ `text-amber-700`（テキスト） |
+| エラー/危険 | `bg-red-600`（背景）/ `text-red-700`（テキスト） |
 | リンク | `text-primary-500 hover:text-primary-700` |
 | ボーダー | `border-slate-200` |
 | フォーカス | `ring-2 ring-primary-500/50` |
@@ -157,7 +157,7 @@ UIは3層で構成する。ダークモードでも同じレイヤー構造を�
 | リンク | `text-primary-400 hover:text-primary-300` |
 | ボーダー | `border-[var(--border-default)]` |
 | フォーカス | `ring-2 ring-primary-400/50` |
-| Subtle背景 | `{color}-500/[.12]`（透過） |
+| Subtle背景 | `{color}-500/[.12]`（透過。エラーは `bg-red-600/[.12]`） |
 
 > **注意**: ライトモードの色をそのままダークに持ち込まないこと。`-50` 系背景、`-700` 系テキスト、`-200` 系ボーダーはダークモードで機能しない。禁止パターン詳細: `foundations/prohibited.md`「カラー」参照
 
@@ -172,7 +172,7 @@ melta UI では、各カラーの選定に心理的意味と哲学的根拠を�
 | Primary (Blue) | `primary-500` | 信頼・安定・誠実 | "静かだが確実な存在" | CTA・リンク・フォーカスリング |
 | Success (Emerald) | `emerald-600` | 成長・自然・調和 | "穏やかな達成" | 成功通知・完了状態・バッジ |
 | Warning (Amber) | `amber-600` | 注意・温かさ・親しみ | "優しい警告" | 警告通知・注意バッジ |
-| Danger (Red) | `red-500` | 緊急・重要・行動喚起 | "明確だが叫ばない" | エラー・削除・破壊的操作 |
+| Danger (Red) | `red-600` | 緊急・重要・行動喚起 | "明確だが叫ばない" | エラー・削除・破壊的操作 |
 | Neutral (Slate) | `slate-900/600/200` | 落ち着き・知性・信頼性 | "声を張らず伝わる" | テキスト・ボーダー・背景 |
 
 ### 色温度マップ
@@ -203,21 +203,23 @@ Cool ←――――――――――――――――――――――――
 
 ## ステータスカラー
 
-バッジ・Alert・Toast 等で使用するステータス色。`-700` はバッジ（`-50` 背景上）のテキスト色、白背景上のアイコン・テキストには `-600` を使う。
+バッジ・Alert・Toast 等で使用するステータス色。文字は `-700`（Alert と Toast の主メッセージは `-800`）、アイコンは `-600` を使う。成功と警告の `-600` は、白い面に置いても文字には薄い（3.77:1 と 3.19:1）。ボタンやメニューの中のアイコンは、文字と同じ色でよい。
+
+赤だけは、白い面なら `text-red-600`（4.83:1）を文字にも使える。入力欄のエラー文と必須の印は、この色にする。`bg-red-50` の上では 4.41:1 に下がるので、`text-red-700` にする。
 
 | ステータス | Light 背景 | Light テキスト | Dark 背景 | Dark テキスト |
 |-----------|-----------|---------------|----------|--------------|
-| 成功 | `bg-emerald-50` | `-700`（バッジ）/ `-600`（白背景） | `bg-emerald-500/[.12]` | `-300`（バッジ）/ `-400`（暗背景） |
-| 警告 | `bg-amber-50` | `-700` / `-600` | `bg-amber-500/[.12]` | `-300` / `-400` |
-| エラー | `bg-red-50` | `-700` / `-500` | `bg-red-500/[.12]` | `-300` / `-400` |
+| 成功 | `bg-emerald-50` | `text-emerald-700` | `bg-emerald-500/[.12]` | `text-emerald-300` |
+| 警告 | `bg-amber-50` | `text-amber-700` | `bg-amber-500/[.12]` | `text-amber-300` |
+| エラー | `bg-red-50` | `text-red-700` | `bg-red-600/[.12]` | `text-red-300` |
 | ニュートラル | `bg-slate-100` | `text-slate-700` | `bg-[var(--bg-page-alt)]` | `text-[var(--text-default)]` |
 | アクセント | `bg-primary-50` | `text-primary-700` | `bg-primary-500/[.12]` | `text-primary-300` |
 
-> **変換ルール**: Light `-50` 背景 → Dark `{color}-500/[.12]`（12%透過）。Light `-700` テキスト → Dark `-300` テキスト。
+> **変換ルール**: Light `-50` 背景 → Dark `{color}-500/[.12]`（12%透過。エラーは `bg-red-600/[.12]`）。Light `-700` テキスト → Dark `-300` テキスト。
 
 ### 装飾ドットの色
 
-ステータスドット（Badge / Avatar）は小面積の装飾要素。WCAG 非テキスト UI 要素 3:1 を満たす `-500` を使用（Light/Dark共通）。
+ステータスドット（Badge / Avatar）は小面積の装飾要素。WCAG 非テキスト UI 要素 3:1 を満たす `-500` を使用（Light/Dark共通）。赤のドットは `bg-red-600` にする。
 
 ## 2026-09-27: Neutral dark palette
 
