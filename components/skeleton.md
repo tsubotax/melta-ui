@@ -73,7 +73,7 @@
 
 ### 3-2. インラインスピナー（ボタン内）
 
-ボタン操作後の処理中状態を示す。ボタンは `disabled` + `opacity-75` + `cursor-not-allowed` にする。
+ボタン操作後の処理中状態を示す。ボタンは `disabled` + `aria-disabled="true"` + `aria-busy="true"` と、`opacity-75` + `cursor-not-allowed` にする。
 
 ### 3-3. ドットローダー（部分読み込み）
 
@@ -246,7 +246,7 @@
 ### インラインスピナー（ボタン内）
 
 ```html
-<button disabled class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed">
+<button disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   <div class="inline-spinner"></div>
   送信中...
 </button>

@@ -8,7 +8,7 @@
 ## 1. 原則
 
 - **ページ移動**: コンテンツを複数ページに分割し、ページ間を移動する
-- **タップ領域確保**: ボタンは `w-10 h-10`（44px 相当）でモバイルタップに対応
+- **タップ領域確保**: ボタンの見た目は `w-10 h-10`（40px）。ページ番号のボタンは、見た目を変えずに、タップ領域を縦 44px に広げる
 - **現在位置の明示**: アクティブページを色・形で明確に区別する
 - **Ellipsis 対応**: ページ数が多い場合は `...` で中間を省略する
 
@@ -57,7 +57,7 @@
 ### Page Button
 
 ```
-w-10 h-10 inline-flex items-center justify-center text-base font-medium rounded-lg
+w-10 h-10 inline-flex items-center justify-center text-base font-medium rounded-lg relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2
 ```
 
 | 状態 | クラス |
@@ -97,8 +97,8 @@ flex items-center gap-1
 | `<nav aria-label>` | `"ページネーション"` |
 | `aria-current` | アクティブページに `"page"` を設定 |
 | `aria-label` | 各ボタンに `"ページ N"` / `"前のページ"` / `"次のページ"` |
-| Disabled | 先頭ページでは prev を disabled、末尾ページでは next を disabled |
-| タップ領域 | `w-10 h-10`（44px 相当）を確保 |
+| Disabled | 先頭ページでは prev を disabled、末尾ページでは next を disabled。`aria-disabled="true"` も付ける |
+| タップ領域 | ページ番号のボタンは、見た目の `w-10 h-10`（40px）を変えずに、縦 44px に広げる |
 
 > 共通: prohibited.md「カラー」「アクセシビリティ」参照
 
@@ -112,13 +112,13 @@ flex items-center gap-1
 <nav aria-label="ページネーション">
   <ul class="flex items-center gap-1">
     <li>
-      <button disabled class="w-10 h-10 inline-flex items-center justify-center text-slate-300 cursor-not-allowed rounded-lg" aria-label="前のページ">
+      <button disabled aria-disabled="true" class="w-10 h-10 inline-flex items-center justify-center text-slate-300 cursor-not-allowed rounded-lg" aria-label="前のページ">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
       </button>
     </li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-white bg-primary-500 rounded-lg" aria-current="page" aria-label="ページ 1">1</button></li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors" aria-label="ページ 2">2</button></li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors" aria-label="ページ 3">3</button></li>
+    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-white bg-primary-500 rounded-lg relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-current="page" aria-label="ページ 1">1</button></li>
+    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 2">2</button></li>
+    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 3">3</button></li>
     <li>
       <button class="w-10 h-10 inline-flex items-center justify-center text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors" aria-label="次のページ">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>

@@ -266,6 +266,12 @@ test.describe("検査の道具", () => {
       ["html", "<p>1</p>"],
       ["css", "p {}"],
     ]);
+    // 箇条書きの中に字下げして書いたものも、GitHub ではコードブロックとして表示される
+    const nested = codeBlocks(["- 保存", "", "  ```html", "  <p>1</p>", "  ```", "", "```css:a.css", "p {}", "```"].join("\n"));
+    expect(nested.map((b) => [b.lang, b.code, b.line])).toEqual([
+      ["html", "  <p>1</p>", 3],
+      ["css", "p {}", 7],
+    ]);
   });
 
   test("見本の HTML・CSS・JavaScript を、種類ごとに取り出す", () => {

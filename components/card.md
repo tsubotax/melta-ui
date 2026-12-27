@@ -148,7 +148,7 @@
 ```html
 <footer class="mt-6 flex justify-end gap-3 border-t pt-3 border-slate-200 in-data-melta-card-theme:border-[color:var(--border-default,light-dark(#e2e8f0,#373839))]">
   <button type="button" class="min-h-11 px-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]">キャンセル</button>
-  <button type="submit" class="min-h-11 rounded-lg bg-blue-700 px-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]">保存</button>
+  <button type="submit" class="min-h-11 rounded-lg bg-[color:var(--color-primary-500,#2b70ef)] px-3 font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 in-data-melta-card-theme:focus-visible:outline-[color:var(--text-accent,light-dark(#2b70ef,#6492ff))]">保存</button>
 </footer>
 ```
 

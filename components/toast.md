@@ -247,16 +247,16 @@
 <!-- 表示の例。アプリでは、保存の成功や失敗が分かったところで showToast を呼ぶ -->
 <div class="flex flex-wrap gap-3">
   <button type="button" onclick="showToast('toast-success')"
-    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors">
+    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     Success を表示
   </button>
   <button type="button" onclick="showToast('toast-error')"
-    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors">
+    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     Error を表示
   </button>
   <!-- 2 つ目の引数を渡すと、メッセージを差し替える -->
   <button type="button" onclick="showToast('toast-success', 'プロフィールを更新しました')"
-    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors">
+    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     メッセージを差し替えて表示
   </button>
 </div>

@@ -110,7 +110,7 @@ transition-opacity duration-200
     onmouseleave="hideTooltip('tooltip-1')"
     onfocus="showTooltip('tooltip-1')"
     onblur="hideTooltip('tooltip-1')"
-    class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+    class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     ボタン
   </button>
   <div id="tooltip-1" role="tooltip"

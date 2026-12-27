@@ -10,7 +10,7 @@
 - **階層構造**: ボタンは3階層のピラミッド構造で運用する。重要度が高いほど視覚的に目立たせ、配置数は少なくする
 - **1画面1CTA**: Containedボタン（CTA）は画面内で最小限に。ユーザーの主目的（登録、購入、確認、次へ）にのみ使用
 - **色だけで状態を伝えない**: ボーダーやウェイトの変化を併用し、色覚多様性に対応する
-- **最小タップ領域**: デスクトップは Medium (40px) を標準、タッチ操作が主な場面では Large (48px) を使用する
+- **最小タップ領域**: 縦 44px 以上を確保する。Medium (40px) と Small (32px) は、見た目の高さを変えずに、押せる範囲だけを広げる。デスクトップは Medium を標準、タッチ操作が主な場面では Large (48px) を使用する
 - **ラベルは操作/遷移先を予測可能にする**: 「送信」「削除する」「詳細を見る」等、押した結果がわかる文言にする
 
 ---
@@ -75,6 +75,8 @@ Containedボタンは、モーダルのコンテキストに応じて背景色�
 
 > 32/40/48px の **8px 刻み**スケール。業界標準（Vercel Geist, Carbon, Spectrum, Chakra）と一致。高さは `h-*` で明示的に固定し、line-height の影響を受けない。
 
+> Medium と Small には、`relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2` も付ける。見た目の高さを変えずに、押せる範囲を縦 44px に広げる指定。
+
 ### アイコンボタンサイズ
 
 | サイズ | Tailwindクラス | アイコン | 用途 |
@@ -130,7 +132,7 @@ Enabled → Disabled（条件未達時）
 ## 5. アクセシビリティ
 
 ### 必須事項
-- タップ/クリック領域はデスクトップで最低 40px（Medium）、タッチデバイスで 48px（Large）を確保する
+- テキストのあるボタンは、タップ/クリック領域を縦 44px 以上にする（Medium と Small の広げ方は §3「サイズ」を参照）
 - テキスト・画像テキストのコントラスト比 4.5:1 以上
 - アイコンのコントラスト比 3:1 以上
 - テキストの200%拡大時にクリッピングしない（3行以内に収まること）
@@ -152,7 +154,7 @@ Enabled → Disabled（条件未達時）
 ### Contained（Primary CTA）— Medium
 
 ```html
-<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   保存する
 </button>
 ```
@@ -160,7 +162,7 @@ Enabled → Disabled（条件未達時）
 ### Brand Outline（primary のアウトライン）
 
 ```html
-<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 active:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 active:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   フォロー
 </button>
 ```
@@ -168,7 +170,7 @@ Enabled → Disabled（条件未達時）
 ### Outlined（slate のセカンダリ）
 
 ```html
-<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 active:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   戻る
 </button>
 ```
@@ -176,7 +178,7 @@ Enabled → Disabled（条件未達時）
 ### Danger
 
 ```html
-<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 active:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-600/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   削除する
 </button>
 ```
@@ -184,7 +186,7 @@ Enabled → Disabled（条件未達時）
 ### Subtle
 
 ```html
-<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-100 active:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   キャンセル
 </button>
 ```
@@ -198,7 +200,7 @@ Enabled → Disabled（条件未達時）
 </button>
 
 <!-- Small (32px) -->
-<button class="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-[0.875rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-1.5 h-8 px-3 text-[0.875rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   詳細を見る
 </button>
 ```
@@ -207,7 +209,7 @@ Enabled → Disabled（条件未達時）
 
 ```html
 <!-- Medium — pl-3 pr-4 -->
-<button class="inline-flex items-center justify-center gap-2 h-10 pl-3 pr-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+<button class="inline-flex items-center justify-center gap-2 h-10 pl-3 pr-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 active:bg-primary-800 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
   </svg>
@@ -243,7 +245,7 @@ Enabled → Disabled（条件未達時）
 ### Disabled
 
 ```html
-<button disabled class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-50 cursor-not-allowed">
+<button disabled aria-disabled="true" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-50 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   保存する
 </button>
 ```
@@ -253,7 +255,7 @@ Enabled → Disabled（条件未達時）
 CSS の `.inline-spinner` クラスを使用する。`currentColor` で親要素のテキスト色を継承するため、Primary / Outlined 両方で自動的に適切な色になる。CSS 定義は `patterns/interaction-states.md` を参照。
 
 ```html
-<button disabled class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed">
+<button disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   <div class="inline-spinner"></div>
   処理中...
 </button>
@@ -264,10 +266,10 @@ CSS の `.inline-spinner` クラスを使用する。`currentColor` で親要素
 ```html
 <div class="flex justify-end gap-3">
   <!-- Subtle → Contained の順（右に重要度が高いボタン） -->
-  <button class="inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button class="inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     キャンセル
   </button>
-  <button class="inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button class="inline-flex items-center justify-center h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     確認する
   </button>
 </div>
