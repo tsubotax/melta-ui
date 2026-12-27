@@ -160,6 +160,7 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 |------|------|
 | Enter / Space | トリガー: ポップアップ開閉。セル: 日付選択 |
 | Escape | ポップアップを閉じてトリガーにフォーカス |
+| Tab / Shift+Tab | 次（前）の要素へ移動する。フォーカスがカレンダーの外へ出ると、ポップアップを閉じる |
 | ArrowLeft | 前日に移動 |
 | ArrowRight | 翌日に移動 |
 | ArrowUp | 前週に移動 |
@@ -362,15 +363,29 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
     }
   });
 
-  // Escape で閉じる
+  // Escape で閉じる。キャプチャで受けて、処理した Escape を外側の部品（Modal や Drawer）に渡さない。
+  // かな漢字変換を取り消す Escape では閉じない
   document.addEventListener('keydown', function(e) {
-    if (e.key === 'Escape') {
+    if (e.key === 'Escape' && !e.isComposing && e.keyCode !== 229) {
       var popup = document.getElementById('dp-popup');
       if (popup && !popup.classList.contains('hidden')) {
         popup.classList.add('hidden');
         document.getElementById('dp-trigger').setAttribute('aria-expanded', 'false');
         document.getElementById('dp-trigger').focus();
+        e.stopPropagation();
       }
+    }
+    // Tab: フォーカスが次（Shift+Tab なら前）の要素へ移ってから、カレンダーの外に出ていれば閉じる。フォーカスは動かさない。
+    // 外側を押してフォーカスが移ったときは、ここでは閉じない。クリックになってから、上の click の処理が閉じる
+    if (e.key === 'Tab') {
+      setTimeout(function() {
+        var wrapper = document.getElementById('dp-wrapper');
+        var popup = document.getElementById('dp-popup');
+        if (wrapper && popup && !wrapper.contains(document.activeElement) && !popup.classList.contains('hidden')) {
+          popup.classList.add('hidden');
+          document.getElementById('dp-trigger').setAttribute('aria-expanded', 'false');
+        }
+      }, 0);
     }
     // グリッド内の矢印キーナビ
     if (!e.target.closest('#dp-grid')) return;
@@ -385,7 +400,7 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
     else if (e.key === 'PageUp') { e.preventDefault(); dpPrevMonth(); return; }
     else if (e.key === 'PageDown') { e.preventDefault(); dpNextMonth(); return; }
     if (newIdx >= 0 && newIdx !== idx) { e.preventDefault(); cells[newIdx].focus(); }
-  });
+  }, true);
 
   init();
 })();

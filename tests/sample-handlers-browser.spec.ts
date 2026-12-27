@@ -10,116 +10,46 @@
  * - Accordion: 開閉、単一展開と複数展開、閉じた Panel に Tab が入らない、開いたあと幅が変わっても切れない
  * - Alert: 閉じるボタンでフェードして消える。閉じるボタンのアイコンが、メッセージの 1 行目の中央にある
  * - Copy Button: クリップボードに入り、成功したときだけ完了の表示になり、2 秒後に戻る
- * - Dropdown: 開閉しても、ページにあるほかの部品（aria-expanded を持つ部品、別の実装のメニュー）に触らない
+ * - Dropdown: 開閉しても、ページにあるほかの部品（aria-expanded を持つ部品、別の実装のメニュー）に触らない。
+ *   アイテムの選択と Tab で閉じる。選べないアイテムは押しても何も起きない。処理した Escape を外側の部品に渡さない。
+ *   かな漢字変換を取り消す Escape では閉じない。
+ *   メニューの余白を押して、フォーカスがメニューを含む領域へ移ったあとも、Escape と Tab が効く。
+ *   メニューの外は、クリックと右クリックで閉じる。押した時点では閉じない
+ * - Date Picker: 処理した Escape を外側の部品に渡さない。かな漢字変換を取り消す Escape では閉じない。
+ *   Tab でカレンダーの外へ出ると閉じる。外側を押した時点では閉じない
+ * - Dropdown・Date Picker: スクロールの端で開いたあとも、隣のボタンが 1 回のクリックで動く
+ *
+ * Toast は sample-toast-browser.spec.ts、Modal は sample-modal-browser.spec.ts が見る。
  *
  * 「対照」と付いた検査は、守りを 1 つ外すと不具合が実際に起きることを確かめる。
  */
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { buildTailwind4Theme } from "../scripts/design/export-tailwind4-theme.js";
 import {
   docPaths,
   missingFunctions,
   parseDocSample,
   readDocSample,
   replaceOnce,
-  samplePageHtml,
-  type DocSample,
 } from "./support/doc-samples.js";
-import { classesIn, createTailwind4Compiler } from "./support/tailwind4-compile.js";
-
-const theme = buildTailwind4Theme();
-
-// クリップボードは安全なオリジンでしか使えないので、見本のページは localhost の URL で返す
-const ORIGIN = "http://localhost:3333";
-const SAMPLE_URL = `${ORIGIN}/__doc-sample__/index.html`;
-
-type SampleParts = Pick<DocSample, "html" | "blockScripts" | "css">;
-
-interface OpenOptions {
-  /** 見本の HTML の差し替え（1 つのコードブロックが 1 要素） */
-  html?: string[];
-  /** 見本の JavaScript の差し替え */
-  scripts?: string[];
-  /** 見本の前に足す HTML */
-  before?: string;
-  /** JavaScript が付け外しする class（HTML の class 属性からは拾えないもの） */
-  classes?: string[];
-  /** テストの都合で足す CSS */
-  css?: string;
-  /** false にすると、動きを減らす設定を使わない */
-  reducedMotion?: boolean;
-  viewport?: { width: number; height: number };
-}
-
-/** 見本を 1 枚のページにして開く。返り値は、ページで起きたエラーの一覧（あとから増える） */
-async function openSample(page: Page, sample: SampleParts, options: OpenOptions = {}): Promise<string[]> {
-  const html = options.html ?? sample.html.map((block) => block.code);
-  const scripts = options.scripts ?? sample.blockScripts;
-  const compiler = await createTailwind4Compiler(theme);
-  const css = [
-    compiler.build([...classesIn(html.join("\n") + (options.before ?? "")), ...(options.classes ?? [])]),
-    ...sample.css,
-    options.css ?? "",
-  ].join("\n");
-  const pageHtml = samplePageHtml({ html, scripts, css, before: options.before });
-
-  const errors: string[] = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.setViewportSize(options.viewport ?? { width: 1000, height: 700 });
-  // 動きの途中を見ないように、既定では動きを減らす設定にする
-  await page.emulateMedia({ reducedMotion: options.reducedMotion === false ? "no-preference" : "reduce" });
-  // 見本のページだけを返す。外への通信はさせない
-  await page.route("**/*", (route) =>
-    route.request().url() === SAMPLE_URL
-      ? route.fulfill({ contentType: "text/html; charset=utf-8", body: pageHtml })
-      : route.abort()
-  );
-  await page.goto(SAMPLE_URL);
-  return errors;
-}
-
-/** 文書に 1 つだけ載っている JavaScript のコードブロック */
-function onlyScript(sample: DocSample): string {
-  if (sample.blockScripts.length !== 1) {
-    throw new Error(`${sample.path} の JavaScript のコードブロックが ${sample.blockScripts.length} 個あります（1 個のはず）`);
-  }
-  return sample.blockScripts[0];
-}
-
-/**
- * calls（"f" や "window.f"）を、書かれた形のままページのグローバルで評価したときの種類（typeof の結果）。
- * トップレベルの const で定義した関数は、"f" なら "function"、"window.f" なら "undefined" になる。
- */
-async function kindsInPage(page: Page, calls: string[]): Promise<Record<string, string>> {
-  return page.evaluate(
-    (list) => Object.fromEntries(list.map((call) => [call, (0, eval)(`typeof ${call}`) as string])),
-    calls
-  );
-}
-
-/** el で始まった transition の対象プロパティを、window.__transitions に記録する */
-async function recordTransitions(target: Locator): Promise<void> {
-  await target.evaluate((el) => {
-    const runs: string[] = [];
-    (window as unknown as { __transitions: string[] }).__transitions = runs;
-    el.addEventListener("transitionrun", (event) => {
-      if (event.target === el) runs.push((event as TransitionEvent).propertyName);
-    });
-  });
-}
-
-function transitions(page: Page): Promise<string[]> {
-  return page.evaluate(() => (window as unknown as { __transitions: string[] }).__transitions);
-}
-
-/** いまフォーカスがある要素の id（無ければ aria-controls の値） */
-function focusedName(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const el = document.activeElement;
-    if (!el || el === document.body) return "(なし)";
-    return el.id || el.getAttribute("aria-controls") || el.tagName;
-  });
-}
+import {
+  COMPOSING,
+  KEYCODE_229,
+  ORIGIN,
+  WAIT_ALWAYS,
+  WAIT_LINE,
+  afterTimers,
+  countOuterEscapes,
+  focusedName,
+  kindsInPage,
+  onlyScript,
+  openSample,
+  outerEscapes,
+  recordTransitions,
+  sendComposingEscape,
+  transitions,
+  type ComposingMark,
+  type SampleParts,
+} from "./support/sample-page.js";
 
 const samples = docPaths().map(readDocSample);
 const withHandlers = samples.filter((s) => s.handlers.some((h) => h.calls.length > 0));
@@ -127,11 +57,43 @@ const withHandlers = samples.filter((s) => s.handlers.some((h) => h.calls.length
 const accordion = readDocSample("components/accordion.md");
 const alertDoc = readDocSample("components/alert.md");
 const copyButton = readDocSample("components/copy-button.md");
+const datepicker = readDocSample("components/datepicker.md");
 const dropdown = readDocSample("components/dropdown.md");
 
-/** 動きを減らす設定のときに待たない、という守り（Accordion と Alert の JavaScript に同じ行がある） */
-const WAIT_LINE = "var wait = style.transitionProperty === 'none' ? 0 : parseFloat(style.transitionDuration) * 1000;";
-const WAIT_ALWAYS = "var wait = parseFloat(style.transitionDuration) * 1000;";
+// かな漢字変換を取り消す Escape を見分ける条件（Dropdown と Date Picker の JavaScript に同じ書き方がある）
+const COMPOSING_GUARD = " && !e.isComposing && e.keyCode !== 229";
+
+/** スクロールする領域の最後に、部品と、その隣のボタンを並べた HTML。部品が開くと、領域の中身がその分だけ伸びる */
+const atScrollEnd = (part: string): string =>
+  [
+    '<div id="region" tabindex="0" style="position: relative; height: 20rem; overflow-y: auto">',
+    '<div style="height: 30rem"></div>',
+    '<div style="display: flex; gap: 20rem; align-items: flex-end">',
+    part,
+    '<button type="button" id="next-button">隣のボタン</button>',
+    "</div>",
+    "</div>",
+  ].join("\n");
+
+/**
+ * atScrollEnd の部品を開いたあとで、隣のボタンを 1 回だけクリックする。返り値は、ボタンに届いたクリックの回数。
+ * クリックの前に、ボタンが領域の上のほうに来るまでスクロールする。部品が閉じると、領域の中身が縮んで、この位置が変わる
+ */
+async function clickNextButton(page: Page): Promise<number> {
+  const next = page.locator("#next-button");
+  await next.evaluate((button) => {
+    const counter = window as unknown as { __clicks: number };
+    counter.__clicks = 0;
+    button.addEventListener("click", () => {
+      counter.__clicks += 1;
+    });
+    button.scrollIntoView({ block: "start" });
+  });
+  const box = await next.boundingBox();
+  if (!box) throw new Error("隣のボタンが表示されていません");
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  return page.evaluate(() => (window as unknown as { __clicks: number }).__clicks);
+}
 
 test.describe("文書の見本: 実ブラウザで読み込む", () => {
   test("検査の対象になる文書がある", () => {
@@ -142,7 +104,9 @@ test.describe("文書の見本: 実ブラウザで読み込む", () => {
         "components/copy-button.md",
         "components/datepicker.md",
         "components/dropdown.md",
+        "components/modal.md",
         "components/sidebar.md",
+        "components/toast.md",
       ])
     );
   });
@@ -817,6 +781,16 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
   ].join("\n");
   /** メニューの外の、何も無い場所をクリックする */
   const clickOutside = (page: Page): Promise<void> => page.mouse.click(900, 600);
+  /** 見本の JavaScript に、メニューの外を押した時点（mousedown）で閉じる処理を足したもの。対照で使う */
+  const closingOnPress = (): string =>
+    [
+      onlyScript(dropdown),
+      "document.addEventListener('mousedown', function(e) {",
+      "  openDropdownMenus().forEach(function(menu) {",
+      "    if (!menu.contains(e.target) && !menu._trigger.contains(e.target)) closeDropdownMenu(menu);",
+      "  });",
+      "});",
+    ].join("\n");
 
   test("ボタンで開き、最初の項目にフォーカスが移る", async ({ page }) => {
     const errors = await openSample(page, dropdown, { css });
@@ -988,6 +962,13 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
     await expect(shared).toBeHidden();
     await expect(b).toHaveAttribute("aria-expanded", "false");
     await expect(b).toBeFocused();
+
+    // A で開いて、B を右クリックしても閉じる
+    await a.click();
+    await expect(shared).toBeVisible();
+    await b.click({ button: "right" });
+    await expect(shared).toBeHidden();
+    await expect(a).toHaveAttribute("aria-expanded", "false");
     expect(errors).toEqual([]);
   });
 
@@ -1007,6 +988,19 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
     await expect(page.locator("#shared-a")).toHaveAttribute("aria-expanded", "true");
   });
 
+  test("対照: 外側を押した時点で閉じると、もう 1 つのボタンを押したときに、閉じたメニューが開き直す", async ({ page }) => {
+    await openSample(page, dropdown, { css, before: SHARED_MENU, scripts: [closingOnPress()] });
+    const shared = page.locator("#shared-menu");
+
+    await page.locator("#shared-a").click();
+    await expect(shared).toBeVisible();
+    await page.locator("#shared-b").click();
+    // B を押した時点で閉じ、続くクリックで、B から開き直す
+    await expect(shared).toBeVisible();
+    await expect(page.locator("#shared-b")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.locator("#shared-a")).toHaveAttribute("aria-expanded", "false");
+  });
+
   test("HTML で最初から開いているメニューを、ボタンで閉じられる", async ({ page }) => {
     // 1 つ目の見本を、開いた状態の HTML に書き換える
     const opened = replaceOnce(
@@ -1021,5 +1015,853 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
     await menuTrigger(page, 0).click();
     await expect(menu(page, 0)).toBeHidden();
     await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  /** 見本のアイテムが出す alert を受けて、その文を集める */
+  const collectDialogs = (page: Page): string[] => {
+    const messages: string[] = [];
+    page.on("dialog", (dialog) => {
+      messages.push(dialog.message());
+      void dialog.accept();
+    });
+    return messages;
+  };
+  /** 1 つ目の見本の HTML を first に替えた、見本の HTML */
+  const withFirst = (first: string): string[] => [first, ...dropdown.html.slice(1).map((block) => block.code)];
+  /** フォーカスを受けられる領域（スクロールする本文などの代わり）で、1 つ目の見本を包んだ HTML */
+  const inRegion = (): string[] => withFirst(`<div id="region" tabindex="0">\n${dropdown.html[0].code}\n</div>`);
+
+  test("アイテムを選ぶと、アイテムの処理が動いてから閉じ、フォーカスがボタンに戻る", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css });
+    const dialogs = collectDialogs(page);
+
+    // マウスで選ぶ。1 つ目の見本のアイテムは、押すと alert を出す
+    await menuTrigger(page, 0).click();
+    await items(page, 0).nth(1).click();
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    await expect(menuTrigger(page, 0)).toBeFocused();
+    expect(dialogs).toEqual(["複製"]);
+
+    // キーボードで選ぶ
+    await page.keyboard.press("Enter");
+    await expect(items(page, 0).first()).toBeFocused();
+    await page.keyboard.press("End");
+    await page.keyboard.press("Enter");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+    expect(dialogs).toEqual(["複製", "共有"]);
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: アイテムの選択を見ないと、選んだあともメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "    if (!e.target.closest('[role=\"menuitem\"]')) return;\n",
+      "    return;\n"
+    );
+    await openSample(page, dropdown, { css, scripts: [script] });
+    const dialogs = collectDialogs(page);
+
+    await menuTrigger(page, 0).click();
+    await items(page, 0).nth(1).click();
+    expect(dialogs).toEqual(["複製"]);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  // 1 つ目の見本の「複製」の処理を、その時点でメニューが開いているかを記録するものに替える
+  const RECORD_OPEN =
+    "onclick=\"window.__menuWasOpen = !document.getElementById('basic-menu').classList.contains('hidden')\"";
+  const recordingFirst = (): string[] =>
+    withFirst(replaceOnce(dropdown.html[0].code, "onclick=\"alert('複製')\"", RECORD_OPEN));
+  /** 「複製」を選ぶ。返り値は、「複製」の処理が動いた時点で、メニューが開いていたか */
+  const menuOpenWhenItemRan = async (page: Page): Promise<boolean> => {
+    await menuTrigger(page, 0).click();
+    await items(page, 0).nth(1).click();
+    await expect(menu(page, 0)).toBeHidden();
+    return page.evaluate(() => (window as unknown as { __menuWasOpen: boolean }).__menuWasOpen);
+  };
+
+  test("アイテムの処理が動く時点では、メニューはまだ開いている", async ({ page }) => {
+    await openSample(page, dropdown, { css, html: recordingFirst() });
+
+    expect(await menuOpenWhenItemRan(page)).toBe(true);
+  });
+
+  test("対照: 選択をキャプチャで受けると、アイテムの処理より先にメニューが閉じる", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "    if (hadFocus) menu._trigger.focus();\n  });\n});",
+      "    if (hadFocus) menu._trigger.focus();\n  });\n}, true);"
+    );
+    await openSample(page, dropdown, { css, html: recordingFirst(), scripts: [script] });
+
+    expect(await menuOpenWhenItemRan(page)).toBe(false);
+  });
+
+  // ページの先頭に置く、アイテムの処理がフォーカスを移す先（モーダルの中の入力欄などの代わり）
+  const ELSEWHERE = '<button type="button" id="elsewhere">アイテムの処理がフォーカスを移す先</button>';
+
+  /** 2 つ目の見本の最初のアイテムに、#elsewhere へフォーカスを移す処理を付けてから、そのアイテムを選ぶ */
+  const chooseItemThatMovesFocus = async (page: Page): Promise<void> => {
+    await items(page, 1)
+      .first()
+      .evaluate((item) => {
+        item.addEventListener("click", () => (document.getElementById("elsewhere") as HTMLElement).focus());
+      });
+    await menuTrigger(page, 1).click();
+    await items(page, 1).first().click();
+    await expect(menu(page, 1)).toBeHidden();
+  };
+
+  test("アイテムの処理がフォーカスを移したときは、ボタンに戻さない", async ({ page }) => {
+    await openSample(page, dropdown, { css, before: ELSEWHERE });
+
+    await chooseItemThatMovesFocus(page);
+    await expect(page.locator("#elsewhere")).toBeFocused();
+  });
+
+  test("対照: いつもボタンに戻すと、アイテムの処理が移したフォーカスを奪う", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "    if (hadFocus) menu._trigger.focus();\n",
+      "    menu._trigger.focus();\n"
+    );
+    await openSample(page, dropdown, { css, before: ELSEWHERE, scripts: [script] });
+
+    await chooseItemThatMovesFocus(page);
+    await expect(menuTrigger(page, 1)).toBeFocused();
+  });
+
+  test("Tab で次の要素へ移ると閉じる。Shift+Tab では、前の要素へ戻って閉じる", async ({ page }) => {
+    await openSample(page, dropdown, { css });
+
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    await page.keyboard.press("Tab");
+    // フォーカスは、開いたボタンに戻らずに、次の部品（2 つ目の見本のボタン）へ進む
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+
+    await page.keyboard.press("Enter");
+    await expect(items(page, 1).first()).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await expect(menu(page, 1)).toBeHidden();
+    await expect(menuTrigger(page, 1)).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("対照: Tab のあとに閉じないと、フォーカスが出たあともメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "        if (!menu.contains(document.activeElement)) closeDropdownMenu(menu);\n",
+      ""
+    );
+    await openSample(page, dropdown, { css, scripts: [script] });
+
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await afterTimers(page);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /** 1 つ目の見本のアイテムを、すべて選べない状態にした HTML */
+  const allDisabled = (): string[] => {
+    const first = dropdown.html[0].code.replaceAll('role="menuitem"', 'role="menuitem" aria-disabled="true"');
+    const count = first.split('aria-disabled="true"').length - 1;
+    if (count !== 3) throw new Error(`選べない状態にしたアイテムが ${count} 個あります（3 個のはず）`);
+    return withFirst(first);
+  };
+
+  /** 選べるアイテムが無いメニューを開く。フォーカスは、開いたボタンに残る */
+  const openMenuWithoutChoices = async (page: Page): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await expect(menu(page, 0)).toBeVisible();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+  };
+
+  test("選べるアイテムが無いメニューも、Tab と Escape で閉じられる", async ({ page }) => {
+    await openSample(page, dropdown, { css, html: allDisabled() });
+    await countOuterEscapes(page);
+
+    await openMenuWithoutChoices(page);
+    await page.keyboard.press("Tab");
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await expect(menu(page, 0)).toBeHidden();
+
+    await openMenuWithoutChoices(page);
+    await page.keyboard.press("Escape");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+    expect(await outerEscapes(page)).toBe(0);
+  });
+
+  test("対照: Tab をメニューの中だけで見ると、選べるアイテムが無いメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      " && !menu._trigger.contains(e.target)) return;\n",
+      ") return;\n"
+    );
+    await openSample(page, dropdown, { css, html: allDisabled(), scripts: [script] });
+
+    await openMenuWithoutChoices(page);
+    await page.keyboard.press("Tab");
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await afterTimers(page);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /**
+   * 1 つ目のメニューを開いて、アイテムの無い余白（上端）を押す。メニューは開いたまま。
+   * フォーカスは、メニューを含む要素のうち、フォーカスを受けられるいちばん近いもの（focus）へ移る。無ければ、どこにも無くなる
+   */
+  const openAndPressPadding = async (page: Page, focus = "(なし)"): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    await menu(page, 0).click({ position: { x: 20, y: 2 } });
+    await expect(menu(page, 0)).toBeVisible();
+    expect(await focusedName(page)).toBe(focus);
+  };
+
+  test("メニューの余白を押して、フォーカスがどこにも無くなったあとも、Tab で閉じる", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css });
+
+    await openAndPressPadding(page);
+    await page.keyboard.press("Tab");
+    // フォーカスは、押した位置の次の部品（2 つ目の見本のボタン）へ進む
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: フォーカスがどこにも無いときの Tab を見ないと、余白を押したあとのメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "!e.target.contains(menu) && !menu.contains(e.target)",
+      "!menu.contains(e.target)"
+    );
+    await openSample(page, dropdown, { css, scripts: [script] });
+
+    await openAndPressPadding(page);
+    await page.keyboard.press("Tab");
+    await expect(menuTrigger(page, 1)).toBeFocused();
+    await afterTimers(page);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  test("メニューを含む領域（スクロールする本文など）へフォーカスが移ったあとも、Tab で閉じる", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css, html: inRegion() });
+
+    // 余白を押すと、フォーカスは、どこにも無くなる代わりに、メニューを含む領域へ移る
+    await openAndPressPadding(page, "region");
+    await page.keyboard.press("Tab");
+    await expect.poll(() => focusedName(page)).not.toBe("region");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: Tab を、フォーカスがどこにも無いときしか見ないと、領域へ移ったあとのメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), "!e.target.contains(menu) && ", "e.target !== document.body && ");
+    await openSample(page, dropdown, { css, html: inRegion(), scripts: [script] });
+
+    await openAndPressPadding(page, "region");
+    await page.keyboard.press("Tab");
+    await expect.poll(() => focusedName(page)).not.toBe("region");
+    await afterTimers(page);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  const ESCAPE_SCOPE =
+    "      return e.target.contains(menu) || menu.contains(e.target) || menu._trigger.contains(e.target);\n";
+
+  test("対照: Escape をボタンの上で見ないと、選べるアイテムが無いメニューを閉じられない", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      ESCAPE_SCOPE,
+      "      return e.target.contains(menu) || menu.contains(e.target);\n"
+    );
+    await openSample(page, dropdown, { css, html: allDisabled(), scripts: [script] });
+    await countOuterEscapes(page);
+
+    await openMenuWithoutChoices(page);
+    await page.keyboard.press("Escape");
+    // メニューは閉じず、Escape は外側の部品に届く
+    await expect.poll(() => outerEscapes(page)).toBe(1);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /** メニューを開いて、上の余白（アイテムの外）を押す。メニューは開いたままで、フォーカスはどこにも無くなる */
+  const pressMenuPadding = async (page: Page): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    const box = await menu(page, 0).boundingBox();
+    if (!box) throw new Error("メニューが表示されていません");
+    await page.mouse.click(box.x + box.width / 2, box.y + 2);
+    await expect(menu(page, 0)).toBeVisible();
+    expect(await focusedName(page)).toBe("(なし)");
+  };
+
+  test("メニューの余白を押してフォーカスが外れても、Escape で閉じられる", async ({ page }) => {
+    await openSample(page, dropdown, { css });
+
+    await pressMenuPadding(page);
+    await page.keyboard.press("Escape");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+  });
+
+  test("対照: フォーカスがどこにも無いときの Escape を見ないと、余白を押したあとに閉じられない", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      ESCAPE_SCOPE,
+      "      return menu.contains(e.target) || menu._trigger.contains(e.target);\n"
+    );
+    await openSample(page, dropdown, { css, scripts: [script] });
+    await countOuterEscapes(page);
+
+    await pressMenuPadding(page);
+    await page.keyboard.press("Escape");
+    await expect.poll(() => outerEscapes(page)).toBe(1);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  test("メニューを含む領域へフォーカスが移ったあとも、Escape はメニューを閉じて、外側の部品に渡さない", async ({ page }) => {
+    await openSample(page, dropdown, { css, html: inRegion() });
+    await countOuterEscapes(page);
+
+    await openAndPressPadding(page, "region");
+    await page.keyboard.press("Escape");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+    expect(await outerEscapes(page)).toBe(0);
+  });
+
+  test("対照: Escape を、フォーカスがどこにも無いときしか見ないと、領域へ移ったあとの Escape が外側の部品に届く", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "      return e.target.contains(menu) || ",
+      "      return e.target === document.body || "
+    );
+    await openSample(page, dropdown, { css, html: inRegion(), scripts: [script] });
+    await countOuterEscapes(page);
+
+    await openAndPressPadding(page, "region");
+    await page.keyboard.press("Escape");
+    await expect.poll(() => outerEscapes(page)).toBe(1);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /** メニューを開いて、外の何も無い場所を右クリックする。右クリックでは、click が起きない */
+  const openAndRightClickOutside = async (page: Page): Promise<void> => {
+    // ブラウザのメニューは出さない
+    await page.evaluate(() => document.addEventListener("contextmenu", (event) => event.preventDefault()));
+    await menuTrigger(page, 0).click();
+    await expect(menu(page, 0)).toBeVisible();
+    await page.mouse.click(900, 600, { button: "right" });
+  };
+
+  test("メニューの外を右クリックすると閉じる", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css });
+
+    await openAndRightClickOutside(page);
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: contextmenu を見ないと、右クリックのあともメニューが開いたまま残る", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), "addEventListener('contextmenu'", "addEventListener('contextmenu-off'");
+    await openSample(page, dropdown, { css, scripts: [script] });
+
+    await openAndRightClickOutside(page);
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /**
+   * メニューを開いて、メニューを含む要素（<body> の、何も無い場所）を左ボタンで押し、まだ離さない。
+   * スクロールバーの操作の代わり。スクロールバーを押しても、click は起きない。検査のブラウザには、スクロールバーが出ない
+   */
+  const openAndHoldOutside = async (page: Page): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await expect(menu(page, 0)).toBeVisible();
+    await page.mouse.move(900, 600);
+    await page.mouse.down();
+  };
+
+  test("左ボタンで押しただけでは閉じない（スクロールバーの操作で閉じないため）。離して、クリックになると閉じる", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css });
+
+    await openAndHoldOutside(page);
+    await expect(menu(page, 0)).toBeVisible();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "true");
+    await page.mouse.up();
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: 外側を押した時点で閉じると、離す前に閉じる", async ({ page }) => {
+    await openSample(page, dropdown, { css, scripts: [closingOnPress()] });
+
+    await openAndHoldOutside(page);
+    await expect(menu(page, 0)).toBeHidden();
+    await page.mouse.up();
+  });
+
+  /**
+   * 1 つ目の見本だけを、スクロールの端に置いた HTML。
+   * ほかの見本も並べて、ページ全体がスクロールできる長さになると、隣のボタンのずれを、ブラウザがページのスクロールで打ち消す
+   */
+  const atEnd = (): string[] => [atScrollEnd(dropdown.html[0].code)];
+
+  /** スクロールの端に置いたメニューを開いて、隣のボタンを 1 回クリックする。返り値は、ボタンに届いたクリックの回数 */
+  const openAndClickNext = async (page: Page): Promise<number> => {
+    await menuTrigger(page, 0).click();
+    await expect(menu(page, 0)).toBeVisible();
+    return clickNextButton(page);
+  };
+
+  test("スクロールの端でメニューを開いたあとも、隣のボタンは 1 回のクリックで動く。メニューは閉じる", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { html: atEnd() });
+
+    expect(await openAndClickNext(page)).toBe(1);
+    await expect(menu(page, 0)).toBeHidden();
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: 外側を押した時点で閉じると、隣のボタンがずれて、1 回目のクリックが届かない", async ({ page }) => {
+    await openSample(page, dropdown, { html: atEnd(), scripts: [closingOnPress()] });
+
+    expect(await openAndClickNext(page)).toBe(0);
+    await expect(menu(page, 0)).toBeHidden();
+  });
+
+  /** メニューを開いて、Escape で閉じる */
+  const openAndEscape = async (page: Page): Promise<void> => {
+    await countOuterEscapes(page);
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(menu(page, 0)).toBeHidden();
+  };
+
+  test("メニューを閉じた Escape は、外側の部品に渡さない。閉じているときの Escape は渡す", async ({ page }) => {
+    await openSample(page, dropdown, { css });
+
+    await openAndEscape(page);
+    expect(await outerEscapes(page)).toBe(0);
+
+    await page.keyboard.press("Escape");
+    await expect.poll(() => outerEscapes(page)).toBe(1);
+  });
+
+  test("対照: 伝わるのを止めないと、メニューを閉じた Escape が外側の部品にも届く", async ({ page }) => {
+    const script = replaceOnce(
+      onlyScript(dropdown),
+      "    e.preventDefault();\n    e.stopPropagation();\n    return;\n",
+      "    e.preventDefault();\n    return;\n"
+    );
+    await openSample(page, dropdown, { css, scripts: [script] });
+
+    await openAndEscape(page);
+    expect(await outerEscapes(page)).toBe(1);
+  });
+
+  test("対照: キャプチャで受けないと、止めても外側の部品に届く", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), "\n}, true);\n", "\n});\n");
+    await openSample(page, dropdown, { css, scripts: [script] });
+
+    await openAndEscape(page);
+    expect(await outerEscapes(page)).toBe(1);
+  });
+
+  /** 1 つ目のメニューの先頭に、入力欄（絞り込みなど）を置いた HTML */
+  const withField = (): string[] =>
+    withFirst(
+      replaceOnce(
+        dropdown.html[0].code,
+        'duration-150 ease-out">\n',
+        'duration-150 ease-out">\n    <input id="menu-field" aria-label="絞り込み">\n'
+      )
+    );
+
+  /** メニューを開き、中の入力欄で、かな漢字変換を取り消す Escape を送る */
+  const openAndCancelComposition = async (page: Page, mark: ComposingMark): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await page.locator("#menu-field").focus();
+    await sendComposingEscape(page, mark);
+  };
+
+  test("メニューの中の入力欄で、かな漢字変換を取り消す Escape では閉じない。そのあとの Escape では閉じる", async ({ page }) => {
+    await openSample(page, dropdown, { css, html: withField() });
+    await countOuterEscapes(page);
+
+    await openAndCancelComposition(page, COMPOSING);
+    await expect(menu(page, 0)).toBeVisible();
+    await sendComposingEscape(page, KEYCODE_229);
+    await expect(menu(page, 0)).toBeVisible();
+    // 処理しなかった Escape は、止めずに外側へ渡す
+    expect(await outerEscapes(page)).toBe(2);
+
+    await page.keyboard.press("Escape");
+    await expect(menu(page, 0)).toBeHidden();
+    await expect(menuTrigger(page, 0)).toBeFocused();
+    expect(await outerEscapes(page)).toBe(2);
+  });
+
+  test("対照: isComposing を見ないと、変換を取り消す Escape でメニューが閉じる", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), COMPOSING_GUARD, " && e.keyCode !== 229");
+    await openSample(page, dropdown, { css, html: withField(), scripts: [script] });
+
+    await openAndCancelComposition(page, COMPOSING);
+    await expect(menu(page, 0)).toBeHidden();
+  });
+
+  test("対照: keyCode の 229 を見ないと、変換を取り消す Escape でメニューが閉じる", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), COMPOSING_GUARD, " && !e.isComposing");
+    await openSample(page, dropdown, { css, html: withField(), scripts: [script] });
+
+    await openAndCancelComposition(page, KEYCODE_229);
+    await expect(menu(page, 0)).toBeHidden();
+  });
+
+  /** 1 つ目の見本の 2 番目のアイテム（複製）を、選べない状態にした HTML */
+  const secondDisabled = (): string[] =>
+    withFirst(
+      replaceOnce(dropdown.html[0].code, `onclick="alert('複製')"`, `aria-disabled="true" onclick="alert('複製')"`)
+    );
+  // 選べないアイテムを止める処理（mousedown と click の両方で動く）
+  const DISABLED_GUARD = "    e.preventDefault();\n    e.stopPropagation();\n  }, true);\n";
+
+  /** メニューを開いて、選べないアイテム（複製）の上を押す */
+  const pressDisabledItem = async (page: Page): Promise<void> => {
+    await menuTrigger(page, 0).click();
+    await expect(items(page, 0).first()).toBeFocused();
+    // Playwright の click() は、選べない要素が選べるようになるのを待ち続ける。座標で押す
+    const box = await items(page, 0).nth(1).boundingBox();
+    if (!box) throw new Error("アイテムが表示されていません");
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  };
+
+  test("選べないアイテムは、押しても何も起きない", async ({ page }) => {
+    const errors = await openSample(page, dropdown, { css, html: secondDisabled() });
+    const dialogs = collectDialogs(page);
+
+    await pressDisabledItem(page);
+    // アイテムの処理は動かず、メニューは開いたまま。フォーカスも動かない
+    await expect(menu(page, 0)).toBeVisible();
+    await expect(items(page, 0).first()).toBeFocused();
+    expect(dialogs).toEqual([]);
+
+    // 矢印キーでは、選べないアイテムを飛ばす
+    await page.keyboard.press("ArrowDown");
+    await expect(items(page, 0).nth(2)).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: 選べないアイテムのクリックを止めないと、アイテムの処理が動いて閉じる", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), DISABLED_GUARD, "    e.preventDefault();\n  }, true);\n");
+    await openSample(page, dropdown, { css, html: secondDisabled(), scripts: [script] });
+    const dialogs = collectDialogs(page);
+
+    await pressDisabledItem(page);
+    await expect(menu(page, 0)).toBeHidden();
+    expect(dialogs).toEqual(["複製"]);
+  });
+
+  test("対照: 選べないアイテムの mousedown を止めないと、フォーカスがそのアイテムへ移る", async ({ page }) => {
+    const script = replaceOnce(onlyScript(dropdown), DISABLED_GUARD, "    e.stopPropagation();\n  }, true);\n");
+    await openSample(page, dropdown, { css, html: secondDisabled(), scripts: [script] });
+
+    await pressDisabledItem(page);
+    await expect(items(page, 0).nth(1)).toBeFocused();
+    await expect(menu(page, 0)).toBeVisible();
+  });
+
+  /** 1 つ目の見本（first）を <form> で包んだ、見本の HTML */
+  const inForm = (first: string): string[] => withFirst(`<form id="wrap-form" action="/submitted">\n${first}\n</form>`);
+
+  /** フォームの中のメニューで「複製」を選ぶ。返り値は、フォームが送信されようとした回数 */
+  const chooseInForm = async (page: Page): Promise<number> => {
+    // 送信を数える。ページが移動しないよう、送信そのものは止める
+    await page.evaluate(() => {
+      const counter = window as unknown as { __submits: number };
+      counter.__submits = 0;
+      (document.getElementById("wrap-form") as HTMLFormElement).addEventListener("submit", (event) => {
+        counter.__submits += 1;
+        event.preventDefault();
+      });
+    });
+    const dialogs = collectDialogs(page);
+
+    await menuTrigger(page, 0).click();
+    await items(page, 0).nth(1).click();
+    await expect(menu(page, 0)).toBeHidden();
+    expect(dialogs).toEqual(["複製"]);
+    return page.evaluate(() => (window as unknown as { __submits: number }).__submits);
+  };
+
+  test("フォームの中に置いても、ボタンとアイテムはフォームを送信しない", async ({ page }) => {
+    await openSample(page, dropdown, { css, html: inForm(dropdown.html[0].code) });
+
+    expect(await chooseInForm(page)).toBe(0);
+  });
+
+  test('対照: アイテムの type="button" を外すと、選んだときにフォームが送信される', async ({ page }) => {
+    const first = dropdown.html[0].code
+      .split("\n")
+      .map((line) => (line.includes("alert('複製')") ? replaceOnce(line, 'type="button" ', "") : line))
+      .join("\n");
+    expect(first).not.toBe(dropdown.html[0].code);
+    await openSample(page, dropdown, { css, html: inForm(first) });
+
+    expect(await chooseInForm(page)).toBe(1);
+  });
+});
+
+test.describe("Date Picker の見本（components/datepicker.md）", () => {
+  const trigger = (page: Page): Locator => page.locator("#dp-trigger");
+  const popup = (page: Page): Locator => page.locator("#dp-popup");
+
+  // 見本の JavaScript は、HTML のコードブロックの中の <script> に書かれている
+  const KEYDOWN = "addEventListener('keydown'";
+  /** キー操作の処理があるコードブロックを edit で書き換えた、見本の HTML */
+  const htmlWithScript = (edit: (code: string) => string): string[] => {
+    const hits = datepicker.html.filter((block) => block.code.includes(KEYDOWN));
+    if (hits.length !== 1) throw new Error(`キー操作の処理があるコードブロックが ${hits.length} 個あります（1 個のはず）`);
+    return datepicker.html.map((block) => (block === hits[0] ? edit(block.code) : block.code));
+  };
+
+  /** カレンダーを開く。開いてから少しして、フォーカスが日付に移る。移るまで待つ */
+  const openCalendar = async (page: Page): Promise<void> => {
+    await trigger(page).click();
+    await expect(popup(page)).toBeVisible();
+    await expect(popup(page).locator(":focus")).toHaveCount(1);
+  };
+
+  /** カレンダーを開いて、Escape で閉じる */
+  const openAndEscape = async (page: Page): Promise<void> => {
+    await countOuterEscapes(page);
+    await openCalendar(page);
+    await page.keyboard.press("Escape");
+    await expect(popup(page)).toBeHidden();
+  };
+
+  test("カレンダーを閉じた Escape は、外側の部品に渡さない。閉じているときの Escape は渡す", async ({ page }) => {
+    const errors = await openSample(page, datepicker);
+
+    await openAndEscape(page);
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+    await expect(trigger(page)).toBeFocused();
+    expect(await outerEscapes(page)).toBe(0);
+
+    await page.keyboard.press("Escape");
+    await expect.poll(() => outerEscapes(page)).toBe(1);
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: 伝わるのを止めないと、カレンダーを閉じた Escape が外側の部品にも届く", async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, "        e.stopPropagation();\n", ""));
+    await openSample(page, datepicker, { html });
+
+    await openAndEscape(page);
+    expect(await outerEscapes(page)).toBe(1);
+  });
+
+  test("対照: キャプチャで受けないと、止めても外側の部品に届く", async ({ page }) => {
+    const html = htmlWithScript((code) =>
+      replaceOnce(code, "cells[newIdx].focus(); }\n  }, true);\n", "cells[newIdx].focus(); }\n  });\n")
+    );
+    await openSample(page, datepicker, { html });
+
+    await openAndEscape(page);
+    expect(await outerEscapes(page)).toBe(1);
+  });
+
+  /** カレンダーを開いて、かな漢字変換を取り消す Escape を送る */
+  const openAndCancelComposition = async (page: Page, mark: ComposingMark): Promise<void> => {
+    await openCalendar(page);
+    await sendComposingEscape(page, mark);
+  };
+
+  test("かな漢字変換を取り消す Escape では、カレンダーを閉じない", async ({ page }) => {
+    await openSample(page, datepicker);
+    await countOuterEscapes(page);
+
+    await openAndCancelComposition(page, COMPOSING);
+    await expect(popup(page)).toBeVisible();
+    await sendComposingEscape(page, KEYCODE_229);
+    await expect(popup(page)).toBeVisible();
+    // 処理しなかった Escape は、止めずに外側へ渡す
+    expect(await outerEscapes(page)).toBe(2);
+  });
+
+  test("対照: isComposing を見ないと、変換を取り消す Escape でカレンダーが閉じる", async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, COMPOSING_GUARD, " && e.keyCode !== 229"));
+    await openSample(page, datepicker, { html });
+
+    await openAndCancelComposition(page, COMPOSING);
+    await expect(popup(page)).toBeHidden();
+  });
+
+  test("対照: keyCode の 229 を見ないと、変換を取り消す Escape でカレンダーが閉じる", async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, COMPOSING_GUARD, " && !e.isComposing"));
+    await openSample(page, datepicker, { html });
+
+    await openAndCancelComposition(page, KEYCODE_229);
+    await expect(popup(page)).toBeHidden();
+  });
+
+  // カレンダーの前と後ろに置く、フォーカスの移り先
+  const BEFORE = '<button type="button" id="before">前の部品</button>';
+  const AFTER = '<button type="button" id="after">次の部品</button>';
+  /** カレンダーの最後にある「今日」のボタン */
+  const todayButton = (page: Page): Locator => popup(page).getByRole("button", { name: "今日" });
+
+  test("Tab と Shift+Tab でカレンダーの外へ出ると閉じる。中で移っている間は、開いたまま", async ({ page }) => {
+    const html = [...datepicker.html.map((block) => block.code), AFTER];
+    const errors = await openSample(page, datepicker, { html, before: BEFORE });
+
+    // Trigger から、Tab でカレンダーの中へ
+    await openCalendar(page);
+    await trigger(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(popup(page).locator(":focus")).toHaveCount(1);
+    await afterTimers(page);
+    await expect(popup(page)).toBeVisible();
+
+    // カレンダーの最後のボタン（今日）から、Tab で次の部品へ
+    await todayButton(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#after")).toBeFocused();
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+
+    // Trigger から、Shift+Tab で前の部品へ
+    await openCalendar(page);
+    await trigger(page).focus();
+    await expect(popup(page)).toBeVisible();
+    await page.keyboard.press("Shift+Tab");
+    await expect(page.locator("#before")).toBeFocused();
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: Tab のあとに確かめないと、外へ出てもカレンダーが開いたまま残る", async ({ page }) => {
+    const html = [
+      ...htmlWithScript((code) => replaceOnce(code, "if (e.key === 'Tab') {", "if (e.key === 'Tab-off') {")),
+      AFTER,
+    ];
+    await openSample(page, datepicker, { html });
+
+    await openCalendar(page);
+    await todayButton(page).focus();
+    await page.keyboard.press("Tab");
+    await expect(page.locator("#after")).toBeFocused();
+    await afterTimers(page);
+    await expect(popup(page)).toBeVisible();
+  });
+
+  /** 部品のコードブロックを、フォーカスを受けられる領域（スクロールする本文などの代わり）で包んだ HTML。edit で、<script> を書き換える */
+  const inRegion = (edit: (code: string) => string = (code) => code): string[] =>
+    datepicker.html.map((block) =>
+      block.code.includes(KEYDOWN) ? edit(block.code) : `<div id="region" tabindex="0">\n${block.code}\n</div>`
+    );
+
+  /** カレンダーを開いて、Trigger から Shift+Tab で、カレンダーを含む領域へ戻る */
+  const openAndTabBackToRegion = async (page: Page): Promise<void> => {
+    await openCalendar(page);
+    await trigger(page).focus();
+    await page.keyboard.press("Shift+Tab");
+    expect(await focusedName(page)).toBe("region");
+    await afterTimers(page);
+  };
+
+  test("Shift+Tab で、カレンダーを含む領域（スクロールする本文など）へ戻ったときも閉じる", async ({ page }) => {
+    const errors = await openSample(page, datepicker, { html: inRegion() });
+
+    await openAndTabBackToRegion(page);
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: カレンダーを含む領域を、カレンダーの中と同じに扱うと、Shift+Tab で戻ったあとも開いたまま残る", async ({ page }) => {
+    const html = inRegion((code) =>
+      replaceOnce(
+        code,
+        "!wrapper.contains(document.activeElement)",
+        "!wrapper.contains(document.activeElement) && !document.activeElement.contains(wrapper)"
+      )
+    );
+    await openSample(page, datepicker, { html });
+
+    await openAndTabBackToRegion(page);
+    await expect(popup(page)).toBeVisible();
+  });
+
+  // 対照で足す処理。フォーカスがカレンダーの外へ移った時点で閉じる
+  const CLOSE_ON_FOCUS = [
+    "<script>",
+    "document.addEventListener('focusin', function(e) {",
+    "  if (document.getElementById('dp-wrapper').contains(e.target)) return;",
+    "  document.getElementById('dp-popup').classList.add('hidden');",
+    "});",
+    "</script>",
+  ].join("\n");
+
+  /** カレンダーを開いて、年月の表示（日付もボタンも無い場所）を押す。フォーカスは、カレンダーを含む領域へ移る */
+  const openAndPressMonthLabel = async (page: Page): Promise<void> => {
+    await openCalendar(page);
+    await page.locator("#dp-month-label").click();
+    expect(await focusedName(page)).toBe("region");
+  };
+
+  test("カレンダーの中の、日付もボタンも無い場所を押して、フォーカスがカレンダーを含む領域へ移っても、閉じない", async ({ page }) => {
+    const errors = await openSample(page, datepicker, { html: inRegion() });
+
+    await openAndPressMonthLabel(page);
+    await expect(popup(page)).toBeVisible();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "true");
+    // そのあとの Escape も、そのまま効く
+    await page.keyboard.press("Escape");
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: フォーカスが外へ移った時点で閉じると、カレンダーの中を押しただけで閉じる", async ({ page }) => {
+    await openSample(page, datepicker, { html: [...inRegion(), CLOSE_ON_FOCUS] });
+
+    await openAndPressMonthLabel(page);
+    await expect(popup(page)).toBeHidden();
+  });
+
+  /** 部品のコードブロックを、スクロールの端に置いた HTML */
+  const atEnd = (): string[] =>
+    datepicker.html.map((block) => (block.code.includes(KEYDOWN) ? block.code : atScrollEnd(block.code)));
+
+  test("スクロールの端でカレンダーを開いたあとも、隣のボタンは 1 回のクリックで動く。カレンダーは閉じる", async ({ page }) => {
+    const errors = await openSample(page, datepicker, { html: atEnd() });
+
+    await openCalendar(page);
+    expect(await clickNextButton(page)).toBe(1);
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toHaveAttribute("aria-expanded", "false");
+    expect(errors).toEqual([]);
+  });
+
+  test("対照: フォーカスが外へ移った時点で閉じると、隣のボタンがずれて、1 回目のクリックが届かない", async ({ page }) => {
+    await openSample(page, datepicker, { html: [...atEnd(), CLOSE_ON_FOCUS] });
+
+    await openCalendar(page);
+    expect(await clickNextButton(page)).toBe(0);
+    await expect(popup(page)).toBeHidden();
   });
 });
