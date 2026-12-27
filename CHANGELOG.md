@@ -54,6 +54,7 @@
 - リセットCSSの差し替えテスト（`npm run test:reset-vrt`）が、契約の見本36個のうち20個を見ていなかった。全部を見るようにした。このテストが読む `scripts/ds-config.js` は、引用符が抜けて構文エラーになり、設定が効いていなかった。生成器を直した。Bootstrapのリセットが `<hr>` を薄くするのを、`scripts/ds-theme.css` で打ち消した。
 - `foundations/theme.md` のダークモードのCSSは、写しても暗い配色に切り替わらなかった。CSSに無い `@mixin` で暗い色を呼んでいて、Tailwind CSS 4のビルドで何も言わずに消えていた。`light-dark()` と `color-scheme` を使い、明るい色と暗い色を1か所に並べる形に直した。OSの設定に合わせて切り替わり、`<html>` の `data-theme` で明暗のどちらかに固定できる。`dark:` のclassと `text-body` も、同じ切り替えに従う。これまではこのCSSを置くと、明るい画面の中の暗い領域に置いた部分テーマのCardが白くなった。これも起きない。トークンにあるのに抜けていた `--text-accent` と `--text-on-accent` を足し、どこからも読まれない `--shadow-color` と `--shadow-opacity` を外した。classの書き方の見本を足し、文書の値がトークンと同じことと、明暗の切り替わりを、テストで確かめるようにした。
 - 成功・警告・エラーの文字が、白や薄い色の面で読みにくい所があった。2026-07に赤を1段濃くしたとき、契約と一部の部品・手本は直したが、残りの文書と手本に前の色が残っていた。`patterns/form.md` のエラー文と必須の印は `text-red-600` に、`components/dropdown.md` と `components/list.md` の「削除」、`components/sidebar.md` の通知の数は `text-red-700` にした。`foundations/color.md` は、3つの文字の色を `tokens.json` と同じ `-700` に、暗い画面では `-300` にそろえ、エラーの面とドットの色を今の赤にした。`examples/` の4ページの文字も直した。入力欄の状態の表と `components/radio.md` の専用CSSは、エラーの枠と輪を今の赤にそろえた。成功と警告のアイコンは、3:1でよいので変えていない。
+- 状態の色の文書の表が `tokens.json` と同じか、文書と手本に無くなった色が残っていないか、見本の文字が読める濃さかを、テストで確かめるようにした。
 
 ## [1.10.0] - 2026-12-08
 
