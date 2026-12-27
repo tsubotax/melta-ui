@@ -106,7 +106,7 @@
 ### 6-1. 単一展開（ボーダーあり）
 
 ```html
-<div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
+<div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-200">
   <!-- Item 1 -->
   <div>
     <button type="button" onclick="toggleAccordion(this, 'single')" aria-expanded="false" aria-controls="panel-1"
@@ -161,7 +161,7 @@
 ### 6-2. 複数展開（ボーダーあり）
 
 ```html
-<div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
+<div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-200">
   <!-- Item 1 -->
   <div>
     <button type="button" onclick="toggleAccordion(this, 'multi')" aria-expanded="false" aria-controls="multi-panel-1"
@@ -237,7 +237,7 @@
 ### 6-4. デフォルト展開
 
 ```html
-<div class="bg-white rounded-xl border border-slate-200 divide-y divide-slate-200">
+<div class="bg-white rounded-lg border border-slate-200 divide-y divide-slate-200">
   <!-- Item 1: デフォルト展開 -->
   <div>
     <button type="button" onclick="toggleAccordion(this, 'multi')" aria-expanded="true" aria-controls="default-panel-1"

@@ -84,7 +84,7 @@
 
 | 項目 | 要件 |
 |------|------|
-| Role | Info / Success: `role="status"`。Warning / Error: `role="alert"` |
+| Role | Info / Success: `role="status"` + `aria-live="polite"`。Warning / Error: `role="alert"` + `aria-live="assertive"` |
 | 閉じるボタン | `aria-label="閉じる"` を付与。フォームの中に置いても送信しないよう `type="button"` にする |
 | 閉じたあとのフォーカス | 見本はフォーカスを動かさない。閉じるボタンにフォーカスがあるまま閉じると、ボタンごと消えてフォーカスの位置が失われる。続けて操作する要素が決まっている画面では、閉じたあとにその要素へ `focus()` する |
 | コントラスト | テキスト・アイコンは WCAG AA (4.5:1) を満たす |
@@ -109,7 +109,7 @@
 ### 6-1. Info
 
 ```html
-<div role="status"
+<div role="status" aria-live="polite"
   class="flex items-start gap-3 p-4 bg-primary-50 border border-primary-200 rounded-lg">
   <svg class="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <!-- Info.svg -->
@@ -122,7 +122,7 @@
 ### 6-2. Success
 
 ```html
-<div role="status"
+<div role="status" aria-live="polite"
   class="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg">
   <svg class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <!-- Check.svg -->
@@ -135,7 +135,7 @@
 ### 6-3. Warning
 
 ```html
-<div role="alert"
+<div role="alert" aria-live="assertive"
   class="flex items-start gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg">
   <svg class="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <!-- Warning.svg -->
@@ -148,7 +148,7 @@
 ### 6-4. Error
 
 ```html
-<div role="alert"
+<div role="alert" aria-live="assertive"
   class="flex items-start gap-3 p-4 bg-red-50 border border-red-200 rounded-lg">
   <svg class="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <!-- Error.svg -->
@@ -161,7 +161,7 @@
 ### 6-5. タイトル付き（Info）
 
 ```html
-<div role="status"
+<div role="status" aria-live="polite"
   class="flex items-start gap-3 p-4 bg-primary-50 border border-primary-200 rounded-lg">
   <svg class="w-5 h-5 text-primary-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
@@ -176,7 +176,7 @@
 ### 6-6. 閉じるボタン付き（Success）
 
 ```html
-<div role="status"
+<div role="status" aria-live="polite"
   class="flex items-start gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg transition-opacity duration-150 motion-reduce:transition-none">
   <svg class="w-5 h-5 text-emerald-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24">
     <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>

@@ -15,8 +15,11 @@
  *   かな漢字変換を取り消す Escape では閉じない。
  *   メニューの余白を押して、フォーカスがメニューを含む領域へ移ったあとも、Escape と Tab が効く。
  *   メニューの外は、クリックと右クリックで閉じる。押した時点では閉じない
+ * - Tabs: クリックでも矢印キーでも、選んだタブとパネルが一緒に切り替わる。選べないタブは飛ばす
  * - Date Picker: 処理した Escape を外側の部品に渡さない。かな漢字変換を取り消す Escape では閉じない。
- *   Tab でカレンダーの外へ出ると閉じる。外側を押した時点では閉じない
+ *   Tab でカレンダーの外へ出ると閉じる。外側を押した時点では閉じない。
+ *   矢印キーと PageUp・PageDown で、月の端を越えて移る。日付を選ぶと、フォーカスがボタンに戻る。
+ *   開くたびに、選択済みの日付か今日から始まる。フォームの中に置いても、日付を選んだだけでは送信しない
  * - Dropdown・Date Picker: スクロールの端で開いたあとも、隣のボタンが 1 回のクリックで動く
  *
  * Toast は sample-toast-browser.spec.ts、Modal は sample-modal-browser.spec.ts が見る。
@@ -59,6 +62,7 @@ const alertDoc = readDocSample("components/alert.md");
 const copyButton = readDocSample("components/copy-button.md");
 const datepicker = readDocSample("components/datepicker.md");
 const dropdown = readDocSample("components/dropdown.md");
+const tabsDoc = readDocSample("components/tabs.md");
 
 // かな漢字変換を取り消す Escape を見分ける条件（Dropdown と Date Picker の JavaScript に同じ書き方がある）
 const COMPOSING_GUARD = " && !e.isComposing && e.keyCode !== 229";
@@ -95,6 +99,22 @@ async function clickNextButton(page: Page): Promise<number> {
   return page.evaluate(() => (window as unknown as { __clicks: number }).__clicks);
 }
 
+/** 見本の HTML を <form> で包む */
+const inForm = (html: string): string => `<form id="wrap-form" action="/submitted">\n${html}\n</form>`;
+
+/** フォームが送信されようとした回数を数え始める。ページが移動しないよう、送信そのものは止める。返り値は、回数を読む関数 */
+async function countSubmits(page: Page): Promise<() => Promise<number>> {
+  await page.evaluate(() => {
+    const counter = window as unknown as { __submits: number };
+    counter.__submits = 0;
+    (document.getElementById("wrap-form") as HTMLFormElement).addEventListener("submit", (event) => {
+      counter.__submits += 1;
+      event.preventDefault();
+    });
+  });
+  return () => page.evaluate(() => (window as unknown as { __submits: number }).__submits);
+}
+
 test.describe("文書の見本: 実ブラウザで読み込む", () => {
   test("検査の対象になる文書がある", () => {
     expect(withHandlers.map((s) => s.path)).toEqual(
@@ -106,6 +126,7 @@ test.describe("文書の見本: 実ブラウザで読み込む", () => {
         "components/dropdown.md",
         "components/modal.md",
         "components/sidebar.md",
+        "components/tabs.md",
         "components/toast.md",
       ])
     );
@@ -509,7 +530,7 @@ test.describe("Alert の見本（components/alert.md）", () => {
 
 test.describe("Copy Button の見本（components/copy-button.md）", () => {
   /** 0: Medium / 1: Small / 2: コードブロックでの使用例 */
-  const buttons = (page: Page): Locator => page.locator("button.copy-button");
+  const buttons = (page: Page): Locator => page.locator('button[onclick^="copy"]');
 
   interface CopyState {
     label: string | null;
@@ -524,12 +545,7 @@ test.describe("Copy Button の見本（components/copy-button.md）", () => {
     button.evaluate((el) => ({
       label: el.getAttribute("aria-label"),
       copied: el.classList.contains("copied"),
-      icons: ["cb-icon-copy", "cb-icon-check"]
-        .map((name) => {
-          const icon = el.querySelector(`.${name}`);
-          return icon ? getComputedStyle(icon).opacity : "(なし)";
-        })
-        .join(" / "),
+      icons: [...el.querySelectorAll("svg")].map((icon) => getComputedStyle(icon).opacity).join(" / "),
     }));
 
   /** クリップボードへの書き込みを、成功または失敗する代役に差し替える。書こうとした文字列は window.__written に残る */
@@ -743,10 +759,9 @@ test.describe("Copy Button の見本（components/copy-button.md）", () => {
     expect(await placement(page)).toEqual({ position: "absolute", top: 12, right: 12 });
   });
 
-  test("対照: 位置を Tailwind の absolute で指定すると、§6 の CSS に負けて右上に来ない", async ({ page }) => {
+  test("対照: ほかの見本と同じ relative を残すと、absolute に勝って右上に来ない", async ({ page }) => {
     const html = copyButton.html.map((block) => block.code);
-    html[2] = replaceOnce(html[2], "position:absolute;", "");
-    html[2] = replaceOnce(html[2], 'class="copy-button top-3', 'class="copy-button absolute top-3');
+    html[2] = replaceOnce(html[2], 'class="group absolute top-3', 'class="group relative absolute top-3');
     await openSample(page, copyButton, { html });
 
     expect((await placement(page)).position).toBe("relative");
@@ -1583,31 +1598,20 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
     await expect(menu(page, 0)).toBeVisible();
   });
 
-  /** 1 つ目の見本（first）を <form> で包んだ、見本の HTML */
-  const inForm = (first: string): string[] => withFirst(`<form id="wrap-form" action="/submitted">\n${first}\n</form>`);
-
   /** フォームの中のメニューで「複製」を選ぶ。返り値は、フォームが送信されようとした回数 */
   const chooseInForm = async (page: Page): Promise<number> => {
-    // 送信を数える。ページが移動しないよう、送信そのものは止める
-    await page.evaluate(() => {
-      const counter = window as unknown as { __submits: number };
-      counter.__submits = 0;
-      (document.getElementById("wrap-form") as HTMLFormElement).addEventListener("submit", (event) => {
-        counter.__submits += 1;
-        event.preventDefault();
-      });
-    });
+    const submits = await countSubmits(page);
     const dialogs = collectDialogs(page);
 
     await menuTrigger(page, 0).click();
     await items(page, 0).nth(1).click();
     await expect(menu(page, 0)).toBeHidden();
     expect(dialogs).toEqual(["複製"]);
-    return page.evaluate(() => (window as unknown as { __submits: number }).__submits);
+    return submits();
   };
 
   test("フォームの中に置いても、ボタンとアイテムはフォームを送信しない", async ({ page }) => {
-    await openSample(page, dropdown, { css, html: inForm(dropdown.html[0].code) });
+    await openSample(page, dropdown, { css, html: withFirst(inForm(dropdown.html[0].code)) });
 
     expect(await chooseInForm(page)).toBe(0);
   });
@@ -1618,9 +1622,123 @@ test.describe("Dropdown の見本（components/dropdown.md）", () => {
       .map((line) => (line.includes("alert('複製')") ? replaceOnce(line, 'type="button" ', "") : line))
       .join("\n");
     expect(first).not.toBe(dropdown.html[0].code);
-    await openSample(page, dropdown, { css, html: inForm(first) });
+    await openSample(page, dropdown, { css, html: withFirst(inForm(first)) });
 
     expect(await chooseInForm(page)).toBe(1);
+  });
+});
+
+test.describe("Tabs の見本（components/tabs.md）", () => {
+  /** タブの状態。それぞれ、当てはまるタブの id を並べる */
+  const state = (page: Page, tablistId: string) =>
+    page.locator(`#${tablistId}`).evaluate((tablist) => {
+      const idsOf = (matches: (tab: HTMLElement) => boolean): string[] =>
+        [...tablist.querySelectorAll<HTMLElement>('[role="tab"]')].filter(matches).map((tab) => tab.id);
+      return {
+        focused: idsOf((tab) => tab === document.activeElement),
+        selected: idsOf((tab) => tab.getAttribute("aria-selected") === "true"),
+        tabStop: idsOf((tab) => tab.tabIndex === 0),
+        panelShown: idsOf((tab) => {
+          const panel = document.getElementById(tab.getAttribute("aria-controls") ?? "");
+          return panel !== null && panel.getClientRects().length > 0;
+        }),
+      };
+    });
+  const only = (id: string) => ({ focused: [id], selected: [id], tabStop: [id], panelShown: [id] });
+
+  /** 選べないタブを 2 つ、id のタブの前に足す。契約の disabled の書き方（aria-disabled だけ）と、<button> の disabled */
+  const addDisabledTabs = (page: Page, id: string): Promise<void> =>
+    page.locator(`#${id}`).evaluate((tab) => {
+      for (const name of ["aria-disabled", "disabled"]) {
+        const off = tab.cloneNode(true) as HTMLElement;
+        off.id = `off-${name}`;
+        off.removeAttribute("aria-controls");
+        off.setAttribute(name, "true");
+        tab.before(off);
+      }
+    });
+
+  for (const [kind, tablistId, ids] of [
+    ["underline", "tablist-1", ["tab-1", "tab-2"]],
+    ["bar", "bar-tablist-1", ["bar-tab-1", "bar-tab-2", "bar-tab-3"]],
+  ] as const) {
+    const first = ids[0];
+    const last = ids[ids.length - 1];
+
+    test(`${kind}: 押したタブに切り替わる`, async ({ page }) => {
+      const errors = await openSample(page, tabsDoc);
+      const looks = () =>
+        page.evaluate((list) => list.map((id) => [...document.getElementById(id)!.classList].sort()), [first, last]);
+      const [active, inactive] = await looks();
+
+      await page.locator(`#${last}`).click();
+      expect(await state(page, tablistId)).toEqual(only(last));
+      // 選んだタブと選んでいないタブの class は、見本に書いてあるものと入れ替わる
+      expect(await looks()).toEqual([inactive, active]);
+
+      await page.locator(`#${first}`).click();
+      expect(await state(page, tablistId)).toEqual(only(first));
+      expect(await looks()).toEqual([active, inactive]);
+      expect(errors).toEqual([]);
+    });
+
+    test(`${kind}: 選べないタブは、矢印キーで飛ばす`, async ({ page }) => {
+      await openSample(page, tabsDoc);
+      await addDisabledTabs(page, ids[1]);
+
+      await page.locator(`#${first}`).focus();
+      await page.keyboard.press("ArrowRight");
+      expect(await state(page, tablistId)).toEqual(only(ids[1]));
+      await page.keyboard.press("ArrowLeft");
+      expect(await state(page, tablistId)).toEqual(only(first));
+    });
+
+    test(`${kind}: 矢印キー・Home・End でも、フォーカスとパネルが一緒に切り替わる`, async ({ page }) => {
+      const errors = await openSample(page, tabsDoc);
+      await page.locator(`#${first}`).focus();
+
+      // 端まで進むと、反対の端へ回る
+      const keys = [["ArrowRight", ids[1]], ["End", last], ["ArrowRight", first], ["ArrowLeft", last], ["Home", first]];
+      for (const [key, id] of keys) {
+        await page.keyboard.press(key);
+        expect(await state(page, tablistId), key).toEqual(only(id));
+      }
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("bar: 印は 1 つだけで、選んだタブの下の中央にある", async ({ page }) => {
+    await openSample(page, tabsDoc);
+    const bar = page.locator("#bar-tablist-1 [data-tab-bar]");
+
+    await page.locator("#bar-tab-2").click();
+    await expect(bar).toHaveCount(1);
+    const place = await bar.evaluate((el) => {
+      const tab = el.parentElement!;
+      const [mark, box] = [el.getBoundingClientRect(), tab.getBoundingClientRect()];
+      const offCenter = mark.left + mark.width / 2 - (box.left + box.width / 2);
+      return [tab.id, mark.width, mark.height, Math.round(offCenter), Math.round(box.bottom - mark.bottom)];
+    });
+    expect(place).toEqual(["bar-tab-2", 56, 4, 0, 0]);
+  });
+
+  test("対照: aria-disabled を見ないと、選べないタブに移ってしまう", async ({ page }) => {
+    const scripts = [replaceOnce(tabsDoc.blockScripts.join("\n"), ':not([aria-disabled="true"])', "")];
+    await openSample(page, tabsDoc, { scripts });
+    await addDisabledTabs(page, "tab-2");
+
+    await page.locator("#tab-1").focus();
+    await page.keyboard.press("ArrowRight");
+    expect((await state(page, "tablist-1")).focused).toEqual(["off-aria-disabled"]);
+  });
+
+  test("対照: タブリストに onkeydown を付けないと、矢印キーで動かない", async ({ page }) => {
+    const html = tabsDoc.html.map((block) => block.code.replace(' onkeydown="handleTabKeydown(event)"', ""));
+    await openSample(page, tabsDoc, { html });
+
+    await page.locator("#tab-1").focus();
+    await page.keyboard.press("ArrowRight");
+    expect(await state(page, "tablist-1")).toEqual(only("tab-1"));
   });
 });
 
@@ -1675,7 +1793,7 @@ test.describe("Date Picker の見本（components/datepicker.md）", () => {
 
   test("対照: キャプチャで受けないと、止めても外側の部品に届く", async ({ page }) => {
     const html = htmlWithScript((code) =>
-      replaceOnce(code, "cells[newIdx].focus(); }\n  }, true);\n", "cells[newIdx].focus(); }\n  });\n")
+      replaceOnce(code, "    }\n  }, true);\n", "    }\n  });\n")
     );
     await openSample(page, datepicker, { html });
 
@@ -1863,5 +1981,125 @@ test.describe("Date Picker の見本（components/datepicker.md）", () => {
     await openCalendar(page);
     expect(await clickNextButton(page)).toBe(0);
     await expect(popup(page)).toBeHidden();
+  });
+
+  /** today を今日にしてカレンダーを開く。フォーカスは今日に移る */
+  const openOn = async (page: Page, today: string, html?: string[]): Promise<string[]> => {
+    await page.clock.setFixedTime(new Date(`${today}T10:00:00`));
+    const errors = await openSample(page, datepicker, { html });
+    await openCalendar(page);
+    return errors;
+  };
+  /** フォーカスのある日付。表示中の年月と、日 */
+  const focusedDate = (page: Page): Promise<string> =>
+    page.evaluate(() => {
+      const day = document.activeElement?.closest('#dp-grid [role="gridcell"]')?.textContent ?? "(日付の外)";
+      return `${document.getElementById("dp-month-label")?.textContent} ${day}日`;
+    });
+  /** Tab で止まる日付 */
+  const tabStop = (page: Page): Locator => popup(page).locator('[role="gridcell"][tabindex="0"]');
+
+  /** [今日, 押すキー, 移る先] */
+  const moves: Array<[string, string, string]> = [
+    ["2027-01-15", "ArrowRight", "2027年 1月 16日"],
+    ["2027-01-31", "ArrowRight", "2027年 2月 1日"],
+    ["2027-01-31", "ArrowDown", "2027年 2月 7日"],
+    ["2027-03-01", "ArrowLeft", "2027年 2月 28日"],
+    ["2027-01-01", "ArrowUp", "2026年 12月 25日"],
+    ["2027-01-15", "PageUp", "2026年 12月 15日"],
+    // 2 月に 31 日は無いので、末日になる
+    ["2027-01-31", "PageDown", "2027年 2月 28日"],
+  ];
+  for (const [today, key, to] of moves) {
+    test(`キーボード: ${today} で ${key} を押すと、${to}に移る`, async ({ page }) => {
+      const errors = await openOn(page, today);
+
+      await page.keyboard.press(key);
+      expect(await focusedDate(page)).toBe(to);
+      await expect(tabStop(page)).toHaveCount(1);
+      await expect(tabStop(page)).toBeFocused();
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test("対照: 移った月に同じ日があるかを見ないと、1 月 31 日からの PageDown が 3 月へ飛ぶ", async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, "Math.min(day, lastDay)", "day"));
+    await openOn(page, "2027-01-31", html);
+
+    await page.keyboard.press("PageDown");
+    expect(await focusedDate(page)).toBe("2027年 3月 3日");
+  });
+
+  test("日付を選ぶと閉じて、ボタンにフォーカスが戻る。今日を選んでも、今日の印は残る", async ({ page }) => {
+    const errors = await openOn(page, "2027-01-15");
+
+    await page.keyboard.press("Enter");
+    await expect(popup(page)).toBeHidden();
+    await expect(trigger(page)).toBeFocused();
+    await expect(page.locator("#dp-value")).toHaveValue("2027-01-15");
+
+    // 開き直すと、選んだ日付から始まる
+    await openCalendar(page);
+    await expect(tabStop(page)).toBeFocused();
+    await expect(tabStop(page)).toHaveAttribute("aria-selected", "true");
+    await expect(tabStop(page)).toHaveAttribute("aria-current", "date");
+    await expect(tabStop(page)).toHaveClass(/(^| )ring-primary-300( |$)/);
+    expect(errors).toEqual([]);
+  });
+
+  test("選んだあとに別の月を見て閉じても、開き直すと、選んだ日付から始まる", async ({ page }) => {
+    await openOn(page, "2027-01-15");
+    await page.keyboard.press("Enter");
+
+    await openCalendar(page);
+    await page.keyboard.press("PageDown");
+    expect(await focusedDate(page)).toBe("2027年 2月 15日");
+    await page.keyboard.press("Escape");
+
+    await openCalendar(page);
+    expect(await focusedDate(page)).toBe("2027年 1月 15日");
+  });
+
+  test("ページを開いたまま日付が変わると、次に開いたときに、今日の印が新しい日に付く", async ({ page }) => {
+    await openOn(page, "2027-01-31");
+    await page.keyboard.press("Escape");
+
+    await page.clock.setFixedTime(new Date("2027-02-01T10:00:00"));
+    await openCalendar(page);
+    expect(await focusedDate(page)).toBe("2027年 2月 1日");
+    await expect(tabStop(page)).toHaveAttribute("aria-current", "date");
+  });
+
+  /** フォームの中のカレンダーで、日付を Enter とクリックで 1 回ずつ選ぶ。返り値は、フォームが送信されようとした回数 */
+  const chooseInForm = async (page: Page, [first, ...rest]: string[]): Promise<number> => {
+    await openOn(page, "2027-01-15", [inForm(first), ...rest]);
+    const submits = await countSubmits(page);
+
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#dp-value")).toHaveValue("2027-01-15");
+    await openCalendar(page);
+    await popup(page).getByRole("gridcell", { name: "20", exact: true }).click();
+    await expect(page.locator("#dp-value")).toHaveValue("2027-01-20");
+    return submits();
+  };
+
+  test("フォームの中に置いても、日付を選んだだけでは送信しない", async ({ page }) => {
+    expect(await chooseInForm(page, htmlWithScript((code) => code))).toBe(0);
+  });
+
+  test('対照: 日付のボタンに type="button" を付けないと、選ぶたびにフォームが送信される', async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, "      cell.setAttribute('type', 'button');\n", ""));
+    expect(await chooseInForm(page, html)).toBe(2);
+  });
+
+  test("対照: 選んだあとにフォーカスを戻さないと、フォーカスがどこにも無くなる", async ({ page }) => {
+    const html = htmlWithScript((code) =>
+      replaceOnce(code, "    document.getElementById('dp-trigger').focus();\n  };\n", "  };\n")
+    );
+    await openOn(page, "2027-01-15", html);
+
+    await page.keyboard.press("Enter");
+    await expect(popup(page)).toBeHidden();
+    await expect.poll(() => focusedName(page)).toBe("(なし)");
   });
 });

@@ -35,22 +35,20 @@
 
 | 方向 | クラス | デフォルト |
 |------|--------|:---------:|
-| Top | `tooltip-top` | Yes |
-| Bottom | `tooltip-bottom` | No |
-| Left | `tooltip-left` | No |
-| Right | `tooltip-right` | No |
+| Top | `bottom-full left-1/2 -translate-x-1/2 mb-2` | Yes |
+| Bottom | `top-full left-1/2 -translate-x-1/2 mt-2` | No |
+| Left | `right-full top-1/2 -translate-y-1/2 mr-2` | No |
+| Right | `left-full top-1/2 -translate-y-1/2 ml-2` | No |
 
 ### 3-2. サイズ制御
 
-```css
-[role="tooltip"] {
-  width: max-content;    /* 内容に合わせて幅を決定 */
-  max-width: 20rem;      /* 320px で折り返し */
-}
+```
+w-max max-w-xs
 ```
 
-- 短いテキスト → 1行で表示（改行しない）
-- 長いテキスト → `max-width: 20rem` で自然に折り返し
+- 短いテキスト → `w-max`（内容の幅）で、1行で表示する
+- 長いテキスト → `max-w-xs`（20rem = 320px）で折り返す
+- `w-max` が無いと、幅がトリガーのボタンに縛られて、短い文も縦長に折り返す
 
 ---
 
@@ -59,7 +57,7 @@
 ### Container
 
 ```
-bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2
+bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2 w-max max-w-xs
 ```
 
 | プロパティ | 値 |
@@ -71,7 +69,7 @@ bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2
 | シャドウ | `shadow-sm` |
 | パディング | `px-3 py-2` |
 | Z-index | `z-20` |
-| サイズ | `width: max-content; max-width: 20rem` |
+| サイズ | `w-max max-w-xs` |
 
 ### アニメーション
 
@@ -105,6 +103,7 @@ transition-opacity duration-200
 ```html
 <div class="relative inline-block">
   <button
+    type="button"
     aria-describedby="tooltip-1"
     onmouseenter="showTooltip('tooltip-1')"
     onmouseleave="hideTooltip('tooltip-1')"
@@ -114,7 +113,7 @@ transition-opacity duration-200
     ボタン
   </button>
   <div id="tooltip-1" role="tooltip"
-    class="tooltip-top absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2 z-20 opacity-0 pointer-events-none transition-opacity duration-200">
+    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2 w-max max-w-xs z-20 opacity-0 pointer-events-none transition-opacity duration-200">
     ツールチップの内容
   </div>
 </div>
@@ -125,6 +124,7 @@ transition-opacity duration-200
 ```html
 <div class="relative inline-block">
   <button
+    type="button"
     aria-label="設定"
     aria-describedby="tooltip-2"
     onmouseenter="showTooltip('tooltip-2')"
@@ -135,7 +135,7 @@ transition-opacity duration-200
     <svg class="w-5 h-5" ...></svg>
   </button>
   <div id="tooltip-2" role="tooltip"
-    class="tooltip-top absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2 z-20 opacity-0 pointer-events-none transition-opacity duration-200">
+    class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 bg-slate-600 text-white text-sm rounded-lg shadow-sm px-3 py-2 w-max max-w-xs z-20 opacity-0 pointer-events-none transition-opacity duration-200">
     設定を開く
   </div>
 </div>

@@ -162,6 +162,7 @@
 ### カードスケルトン
 
 ```html
+<!-- skeleton-pulse を点滅させる CSS は、components/skeleton.md の「スケルトン CSS」にある。無くても、灰色の形は表示される -->
 <div aria-busy="true" role="status" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4">
   <span class="sr-only">読み込み中</span>
   <div class="flex items-center gap-3">
@@ -246,7 +247,7 @@
 ### インラインスピナー（ボタン内）
 
 ```html
-<button disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+<button type="button" disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   <div class="inline-spinner"></div>
   送信中...
 </button>

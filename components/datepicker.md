@@ -64,8 +64,8 @@
 | 状態 | スタイル |
 |------|----------|
 | Default | `text-slate-900 hover:bg-gray-50` |
-| Today | `font-semibold text-primary-500 hover:bg-primary-50` |
-| Selected | `bg-primary-500 text-white font-medium` |
+| Today | `font-semibold ring-1 ring-inset ring-primary-300`（選択中の日付にも重ねる） |
+| Selected | `bg-primary-500 text-white hover:bg-primary-600` |
 | Other Month | `text-slate-300`（表示しない、または薄く表示） |
 | Disabled | `text-slate-300 cursor-not-allowed` |
 | Focus | `ring-2 ring-primary-500/50 ring-inset` |
@@ -124,8 +124,8 @@ Cell           : w-10 h-10 inline-flex items-center justify-center text-sm round
                  transition-colors cursor-pointer
                  focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-inset
 
-Selected       : bg-primary-500 text-white font-medium
-Today          : font-semibold text-primary-500 hover:bg-primary-50
+Selected       : bg-primary-500 text-white hover:bg-primary-600
+Today          : font-semibold ring-1 ring-inset ring-primary-300（選択中の日付にも重ねる）
 Default        : text-slate-900 hover:bg-gray-50
 Disabled       : text-slate-300 cursor-not-allowed
 ```
@@ -158,15 +158,17 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
 | キー | 動作 |
 |------|------|
-| Enter / Space | トリガー: ポップアップ開閉。セル: 日付選択 |
+| Enter / Space | トリガー: ポップアップ開閉。セル: 日付を選び、ポップアップを閉じてトリガーにフォーカス |
 | Escape | ポップアップを閉じてトリガーにフォーカス |
 | Tab / Shift+Tab | 次（前）の要素へ移動する。フォーカスがカレンダーの外へ出ると、ポップアップを閉じる |
 | ArrowLeft | 前日に移動 |
 | ArrowRight | 翌日に移動 |
 | ArrowUp | 前週に移動 |
 | ArrowDown | 翌週に移動 |
-| PageUp | 前月に移動 |
-| PageDown | 翌月に移動 |
+| PageUp | 前月の同じ日に移動（無ければ末日） |
+| PageDown | 翌月の同じ日に移動（無ければ末日） |
+
+矢印キーで月の端を越えると、前後の月に切り替わる。
 
 ### 禁止事項
 
@@ -248,13 +250,15 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
 ```html
 <script>
+// 1 つのページに 2 つ以上置くときは、id（dp-…）と、window に置く関数の名前を、それぞれ別にする
 (function() {
   var currentYear, currentMonth, selectedDate = null;
-  var today = new Date();
 
-  function init() {
-    currentYear = today.getFullYear();
-    currentMonth = today.getMonth();
+  // 選択済みの日付か、今日のある月を表示する
+  function showStartMonth() {
+    var date = selectedDate || new Date();
+    currentYear = date.getFullYear();
+    currentMonth = date.getMonth();
     renderCalendar();
   }
 
@@ -268,10 +272,10 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
     } else {
       popup.classList.remove('hidden');
       trigger.setAttribute('aria-expanded', 'true');
-      renderCalendar();
-      // フォーカスを今日 or 選択済み日付に
+      showStartMonth();
+      // Tab で止まる日付（選択済みの日付か、今日）にフォーカスを移す
       setTimeout(function() {
-        var focus = popup.querySelector('[aria-selected="true"]') || popup.querySelector('[aria-current="date"]') || popup.querySelector('[role="gridcell"]:not([aria-disabled])');
+        var focus = popup.querySelector('[role="gridcell"][tabindex="0"]');
         if (focus) focus.focus();
       }, 50);
     }
@@ -297,12 +301,12 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
     document.getElementById('dp-display').classList.remove('text-slate-500');
     document.getElementById('dp-display').classList.add('text-slate-900');
     toggleDatePicker();
+    // 閉じると、押した日付ごと隠れてフォーカスの位置が失われる。Trigger に戻す
+    document.getElementById('dp-trigger').focus();
   };
 
   window.dpSelectToday = function() {
     var t = new Date();
-    currentYear = t.getFullYear();
-    currentMonth = t.getMonth();
     dpSelectDate(t.getFullYear(), t.getMonth(), t.getDate());
   };
 
@@ -313,6 +317,7 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
     var grid = document.getElementById('dp-grid');
     grid.innerHTML = '';
 
+    var today = new Date();
     var firstDay = new Date(currentYear, currentMonth, 1).getDay();
     var daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
 
@@ -335,13 +340,15 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
       var cls = 'w-10 h-10 inline-flex items-center justify-center text-sm rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:ring-inset';
       if (isSelected) {
-        cls += ' bg-primary-500 text-white font-medium';
+        cls += ' bg-primary-500 text-white hover:bg-primary-600';
         cell.setAttribute('aria-selected', 'true');
-      } else if (isToday) {
-        cls += ' font-semibold text-primary-500 hover:bg-primary-50';
-        cell.setAttribute('aria-current', 'date');
       } else {
         cls += ' text-slate-900 hover:bg-gray-50';
+      }
+      // 今日の印は、選択中の日付にも重ねる
+      if (isToday) {
+        cls += ' font-semibold ring-1 ring-inset ring-primary-300';
+        cell.setAttribute('aria-current', 'date');
       }
       cell.className = cls;
 
@@ -351,6 +358,27 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
 
       grid.appendChild(cell);
     }
+
+    // Tab で止まるのは、選択済みの日付。無ければ今日、今日も無ければ 1 日
+    setTabStop(grid.querySelector('[aria-selected="true"]') || grid.querySelector('[aria-current="date"]') || grid.querySelector('[role="gridcell"]'));
+  }
+
+  // cell だけを Tab で止まるようにする。ほかの日付へは矢印キーで移る
+  function setTabStop(cell) {
+    document.querySelectorAll('#dp-grid [role="gridcell"]').forEach(function(el) {
+      el.tabIndex = el === cell ? 0 : -1;
+    });
+  }
+
+  // その日付のある月を表示して、フォーカスを移す。0 日や 32 日のように月の範囲を越えた日は、前後の月の日付になる
+  function focusDate(year, month, day) {
+    var date = new Date(year, month, day);
+    currentYear = date.getFullYear();
+    currentMonth = date.getMonth();
+    renderCalendar();
+    var cell = document.querySelectorAll('#dp-grid [role="gridcell"]')[date.getDate() - 1];
+    setTabStop(cell);
+    cell.focus();
   }
 
   // 外部クリックで閉じる
@@ -387,22 +415,24 @@ Button         : w-full text-center text-sm font-medium text-primary-500 hover:t
         }
       }, 0);
     }
-    // グリッド内の矢印キーナビ
-    if (!e.target.closest('#dp-grid')) return;
-    var cells = Array.from(document.querySelectorAll('#dp-grid [role="gridcell"]'));
-    var idx = cells.indexOf(e.target);
-    if (idx === -1) return;
-    var newIdx = -1;
-    if (e.key === 'ArrowRight') newIdx = Math.min(idx + 1, cells.length - 1);
-    else if (e.key === 'ArrowLeft') newIdx = Math.max(idx - 1, 0);
-    else if (e.key === 'ArrowDown') newIdx = Math.min(idx + 7, cells.length - 1);
-    else if (e.key === 'ArrowUp') newIdx = Math.max(idx - 7, 0);
-    else if (e.key === 'PageUp') { e.preventDefault(); dpPrevMonth(); return; }
-    else if (e.key === 'PageDown') { e.preventDefault(); dpNextMonth(); return; }
-    if (newIdx >= 0 && newIdx !== idx) { e.preventDefault(); cells[newIdx].focus(); }
+    // グリッドの中の移動。矢印キーは日と週、PageUp / PageDown は月を移る
+    var cell = e.target.closest('#dp-grid [role="gridcell"]');
+    if (!cell) return;
+    var day = Number(cell.textContent);
+    var days = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    var months = { PageUp: -1, PageDown: 1 }[e.key];
+    if (days) {
+      e.preventDefault();
+      focusDate(currentYear, currentMonth, day + days);
+    } else if (months) {
+      e.preventDefault();
+      // 移った月に同じ日が無ければ、その月の末日にする
+      var lastDay = new Date(currentYear, currentMonth + months + 1, 0).getDate();
+      focusDate(currentYear, currentMonth + months, Math.min(day, lastDay));
+    }
   }, true);
 
-  init();
+  showStartMonth();
 })();
 </script>
 ```

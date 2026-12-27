@@ -55,6 +55,7 @@ test.describe("文書の見本: ボタンが呼ぶ関数", () => {
         "components/dropdown.md",
         "components/modal.md",
         "components/sidebar.md",
+        "components/tabs.md",
         "components/toast.md",
       ])
     );
@@ -73,6 +74,7 @@ test.describe("文書の見本: ボタンが呼ぶ関数", () => {
     ["components/copy-button.md", ["copyText", "copyCode"]],
     ["components/dropdown.md", ["toggleMenu"]],
     ["components/modal.md", ["openModal", "closeModal"]],
+    ["components/tabs.md", ["handleTabKeydown", "switchTab", "switchBarTab"]],
     ["components/toast.md", ["closeToast", "showToast"]],
   ] as const) {
     test(`対照: ${path} から JavaScript を外すと、${names.join("・")} が見つからなくなる`, () => {

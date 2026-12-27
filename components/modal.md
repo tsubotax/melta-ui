@@ -171,15 +171,16 @@
   削除する
 </button>
 
-<!-- モーダル本体。閉じている間は hidden にする -->
+<!-- モーダル本体。<body> の直下に置き、閉じている間は hidden にする -->
 <div id="confirm-modal" class="hidden">
   <!-- Overlay（クリックで閉じる） -->
   <div class="fixed inset-0 bg-black/50 z-40" onclick="closeModal('confirm-modal')"></div>
   <!-- Dialog。外側のクリックを Overlay に通すため pointer-events-none にし、中の箱で pointer-events-auto に戻す。
-       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto と、箱の m-auto） -->
+       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto）。
+       箱の上下は *:my-auto で中央に置く。items-center で置くと、高い箱の上が画面の外に切れて届かない -->
   <div role="dialog" aria-modal="true" aria-labelledby="modal-title"
-    class="fixed inset-0 flex z-50 p-4 overflow-y-auto pointer-events-none">
-    <div class="m-auto bg-white rounded-xl shadow-xl w-full max-w-sm pointer-events-auto">
+    class="fixed inset-0 flex justify-center z-50 p-4 overflow-y-auto *:my-auto pointer-events-none">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm pointer-events-auto">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
         <h2 id="modal-title" class="text-lg font-semibold text-slate-900">このアイテムを削除しますか？</h2>
@@ -216,15 +217,16 @@
   アイテムを追加
 </button>
 
-<!-- モーダル本体。閉じている間は hidden にする -->
+<!-- モーダル本体。<body> の直下に置き、閉じている間は hidden にする -->
 <div id="form-modal" class="hidden">
   <!-- Overlay（クリックで閉じる） -->
   <div class="fixed inset-0 bg-black/50 z-40" onclick="closeModal('form-modal')"></div>
   <!-- Dialog。外側のクリックを Overlay に通すため pointer-events-none にし、中の箱で pointer-events-auto に戻す。
-       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto と、箱の m-auto） -->
+       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto）。
+       箱の上下は *:my-auto で中央に置く。items-center で置くと、高い箱の上が画面の外に切れて届かない -->
   <div role="dialog" aria-modal="true" aria-labelledby="form-modal-title"
-    class="fixed inset-0 flex z-50 p-4 overflow-y-auto pointer-events-none">
-    <div class="m-auto bg-white rounded-xl shadow-xl w-full max-w-lg pointer-events-auto">
+    class="fixed inset-0 flex justify-center z-50 p-4 overflow-y-auto *:my-auto pointer-events-none">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-lg pointer-events-auto">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
         <h2 id="form-modal-title" class="text-lg font-semibold text-slate-900">アイテムを追加</h2>
@@ -282,15 +284,16 @@
   一覧に戻る
 </button>
 
-<!-- モーダル本体。閉じている間は hidden にする -->
+<!-- モーダル本体。<body> の直下に置き、閉じている間は hidden にする -->
 <div id="alert-modal" class="hidden">
   <!-- Overlay（クリックで閉じない） -->
   <div class="fixed inset-0 bg-black/50 z-40"></div>
   <!-- Dialog。外側のクリックを Overlay に通すため pointer-events-none にし、中の箱で pointer-events-auto に戻す。
-       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto と、箱の m-auto） -->
+       中身が画面より高いときは、Dialog の中をスクロールする（overflow-y-auto）。
+       箱の上下は *:my-auto で中央に置く。items-center で置くと、高い箱の上が画面の外に切れて届かない -->
   <div role="alertdialog" aria-modal="true" aria-labelledby="alert-modal-title" aria-describedby="alert-modal-desc"
-    class="fixed inset-0 flex z-50 p-4 overflow-y-auto pointer-events-none">
-    <div class="m-auto bg-white rounded-xl shadow-xl w-full max-w-sm pointer-events-auto">
+    class="fixed inset-0 flex justify-center z-50 p-4 overflow-y-auto *:my-auto pointer-events-none">
+    <div class="bg-white rounded-xl shadow-xl w-full max-w-sm pointer-events-auto">
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-200">
         <div class="flex items-center gap-2">

@@ -66,9 +66,8 @@ const modalHtmlWith = (id: string, edit: (code: string) => string): string[] => 
   return blocks.map((code) => (code === hits[0] ? edit(code) : code));
 };
 
-// Dialog（画面を覆う枠）と、その中の箱の class
-const FRAME_CLASS = 'class="fixed inset-0 flex z-50 p-4 overflow-y-auto pointer-events-none"';
-const PANEL_START = 'class="m-auto bg-white';
+// Dialog（画面を覆う枠）の class
+const FRAME_CLASS = 'class="fixed inset-0 flex justify-center z-50 p-4 overflow-y-auto *:my-auto pointer-events-none"';
 
 /** 箱の外（画面の左上の近く）を押す */
 const clickOutside = (page: Page): Promise<void> => page.mouse.click(20, 20);
@@ -126,7 +125,7 @@ test.describe("Modal の見本（components/modal.md）: 開閉", () => {
 
   test("対照: Dialog の pointer-events-none を外すと、箱の外を押しても閉じない", async ({ page }) => {
     const html = modalHtmlWith(CONFIRM, (code) =>
-      replaceOnce(code, FRAME_CLASS, 'class="fixed inset-0 flex z-50 p-4 overflow-y-auto"')
+      replaceOnce(code, FRAME_CLASS, replaceOnce(FRAME_CLASS, " pointer-events-none", ""))
     );
     await openSample(page, modalDoc, { html });
 
@@ -350,7 +349,7 @@ test.describe("Modal の見本（components/modal.md）: 中身が画面より�
 
   test("対照: Dialog の overflow-y-auto を外すと、下のボタンに届かない", async ({ page }) => {
     const html = modalHtmlWith(FORM, (code) =>
-      replaceOnce(code, FRAME_CLASS, 'class="fixed inset-0 flex z-50 p-4 pointer-events-none"')
+      replaceOnce(code, FRAME_CLASS, replaceOnce(FRAME_CLASS, " overflow-y-auto", ""))
     );
     await openSample(page, modalDoc, { html, viewport: LOW });
 
@@ -363,15 +362,7 @@ test.describe("Modal の見本（components/modal.md）: 中身が画面より�
 
   test("対照: 箱を items-center で中央に置くと、上の × が画面の外に切れて届かない", async ({ page }) => {
     const html = modalHtmlWith(FORM, (code) =>
-      replaceOnce(
-        replaceOnce(
-          code,
-          FRAME_CLASS,
-          'class="fixed inset-0 flex items-center justify-center z-50 p-4 overflow-y-auto pointer-events-none"'
-        ),
-        PANEL_START,
-        'class="bg-white'
-      )
+      replaceOnce(code, FRAME_CLASS, replaceOnce(FRAME_CLASS, " *:my-auto", " items-center"))
     );
     await openSample(page, modalDoc, { html, viewport: LOW });
 

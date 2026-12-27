@@ -70,9 +70,9 @@ Default → Hover(scale 1.05) → Active(scale 0.9) → Copied(icon swap) → De
 
 ### アイコン切替の仕組み
 
-- 2つの SVG を `position: absolute` で重ねる
+- 2つの SVG を `absolute` で重ねる。基準になる Container は `relative`（位置を指定するときは `absolute`）と `inline-flex items-center justify-center`
 - `opacity` + `scale` の同時遷移で pop エフェクトを実現
-- `.copied` クラスの付け外しで状態を制御
+- `.copied` クラスの付け外しで状態を制御。Container の `group` と、アイコンの `group-[.copied]:` が受け持つ
 - コピーに成功したときだけ `.copied` を付ける。失敗したとき（権限がない、`http` のページなど）は表示を変えない
 
 ### JavaScript
@@ -112,7 +112,7 @@ function copyCode(button) {
 ### 必須事項
 - `aria-label="コピー"` 必須（アイコンのみボタンのため）
 - コピー完了時に `aria-label` を `"コピーしました"` に更新し、2秒後に戻す
-- フォーカスリング: `focus:ring-2 focus:ring-primary-500/50`
+- フォーカスリング: `focus-visible:ring-2 focus-visible:ring-primary-500/50`
 - `prefers-reduced-motion: reduce` 時は `scale` アニメーションを無効化し、`opacity` 切替のみにする
 
 ### 禁止事項
@@ -123,87 +123,29 @@ function copyCode(button) {
 
 ---
 
-## 6. CSS
+## 6. Tailwind サンプル
 
-```css
-/* ボタン本体 */
-.copy-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0; /* border-slate-200 */
-  border-radius: 0.75rem;    /* rounded-xl */
-  width: 40px;
-  height: 40px;
-  cursor: pointer;
-  transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-.copy-button:hover {
-  transform: scale(1.05);
-  background-color: #f8fafc; /* hover:bg-slate-50 */
-}
-
-.copy-button:active {
-  transform: scale(0.9);
-  transition: transform 0.1s ease-out;
-}
-
-.copy-button:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.5); /* ring-primary-500/50 */
-}
-
-/* アイコン共通 */
-.copy-button .cb-icon {
-  position: absolute;
-  transition: opacity 0.18s ease,
-              transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-}
-
-/* デフォルト: コピーアイコン表示、チェック非表示 */
-.copy-button .cb-icon-copy  { opacity: 1; transform: scale(1); }
-.copy-button .cb-icon-check { opacity: 0; transform: scale(0.5); }
-
-/* コピー完了時 */
-.copy-button.copied .cb-icon-copy  { opacity: 0; transform: scale(0.5); }
-.copy-button.copied .cb-icon-check { opacity: 1; transform: scale(1); }
-
-/* アクセシビリティ: モーション軽減 */
-@media (prefers-reduced-motion: reduce) {
-  .copy-button,
-  .copy-button .cb-icon {
-    transition-duration: 0.01ms;
-  }
-  .copy-button:hover,
-  .copy-button:active {
-    transform: none;
-  }
-}
-```
-
----
-
-## 7. Tailwind サンプル
-
-> HTML は、§6 の CSS と §4 の JavaScript と組で使う。アイコンの重ね合わせと切替は §6 の CSS が受け持つ。
+> HTML は、§4 の JavaScript と組で使う。
 
 ### Medium（デフォルト — Outlined）
 
 ```html
 <button
   type="button"
-  class="copy-button"
+  class="group relative inline-flex items-center justify-center w-10 h-10 rounded-xl
+         bg-white border border-slate-200 cursor-pointer hover:bg-gray-50
+         transition-transform duration-[250ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)]
+         hover:scale-105 active:scale-90 active:duration-100 active:ease-out
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50
+         motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
   aria-label="コピー"
   onclick="copyText(this, '対象テキスト')"
 >
-  <svg class="cb-icon cb-icon-copy w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <svg class="absolute w-5 h-5 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-0 group-[.copied]:scale-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="13" height="13" rx="2.5" ry="2.5"></rect>
     <path d="M8 21h11a2 2 0 0 0 2-2v-11"></path>
   </svg>
-  <svg class="cb-icon cb-icon-check w-5 h-5" viewBox="0 0 24 24">
+  <svg class="absolute w-5 h-5 opacity-0 scale-50 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-100 group-[.copied]:scale-100" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.15"/>
     <polyline points="7 12.5 10.5 16 17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
@@ -215,16 +157,20 @@ function copyCode(button) {
 ```html
 <button
   type="button"
-  class="copy-button"
-  style="width:32px;height:32px;border:none;background:transparent;"
+  class="group relative inline-flex items-center justify-center w-8 h-8 rounded-lg
+         bg-transparent cursor-pointer hover:bg-gray-50
+         transition-transform duration-[250ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)]
+         hover:scale-105 active:scale-90 active:duration-100 active:ease-out
+         focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50
+         motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
   aria-label="コピー"
   onclick="copyText(this, '対象テキスト')"
 >
-  <svg class="cb-icon cb-icon-copy w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <svg class="absolute w-4 h-4 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-0 group-[.copied]:scale-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
     <rect x="3" y="3" width="13" height="13" rx="2.5" ry="2.5"></rect>
     <path d="M8 21h11a2 2 0 0 0 2-2v-11"></path>
   </svg>
-  <svg class="cb-icon cb-icon-check w-4 h-4" viewBox="0 0 24 24">
+  <svg class="absolute w-4 h-4 opacity-0 scale-50 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-100 group-[.copied]:scale-100" viewBox="0 0 24 24">
     <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.15"/>
     <polyline points="7 12.5 10.5 16 17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>
@@ -238,16 +184,20 @@ function copyCode(button) {
   <pre class="text-sm text-slate-100"><code>npm install melta-ui</code></pre>
   <button
     type="button"
-    class="copy-button top-3 right-3 text-slate-400 hover:text-slate-200"
-    style="position:absolute;width:32px;height:32px;border:none;background:transparent;"
+    class="group absolute top-3 right-3 inline-flex items-center justify-center w-8 h-8 rounded-lg
+           bg-transparent text-slate-400 cursor-pointer hover:text-slate-200
+           transition-transform duration-[250ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)]
+           hover:scale-105 active:scale-90 active:duration-100 active:ease-out
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50
+           motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100"
     aria-label="コピー"
     onclick="copyCode(this)"
   >
-    <svg class="cb-icon cb-icon-copy w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <svg class="absolute w-4 h-4 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-0 group-[.copied]:scale-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
       <rect x="3" y="3" width="13" height="13" rx="2.5" ry="2.5"></rect>
       <path d="M8 21h11a2 2 0 0 0 2-2v-11"></path>
     </svg>
-    <svg class="cb-icon cb-icon-check w-4 h-4" viewBox="0 0 24 24">
+    <svg class="absolute w-4 h-4 opacity-0 scale-50 transition duration-[180ms] ease-[cubic-bezier(0.175,0.885,0.32,1.275)] motion-reduce:transition-none group-[.copied]:opacity-100 group-[.copied]:scale-100" viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="11" fill="currentColor" opacity="0.15"/>
       <polyline points="7 12.5 10.5 16 17 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
