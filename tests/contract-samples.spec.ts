@@ -168,7 +168,7 @@ test.describe("文書の JavaScript の、印の付け忘れ", () => {
   /** 契約へ写す印の無い、JavaScript のコードブロックの数 */
   const unmarked = (markdown: string): number =>
     codeBlocks(markdown).filter(
-      ({ lang, info, code }) => (/^(javascript|js)$/.test(lang) || code.includes("<script")) && !/\scontract\b/.test(info)
+      ({ lang, info, code }) => (/^(javascript|js)$/.test(lang) || /<script\b/i.test(code)) && !/\scontract\b/i.test(info)
     ).length;
   const read = (file: string): string => readFileSync(join("components", file), "utf-8");
 

@@ -2047,17 +2047,27 @@ test.describe("Date Picker の見本（components/datepicker.md）", () => {
     expect(errors).toEqual([]);
   });
 
-  test("選んだあとに別の月を見て閉じても、開き直すと、選んだ日付から始まる", async ({ page }) => {
-    await openOn(page, "2027-01-15");
+  /** 今日（1 月 15 日）とは別の月の、2 月 15 日を選ぶ。次に開いて別の月を見て、閉じる。返り値は、もう一度開いたときの日付 */
+  const reopenAfterBrowsing = async (page: Page, html?: string[]): Promise<string> => {
+    await openOn(page, "2027-01-15", html);
+    await page.keyboard.press("PageDown");
     await page.keyboard.press("Enter");
+    await expect(page.locator("#dp-value")).toHaveValue("2027-02-15");
 
     await openCalendar(page);
     await page.keyboard.press("PageDown");
-    expect(await focusedDate(page)).toBe("2027年 2月 15日");
     await page.keyboard.press("Escape");
-
     await openCalendar(page);
-    expect(await focusedDate(page)).toBe("2027年 1月 15日");
+    return focusedDate(page);
+  };
+
+  test("選んだあとに別の月を見て閉じても、開き直すと、選んだ日付から始まる", async ({ page }) => {
+    expect(await reopenAfterBrowsing(page)).toBe("2027年 2月 15日");
+  });
+
+  test("対照: 選んだ日付を見ないと、開き直したときに、今日から始まってしまう", async ({ page }) => {
+    const html = htmlWithScript((code) => replaceOnce(code, "selectedDate || new Date()", "new Date()"));
+    expect(await reopenAfterBrowsing(page, html)).toBe("2027年 1月 15日");
   });
 
   test("ページを開いたまま日付が変わると、次に開いたときに、今日の印が新しい日に付く", async ({ page }) => {
