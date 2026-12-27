@@ -25,7 +25,7 @@ UI を生成する前に DESIGN.md を読むこと。exact value は design/cont
 - [breadcrumb](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/breadcrumb.contract.json): 階層パスナビゲーション。ol要素で構造化。
 - [button](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/button.contract.json): CTA / secondary / icon button。3階層ヒエラルキー。
 - [card](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/card.contract.json): コンテンツコンテナ。Basic / Metrics / Media / Action / Link の5バリエーション。
-- [checkbox](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/checkbox.contract.json): 複数選択フォームコントロール。CSS 18px サイズ。
+- [checkbox](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/checkbox.contract.json): 複数選択フォームコントロール。16px サイズ。
 - [copy-button](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/copy-button.contract.json): クリップボードコピー + pop アニメーション付きアイコンボタン。
 - [datepicker](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/datepicker.contract.json): 日付選択コンポーネント。カレンダーポップアップ + キーボードナビ。
 - [divider](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/components/divider.contract.json): セクション間の視覚的区切り。水平 / テキスト付き / 垂直の3パターン。

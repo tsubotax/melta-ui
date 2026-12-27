@@ -130,7 +130,7 @@
 
 ### 6-1. 基本
 
-```html
+```html contract=default
 <div>
   <label for="field-title" class="block text-sm font-medium text-slate-700 mb-1">タイトル</label>
   <input
@@ -172,7 +172,7 @@
 
 ### 6-3. エラー
 
-```html
+```html contract=error
 <div>
   <label for="field-email" class="block text-sm font-medium text-slate-700 mb-1">
     メールアドレス

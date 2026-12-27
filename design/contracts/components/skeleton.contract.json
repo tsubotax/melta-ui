@@ -51,7 +51,7 @@
     "role": "status",
     "required": [
       "aria-busy=\"true\"",
-      "aria-label=\"読み込み中\""
+      "sr-only text（読み込み中）"
     ],
     "keyboard": [],
     "focusRing": "N/A"
@@ -78,7 +78,7 @@
       "severity": "error"
     }
   ],
-  "htmlSample": "<div aria-busy=\"true\" role=\"status\" aria-label=\"読み込み中\" class=\"bg-slate-200 rounded-md h-4 w-full skeleton-pulse\"></div>",
+  "htmlSample": "<!-- skeleton-pulse を点滅させる CSS は、components/skeleton.md の「スケルトン CSS」にある。無くても、灰色の形は表示される -->\n<div aria-busy=\"true\" role=\"status\" class=\"bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-4\">\n  <span class=\"sr-only\">読み込み中</span>\n  <div class=\"flex items-center gap-3\">\n    <div class=\"w-10 h-10 rounded-full bg-slate-200 skeleton-pulse\"></div>\n    <div class=\"flex-1 space-y-2\">\n      <div class=\"h-4 bg-slate-200 rounded-md w-3/4 skeleton-pulse\"></div>\n      <div class=\"h-3 bg-slate-200 rounded-md w-1/2 skeleton-pulse\"></div>\n    </div>\n  </div>\n  <div class=\"space-y-2\">\n    <div class=\"h-3 bg-slate-200 rounded-md w-full skeleton-pulse\"></div>\n    <div class=\"h-3 bg-slate-200 rounded-md w-5/6 skeleton-pulse\"></div>\n  </div>\n</div>",
   "platformSemantics": {
     "elevation": "APP は製品テーマに合わせて影なしを明示選択できる。省略時は従来の影を維持する。影なし時は押下中も elevation.none のみを読み、sm/md を参照しない。Skeleton の text/circle はカードの elevation を参照しない。"
   }

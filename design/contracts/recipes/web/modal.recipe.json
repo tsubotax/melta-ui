@@ -6,13 +6,13 @@
   "generatedFrom": "components/modal.contract.json",
   "variants": {
     "confirmation": {
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     },
     "form": {
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     },
     "alert": {
-      "tailwind": "fixed inset-0 flex items-center justify-center z-50"
+      "tailwind": "fixed inset-0 flex justify-center z-50 overflow-y-auto *:my-auto"
     }
   },
   "sizes": {

@@ -66,11 +66,10 @@
 | Inactive | `flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer` |
 | Disabled | `flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-300 cursor-not-allowed` |
 
-**bar インジケーター**（Active 時のみ、子要素 `<span>` で配置）:
+**bar インジケーター**（Active 時のみ、子要素 `<span data-tab-bar>` で配置）:
 
-```css
-position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
-width: 56px; height: 4px; background: var(--color-primary-500); border-radius: 2px;
+```
+absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-1 rounded-[2px] bg-primary-500
 ```
 
 ### 3-4. フォーカス
@@ -147,10 +146,10 @@ py-4
 
 ### キーボードナビゲーション JavaScript
 
-```javascript
-function handleTabKeydown(tablistId, event) {
-  var tablist = document.getElementById(tablistId);
-  var tabs = Array.from(tablist.querySelectorAll('[role="tab"]:not([disabled])'));
+```javascript contract=underline,bar
+// 矢印キー・Home・End で、ほかのタブへ移る。選べないタブは飛ばす。role="tablist" の要素の onkeydown に付ける
+function handleTabKeydown(event) {
+  var tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]:not([disabled]):not([aria-disabled="true"])'));
   var index = tabs.indexOf(event.target);
   var next = -1;
   switch (event.key) {
@@ -161,18 +160,13 @@ function handleTabKeydown(tablistId, event) {
     default: return;
   }
   event.preventDefault();
-  switchTab(tablistId, tabs[next].id);
+  // 移った先のタブを押したことにして、パネルも切り替える（onclick の switchTab か switchBarTab が動く）
+  tabs[next].click();
   tabs[next].focus();
 }
 ```
 
-サンプル HTML の各タブボタンに `onkeydown` を追加する:
-
-```html
-<button role="tab" ... onclick="switchTab('tablist-1', 'tab-1')" onkeydown="handleTabKeydown('tablist-1', event)">
-  一般
-</button>
-```
+タブリスト（`role="tablist"` の要素）に、`onkeydown="handleTabKeydown(event)"` を付ける。underline と bar のどちらでも使える。§6 の見本には付けてある。
 
 > 共通: prohibited.md「カラー」「アクセシビリティ」参照
 
@@ -182,24 +176,24 @@ function handleTabKeydown(tablistId, event) {
 
 ### underline: 基本タブ
 
-```html
+```html contract=underline
 <div>
-  <div role="tablist" aria-label="設定タブ" class="flex border-b border-slate-200" id="tablist-1">
-    <button role="tab" aria-selected="true" aria-controls="panel-1" id="tab-1" tabindex="0"
+  <div role="tablist" aria-label="設定タブ" class="flex border-b border-slate-200" id="tablist-1" onkeydown="handleTabKeydown(event)">
+    <button type="button" role="tab" aria-selected="true" aria-controls="tab-panel-1" id="tab-1" tabindex="0"
       class="px-4 py-2.5 text-sm font-semibold text-primary-500 border-b-2 border-primary-500 cursor-default outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchTab('tablist-1', 'tab-1')">
       一般
     </button>
-    <button role="tab" aria-selected="false" aria-controls="panel-2" id="tab-2" tabindex="-1"
+    <button type="button" role="tab" aria-selected="false" aria-controls="tab-panel-2" id="tab-2" tabindex="-1"
       class="px-4 py-2.5 text-sm font-medium text-slate-500 border-b-2 border-transparent hover:text-slate-700 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchTab('tablist-1', 'tab-2')">
       通知
     </button>
   </div>
-  <div id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" class="py-4">
+  <div id="tab-panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" class="py-4">
     <p class="text-sm text-body">一般設定の内容</p>
   </div>
-  <div id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" class="py-4 hidden">
+  <div id="tab-panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" class="py-4 hidden">
     <p class="text-sm text-body">通知設定の内容</p>
   </div>
 </div>
@@ -208,7 +202,7 @@ function handleTabKeydown(tablistId, event) {
 ### underline: Disabled タブ
 
 ```html
-<button role="tab" aria-selected="false" tabindex="-1" disabled aria-disabled="true"
+<button type="button" role="tab" aria-selected="false" tabindex="-1" disabled aria-disabled="true"
   class="px-4 py-2.5 text-sm font-medium text-slate-300 border-b-2 border-transparent cursor-not-allowed">
   エンタープライズ
 </button>
@@ -216,7 +210,7 @@ function handleTabKeydown(tablistId, event) {
 
 ### underline: JavaScript
 
-```javascript
+```javascript contract=underline
 function switchTab(tablistId, activeTabId) {
   var tablist = document.getElementById(tablistId);
   var tabs = tablist.querySelectorAll('[role="tab"]');
@@ -226,7 +220,7 @@ function switchTab(tablistId, activeTabId) {
     if (tab.id === activeTabId) {
       tab.setAttribute('aria-selected', 'true');
       tab.setAttribute('tabindex', '0');
-      tab.classList.remove('text-slate-500', 'border-transparent', 'font-medium', 'cursor-pointer');
+      tab.classList.remove('text-slate-500', 'border-transparent', 'font-medium', 'hover:text-slate-700', 'cursor-pointer');
       tab.classList.add('text-primary-500', 'border-primary-500', 'font-semibold', 'cursor-default');
       if (panel) panel.classList.remove('hidden');
     } else {
@@ -234,7 +228,7 @@ function switchTab(tablistId, activeTabId) {
       tab.setAttribute('tabindex', '-1');
       tab.classList.remove('text-primary-500', 'border-primary-500', 'font-semibold', 'cursor-default');
       if (!tab.disabled) {
-        tab.classList.add('text-slate-500', 'border-transparent', 'font-medium', 'cursor-pointer');
+        tab.classList.add('text-slate-500', 'border-transparent', 'font-medium', 'hover:text-slate-700', 'cursor-pointer');
       }
       if (panel) panel.classList.add('hidden');
     }
@@ -244,21 +238,21 @@ function switchTab(tablistId, activeTabId) {
 
 ### bar: 基本タブ
 
-```html
+```html contract=bar
 <div>
-  <div role="tablist" aria-label="プロフィールタブ" class="flex border-b border-slate-200" id="bar-tablist-1">
-    <button role="tab" aria-selected="true" aria-controls="bar-panel-1" id="bar-tab-1" tabindex="0"
+  <div role="tablist" aria-label="プロフィールタブ" class="flex border-b border-slate-200" id="bar-tablist-1" onkeydown="handleTabKeydown(event)">
+    <button type="button" role="tab" aria-selected="true" aria-controls="bar-panel-1" id="bar-tab-1" tabindex="0"
       class="flex-1 relative flex items-center justify-center py-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchBarTab('bar-tablist-1', 'bar-tab-1')">
       投稿
-      <span style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:4px;background:var(--color-primary-500);border-radius:2px"></span>
+      <span data-tab-bar class="absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-1 rounded-[2px] bg-primary-500"></span>
     </button>
-    <button role="tab" aria-selected="false" aria-controls="bar-panel-2" id="bar-tab-2" tabindex="-1"
+    <button type="button" role="tab" aria-selected="false" aria-controls="bar-panel-2" id="bar-tab-2" tabindex="-1"
       class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchBarTab('bar-tablist-1', 'bar-tab-2')">
       いいね
     </button>
-    <button role="tab" aria-selected="false" aria-controls="bar-panel-3" id="bar-tab-3" tabindex="-1"
+    <button type="button" role="tab" aria-selected="false" aria-controls="bar-panel-3" id="bar-tab-3" tabindex="-1"
       class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchBarTab('bar-tablist-1', 'bar-tab-3')">
       メディア
@@ -278,23 +272,21 @@ function switchTab(tablistId, activeTabId) {
 
 ### bar: JavaScript
 
-```javascript
+```javascript contract=bar
 function switchBarTab(tablistId, activeTabId) {
   var tablist = document.getElementById(tablistId);
   var tabs = tablist.querySelectorAll('[role="tab"]');
-  var indicator = '<span style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:4px;background:var(--color-primary-500);border-radius:2px"></span>';
+  var bar = tablist.querySelector('[data-tab-bar]');
   tabs.forEach(function(tab) {
     var panelId = tab.getAttribute('aria-controls');
     var panel = document.getElementById(panelId);
-    // インジケーターバーを除去
-    var bar = tab.querySelector('span[style]');
-    if (bar) bar.remove();
     if (tab.id === activeTabId) {
       tab.setAttribute('aria-selected', 'true');
       tab.setAttribute('tabindex', '0');
       tab.classList.remove('text-slate-400', 'font-medium', 'hover:text-slate-600');
       tab.classList.add('text-slate-900', 'font-semibold');
-      tab.insertAdjacentHTML('beforeend', indicator);
+      // インジケーターバーを、選択したタブへ移す
+      tab.appendChild(bar);
       if (panel) panel.classList.remove('hidden');
     } else {
       tab.setAttribute('aria-selected', 'false');

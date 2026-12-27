@@ -112,7 +112,8 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 | 対象 | ファイル |
 |---|---|
 | デザイントークン | `design/contracts/tokens.json` |
-| コンポーネント契約 | `design/contracts/components/*.contract.json` |
+| コンポーネント契約 | `design/contracts/components/*.contract.json`（`htmlSample` を除く） |
+| コンポーネントの見本 | `components/*.md` の `contract` の印を付けたコードブロック |
 | 禁止ルール | `design/contracts/rules.json` |
 | APP 向けレシピ | `design/contracts/recipes/app/*.recipe.json`（手書きの authoring source） |
 | デザイン憲法の本文 | `DESIGN.md`（本文・原則・Quick Reference の意味） |
@@ -122,6 +123,7 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 
 | 生成物 | 生成コマンド | 生成元 |
 |---|---|---|
+| `design/contracts/components/*.contract.json` の `htmlSample` | `npm run design:samples` | `components/*.md` の `contract` の印を付けたコードブロック |
 | `metadata/components.json` | `npm run design:build` | `design/contracts/components/*.contract.json` + `rules.json` + `recipes/app/*.recipe.json` |
 | `llms.txt` / `llms-full.txt` | `npm run design:llms` | contracts + DESIGN.md ほか |
 | `design/contracts/recipes/web/*.recipe.json` | `npm run design:recipes` | 契約の `tailwind` フィールド |
@@ -133,8 +135,8 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 | `docs/index.html` の統計・バージョン表示 | `npm run design:update-showcase` | contracts + `package.json` |
 | `dist/` | `npm run build` | `src/` |
 
-`npm run design:build` は build-legacy → recipes → DESIGN.md front matter → Tailwind CSS 4 用テーマ → DTCG → llms.txt → tsc
-をまとめて回すので、契約を触ったらまずこれを実行してください。
+`npm run design:build` は 契約の見本 → build-legacy → recipes → DESIGN.md front matter → Tailwind CSS 4 用テーマ → DTCG → llms.txt → tsc
+をまとめて回すので、契約か `components/*.md` の見本を触ったらまずこれを実行してください。
 
 ### 人間の承認が要る変更（write-protect）
 
@@ -161,10 +163,12 @@ PR でこれらに触れる場合は、**変更理由を PR 本文に書いて�
 
 ### 新しいコンポーネントを足すとき
 
-1. `design/contracts/components/<name>.contract.json` に契約を書く（実装より先）
-2. `npm run design:build` で生成物を更新する
-3. `npm run design:check` / `npm run design:drift` を通す
-4. 契約に破壊的変更が含まれるなら `npm run design:compat` が semver bump を要求します
+1. `design/contracts/components/<name>.contract.json` に契約を書く（実装より先）。見本の欄は `"htmlSample": ""` と空にしておく
+2. `components/<name>.md` に見本を書き、契約へ写すコードブロックに印を付ける（`` ```html contract ``。種類ごとの見本や
+   JavaScript の印の書き方は `scripts/design/export-samples.ts` の冒頭）
+3. `npm run design:build` で、契約の見本とほかの生成物を更新する
+4. `npm run design:check` / `npm run design:drift` を通す
+5. 契約に破壊的変更が含まれるなら `npm run design:compat` が semver bump を要求します
 
 ---
 

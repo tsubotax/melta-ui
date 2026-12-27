@@ -26,7 +26,7 @@
         "border": "color.status.danger.base",
         "radius": "radius.md"
       },
-      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-red-300 rounded-lg focus:ring-2 focus:ring-red-600/50 bg-red-50 pr-10"
+      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50 pr-10"
     },
     "disabled": {
       "description": "無効状態",
@@ -50,6 +50,6 @@
     { "id": "FORM_NO_LABEL_OMIT", "severity": "error" }
   ],
   "htmlSample": {
-    "default": "<div class=\"leading-normal\"><label class=\"block text-sm font-medium text-slate-900 mb-1.5\">カテゴリ</label><div class=\"relative\"><select class=\"appearance-none w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 pr-10\"><option>選択してください</option></select><svg class=\"absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 9l-7 7-7-7\"/></svg></div></div>"
+    "default": "<div>\n  <label for=\"select-category\" class=\"block text-sm font-medium text-slate-700 mb-1\">カテゴリ</label>\n  <div class=\"relative\">\n    <select\n      id=\"select-category\"\n      name=\"category\"\n      class=\"w-full appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 pr-10 text-base text-slate-900\n             hover:border-slate-400\n             focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none\n             transition-colors\">\n      <option value=\"\" disabled selected>選択してください</option>\n      <option value=\"design\">デザイン</option>\n      <option value=\"development\">開発</option>\n      <option value=\"marketing\">マーケティング</option>\n    </select>\n    <svg class=\"pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n      <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\" d=\"M19 9l-7 7-7-7\"/>\n    </svg>\n  </div>\n</div>"
   }
 }

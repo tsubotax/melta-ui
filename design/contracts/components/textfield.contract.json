@@ -24,7 +24,7 @@
         "border": "color.status.danger.base",
         "radius": "radius.md"
       },
-      "tailwind": "w-full px-3 py-2 text-base border border-red-300 rounded-lg focus:ring-2 focus:ring-red-600/50 bg-red-50"
+      "tailwind": "w-full px-3 py-2 text-base border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50"
     },
     "disabled": {
       "description": "無効状態",
@@ -62,7 +62,7 @@
     { "id": "FORM_NO_DISTANT_ERROR", "severity": "error" }
   ],
   "htmlSample": {
-    "default": "<div class=\"leading-normal\"><label class=\"block text-sm font-medium text-slate-900 mb-1.5\">メール</label><input type=\"email\" class=\"w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500\" placeholder=\"user@example.com\"></div>",
-    "error": "<div class=\"leading-normal\"><label class=\"block text-sm font-medium text-slate-900 mb-1.5\">メール</label><input type=\"email\" aria-invalid=\"true\" aria-describedby=\"email-error\" class=\"w-full px-3 py-2 text-base border border-red-300 rounded-lg focus:ring-2 focus:ring-red-600/50 bg-red-50\"><p id=\"email-error\" class=\"text-sm text-red-600 mt-1\">有効なメールアドレスを入力してください</p></div>"
+    "default": "<div>\n  <label for=\"field-title\" class=\"block text-sm font-medium text-slate-700 mb-1\">タイトル</label>\n  <input\n    type=\"text\"\n    id=\"field-title\"\n    name=\"title\"\n    class=\"w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           hover:border-slate-400\n           focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none\n           caret-primary-500 transition-colors\"\n    placeholder=\"タイトルを入力\" />\n</div>",
+    "error": "<div>\n  <label for=\"field-email\" class=\"block text-sm font-medium text-slate-700 mb-1\">\n    メールアドレス\n    <span class=\"text-red-600 ml-0.5\">*</span>\n  </label>\n  <input\n    type=\"email\"\n    id=\"field-email\"\n    name=\"email\"\n    required\n    aria-required=\"true\"\n    aria-invalid=\"true\"\n    aria-describedby=\"field-email-error\"\n    class=\"w-full rounded-lg border border-red-600 px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           focus:ring-2 focus:ring-red-600/50 outline-none\n           transition-colors\"\n    value=\"invalid-email\" />\n  <p id=\"field-email-error\" role=\"alert\" class=\"mt-1 text-xs text-red-600 flex items-center gap-1\">\n    <svg class=\"w-3.5 h-3.5 shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n      <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"\n        d=\"M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/>\n    </svg>\n    有効なメールアドレスを入力してください\n  </p>\n</div>"
   }
 }

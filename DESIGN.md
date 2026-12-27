@@ -263,7 +263,6 @@ components:
     rounded: "{rounded.md}"
   select-error:
     rounded: "{rounded.md}"
-    backgroundColor: "#fef2f2"
   select-disabled:
     rounded: "{rounded.md}"
     backgroundColor: "#f1f5f9"
@@ -314,7 +313,6 @@ components:
     rounded: "{rounded.md}"
   textfield-error:
     rounded: "{rounded.md}"
-    backgroundColor: "#fef2f2"
   textfield-disabled:
     rounded: "{rounded.md}"
     backgroundColor: "#f1f5f9"

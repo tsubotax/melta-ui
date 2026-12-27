@@ -93,7 +93,7 @@
 
 | 項目 | 要件 |
 |------|------|
-| Role | Success / Info: `role="status"` + `aria-live="polite"`。Error / Warning: `role="alert"` + `aria-live="assertive"` |
+| Role | Success / Info: `role="status"` + `aria-live="polite"`。Error / Warning: `role="alert"` + `aria-live="assertive"`。どちらも `aria-atomic="true"` を付けて、トースト全体をまとめて読み上げる |
 | コンテナ | `role="region"` + `aria-label="通知"` + `aria-live="polite"`。ページの最初から置き、トーストはその中に足す。読み上げの対象になる領域は、中身が変わる前からページにある必要がある |
 | 閉じるボタン | `aria-label="閉じる"` を付与。フォームの中に置いても送信しないよう `type="button"` にする |
 | フォーカス管理 | トースト表示時にフォーカスを移動しない（非侵入的） |
@@ -121,7 +121,7 @@
 
 ### 6-1. トーストコンテナ（表示位置）
 
-```html
+```html contract
 <!-- 右上固定のトーストコンテナ。ページの最初から、<body> の直下の、モーダルより後ろに置いておく。
      sm: 未満は、左右に 16px を空けて画面の幅に合わせる -->
 <div id="toast-container" role="region" aria-label="通知" aria-live="polite"
@@ -132,9 +132,9 @@
 
 ### 6-2. Success
 
-```html
+```html contract
 <template id="toast-success">
-  <div role="status" aria-live="polite"
+  <div role="status" aria-live="polite" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
     <svg class="w-6 h-6 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
@@ -155,7 +155,7 @@
 
 ```html
 <template id="toast-error">
-  <div role="alert" aria-live="assertive"
+  <div role="alert" aria-live="assertive" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-red-50 border border-red-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
     <svg class="w-6 h-6 text-red-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
@@ -177,7 +177,7 @@
 
 ```html
 <template id="toast-warning">
-  <div role="alert" aria-live="assertive"
+  <div role="alert" aria-live="assertive" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-amber-50 border border-amber-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
     <svg class="w-6 h-6 text-amber-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
@@ -199,7 +199,7 @@
 
 ```html
 <template id="toast-info">
-  <div role="status" aria-live="polite"
+  <div role="status" aria-live="polite" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-primary-50 border border-primary-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
     <svg class="w-6 h-6 text-primary-500 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
@@ -220,7 +220,7 @@
 
 ```html
 <template id="toast-undo">
-  <div role="status" aria-live="polite"
+  <div role="status" aria-live="polite" aria-atomic="true"
     class="flex items-center gap-3 p-4 bg-emerald-50 border border-emerald-200 rounded-lg shadow-sm transition-all duration-300 ease-out motion-reduce:transition-none">
     <svg class="w-6 h-6 text-emerald-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
       <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
@@ -243,13 +243,19 @@
 
 ### 6-7. 表示する
 
-```html
+```html contract
 <!-- 表示の例。アプリでは、保存の成功や失敗が分かったところで showToast を呼ぶ -->
+<button type="button" onclick="showToast('toast-success')"
+  class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  Success を表示
+</button>
+```
+
+種類とメッセージは、`showToast` の引数で変える。
+
+```html
 <div class="flex flex-wrap gap-3">
-  <button type="button" onclick="showToast('toast-success')"
-    class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
-    Success を表示
-  </button>
+  <!-- 1 つ目の引数は、出すトーストの <template> の id -->
   <button type="button" onclick="showToast('toast-error')"
     class="bg-white text-slate-700 border border-slate-200 h-10 px-4 rounded-lg text-[1rem] font-medium hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     Error を表示
@@ -266,7 +272,7 @@
 
 > §6-1〜§6-7 の HTML は、この JavaScript と組で使う。
 
-```javascript
+```javascript contract
 // Success / Info（role="status"）を自動で消すまでの時間（ミリ秒）
 var TOAST_DURATION = 5000;
 // 同時に出すトーストの上限

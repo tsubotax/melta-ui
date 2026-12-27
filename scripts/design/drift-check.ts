@@ -10,6 +10,7 @@
  * 5. rules.json の全ルール ID が一意（validate.ts と重複するが独立チェック）
  * 6. README.md ↔ README.en.md の構造 parity（check-readme-parity.ts に委譲）
  * 7. Tailwind CSS 4 用テーマ（web/theme.css と foundations/theme.md のブロック）の鮮度
+ * 8. 契約の見本（htmlSample）と、写す元の components/*.md の見本の一致
  */
 
 import { readFileSync, readdirSync, existsSync } from "node:fs";
@@ -27,6 +28,7 @@ import {
   THEME_DOC_PATH,
   THEME_END,
 } from "./export-tailwind4-theme.js";
+import { checkContractSamples } from "./export-samples.js";
 import { checkReadmeParity } from "./check-readme-parity.js";
 import { checkDeployDocs } from "./check-deploy-docs.js";
 import {
@@ -598,6 +600,20 @@ if (themeDocBegin < 0 || themeDocEnd < themeDocBegin) {
   drift(`${THEME_DOC_PATH} のテーマのブロックが ${THEME_CSS_PATH} と不一致（npm run design:theme で再生成）`);
 } else {
   ok(`${THEME_DOC_PATH} のテーマのブロックが ${THEME_CSS_PATH} と一致`);
+}
+
+// --- 14. 契約の見本の鮮度 ---
+// 契約の htmlSample は、文書（components/*.md）の印の付いたコードブロックの写し。
+// 文書の見本だけを直して写し忘れると、MCP と npm は AI に古い見本を渡し続ける（npm run design:build で再生成）。
+section("14. 契約の見本の鮮度");
+
+const samples = checkContractSamples(root);
+for (const message of samples.errors) drift(message);
+for (const { path } of samples.stale) {
+  drift(`${path} の htmlSample が文書の見本と不一致（見本は文書のほうを直し、npm run design:build で再生成）`);
+}
+if (samples.errors.length === 0 && samples.stale.length === 0) {
+  ok(`契約 ${samples.total} 件の見本が文書の見本と一致`);
 }
 
 // --- Summary ---

@@ -12,7 +12,7 @@
     "vertical": {
       "description": "縦並びレイアウト。標準的な配置",
       "tokenRefs": {},
-      "tailwind": "flex flex-col gap-3"
+      "tailwind": "flex flex-col gap-4"
     },
     "horizontal": {
       "description": "横並びレイアウト。2〜3個の短いラベル向け",
@@ -64,5 +64,5 @@
       "severity": "error"
     }
   ],
-  "htmlSample": "<fieldset><legend class=\"text-sm font-medium text-slate-900 mb-3\">配送方法</legend><div class=\"flex flex-col gap-3\"><label class=\"flex items-center gap-2 cursor-pointer\"><input type=\"radio\" name=\"delivery\" class=\"w-4 h-4 accent-primary-500\"><span class=\"text-base text-body\">標準配送</span></label></div></fieldset>"
+  "htmlSample": "<fieldset>\n  <legend class=\"text-sm font-medium text-slate-700 mb-3\">お支払い方法</legend>\n  <div class=\"flex flex-col gap-4\">\n    <label class=\"flex items-center gap-2 cursor-pointer\">\n      <input type=\"radio\" name=\"payment\" value=\"credit\" checked\n        class=\"w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50\">\n      <span class=\"text-sm text-slate-700\">クレジットカード</span>\n    </label>\n    <label class=\"flex items-center gap-2 cursor-pointer\">\n      <input type=\"radio\" name=\"payment\" value=\"bank\"\n        class=\"w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50\">\n      <span class=\"text-sm text-slate-700\">銀行振込</span>\n    </label>\n    <label class=\"flex items-center gap-2 cursor-pointer\">\n      <input type=\"radio\" name=\"payment\" value=\"convenience\"\n        class=\"w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50\">\n      <span class=\"text-sm text-slate-700\">コンビニ払い</span>\n    </label>\n  </div>\n</fieldset>"
 }

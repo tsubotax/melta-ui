@@ -19,12 +19,15 @@
 - ページ幅の決まりを「1サイト内では全ページ同一幅」から、外枠を1サイト内で揃え、中身を画面の目的に合わせて割る形に改めた。基準値は外枠70rem、読む列・入力欄40rem、操作する列24rem、2列の間隔6rem。`DESIGN.md` の `max-w-[1042px]` をこの4つに置き換えた。サイドバー付きのアプリ画面の幅は変えていない。ショーケースの「コンテンツ幅」の表は、用途の書き方を `patterns/layout.md` に揃えた。
 - Radioで、選んだ時点で反映してよい場合を定めた。一覧の行の高さのように、結果がその場で見えてすぐ戻せるものに限る。ON/OFFの切り替えは、これまでどおりToggleで作る。選んだだけで、ページの移動、フォームの送信、グループの外へのフォーカス移動はしない。`DESIGN.md` のQuick Referenceに、その場で反映する選択と、送信して確定する選択の使い分けを足した。
 - サイドバーの出し方を、`lg:` 以上は固定表示、`lg:` 未満はDrawerの2段に揃えた。`components/sidebar.md` と `patterns/responsive.md` に「タブレットはコンパクト表示」と書いた箇所が残り、見本・デモと食い違っていた。コンパクト表示は、利用者が切り替える設定などで引き続き使える。`DESIGN.md` のQuick Referenceに、サイドバーの出し方の1行を足した。
+- 契約の見本 `htmlSample` を、`components/*.md` の見本の写しにした。MCPの `get_component` が返す見本も同じものになる。これまでは契約に別に手書きしていて、文書の見本を直しても、契約のほうは古いまま残っていた。押しても動かない見本や、Meltaが配っていないCSSを使う見本があった。写した見本は、動かすためのJavaScriptまで含む。見本は文書に書き、`npm run design:build` で契約に写す。ずれていると `npm run design:drift` が止める。
+- 契約のclassのうち、文書や、同じ契約の `tokenRefs` と食い違っていたものを直した。TextfieldとSelectの `error` は、枠を `border-red-600` にし、背景の `bg-red-50` を外した。Modalの3種類は、画面より高い箱の上が切れて届かなかったので、`items-center` をやめて `overflow-y-auto *:my-auto` にした。箱は、この枠の直下に1つ置く。Overlayは `fixed` にした。Tooltipには `w-max` と、重なり順の `z-20` を足した。`w-max` が無いと、幅がボタンに縛られて縦長に折り返す。Radioの縦並びの間隔は `gap-4` にした。
+- 契約の説明を、見本の実際の作りに合わせた。Date Pickerの `a11y.required` は `aria-label` ではなく `label association`、Skeletonは `sr-only` のテキスト。Checkboxの大きさは16px。
 
 ### Fixed
 
 - `components/sidebar.md` のレスポンシブ切替の見本（§6-3・§6-4）が、狭い画面で動かなかった。メニューを開くボタンに処理がつながっておらず、閉じたDrawerの中の見えないリンクにTabキーで入れた。ボタンから開閉できるように直し、閉じたDrawerと、開いている間の背面に `inert` を付けた。開いたまま `lg:` 以上に広げたときは、開いた状態を片づける。`examples/sidebar-demo.html` のDemo 4・6も同じ形に直した。デモでは、Drawerの中の項目を選んだときと、ブラウザで戻ったときにDrawerを閉じ、開いている間はほかのデモも操作できなくした。これまでは、項目やほかのデモのリンクを押すとページの先頭へ移動し、スクロールできないまま残った。
 
-- `components/accordion.md`・`components/alert.md`・`components/copy-button.md` の見本が、ボタンを押しても動かなかった。HTMLが `toggleAccordion`・`closeAlert`・`copyCode` を呼ぶのに、その関数が文書のどこにも載っていなかった。それぞれの文書にJavaScriptを足した。Accordionは、閉じたPanelに `inert` を付け、開き終わったら高さの上限を外す。デフォルト展開の `max-height: 200px` も外した。中身が200pxより高いと、下が切れていた。Alertは、フェードしてからDOMから外す。Copy Buttonは、コピーに成功したときだけ完了の表示にし、`aria-label` を「コピーしました」に変えて2秒後に戻す。これまでのJavaScriptは、失敗しても完了の表示になり、`aria-label` を変えなかった。コードブロックでの使用例は、Tailwind CSS 4でボタンが右上に来なかったので、位置の指定を `style` に移した。
+- `components/accordion.md`・`components/alert.md`・`components/copy-button.md` の見本が、ボタンを押しても動かなかった。HTMLが `toggleAccordion`・`closeAlert`・`copyCode` を呼ぶのに、その関数が文書のどこにも載っていなかった。それぞれの文書にJavaScriptを足した。Accordionは、閉じたPanelに `inert` を付け、開き終わったら高さの上限を外す。デフォルト展開の `max-height: 200px` も外した。中身が200pxより高いと、下が切れていた。Alertは、フェードしてからDOMから外す。Copy Buttonは、コピーに成功したときだけ完了の表示にし、`aria-label` を「コピーしました」に変えて2秒後に戻す。これまでのJavaScriptは、失敗しても完了の表示になり、`aria-label` を変えなかった。コードブロックでの使用例は、Tailwind CSS 4でボタンが右上に来なかったのを直した。
 - `components/dropdown.md` のJavaScriptが、メニューを開閉するたびに、ページにあるすべての `aria-expanded` を `false` に書き換え、すべての `role="menu"` を閉じていた。同じページのAccordionなどが、開いているのに閉じた扱いになった。扱う対象を、このJavaScriptが開いたメニューと、そのメニューを開いたボタンだけにした。別の実装のメニューには触らない。
 - `components/alert.md` の閉じるボタンつきの見本で、閉じるアイコンが、先頭のアイコンより4px上にずれていた。閉じるボタンに `mt-1` を足して、先頭のアイコンと同じ高さ（メッセージの1行目の中央）にそろえた。
 - `components/toast.md` の見本は、置いても動かなかった。HTMLだけが載っていて、出す処理も、閉じる処理も、自動で消す処理も無かった。トーストを出す `showToast` と、閉じる `closeToast` を足した。SuccessとInfoは5秒で消え、ホバー中とフォーカス中はタイマーを止めて、離れたら残りの時間から再開する。ErrorとWarningは、閉じるまで残る。フォーカスがトーストの中にあるときは、Escapeでも閉じる。同時に出すのは5つまでで、超える分は古いものから消す。見本は `<template>` に入れ、ページに最初から置いたコンテナの中へ出す形にした。コンテナには `role="region"` と `aria-live="polite"` を付けた。コンテナは、`sm:` 未満の画面で左が16pxはみ出していた。左右に16pxを空けて、画面の幅に合わせた。折り返せない長い文字列は、閉じるボタンを右へ押し出していた。トーストの中で折り返すようにした。
@@ -39,6 +42,16 @@
 - 文書のHTMLの見本が、Meltaのlintに違反していないかを、テストで確かめるようにした。
 - lintが、末尾に `!` を付けたclassを見逃していた。Tailwind CSS 4はimportantを `text-black!` のように末尾へ書く。この書き方にすると、`text-black`、`shadow-lg`、`border-gray-100` など、完全一致で判定する禁止ルール12件を素通りしていた。先頭に付けた `!text-black` と同じく検出するように直した。`check_html`、lint CLI、hook、`melta-ds-mcp/lint` のどれも同じ結果を返す。`check_rule` は、文脈しだいで違反になる6件も条件付きで返す。Tailwind CSS 3ではこの書き方のclassはCSSを出さないが、同じく違反として報告する。
 - 独自の `rules.json` を使う場合、classの照合は、variantとimportantの `!` を外した残りに対して行う。`pattern` の末尾に `!` を書いたルールは一致しなくなる。先頭に書いた `!` は以前から一致しない。
+- `components/checkbox.md`・`components/radio.md`・`patterns/form.md` の見本に、主色が付いていなかった。`text-primary-500` は、Tailwindのformsプラグインが無いと効かない。`accent-primary-500` に変え、大きさを16pxにそろえた。`components/radio.md` の専用CSSは、無くても使えるようになったので任意にした。
+- `components/toggle.md` の基本の見本は、押してもつまみだけが動き、背景の色が変わらなかった。`aria-checked:` で切り替わるようにした。OFFの色は、契約と同じ `bg-slate-300` にした。
+- `components/tabs.md` の矢印キーの処理が、見本につながっていなかった。タブリストの `onkeydown` に付け、underlineとbarのどちらでも、矢印キー・Home・Endで移れるようにした。`aria-disabled` だけを付けた、選べないタブも飛ばす。underlineで選んだタブの文字が、マウスを乗せている間、主色にならなかったのも直した。barの印は、色をTailwind CSS 4のテーマの変数で指定していて、Tailwind CSS 3の画面では見えなかった。classで描くように変えた。
+- `components/datepicker.md` のカレンダーで日付を選ぶと、フォーカスがどこにも無くなった。開いたボタンに戻すようにした。矢印キーは月の端で止まらず、前後の月へ移る。PageUpとPageDownは、前後の月の同じ日へ移る。Tabで止まる日付は1つにした。カレンダーは、開くたびに、選択済みの日付か今日のある月から始まる。今日の印は、契約と同じ枠線にし、選択中の日付にも出るようにした。
+- `components/copy-button.md` の見本は、§6のCSSを別に足さないと、コピーと完了のアイコンが両方とも表示された。CSSをやめ、Tailwindのclassだけで切り替わるようにした。
+- `components/tooltip.md` の見本に、Meltaが配っていない `tooltip-top` が残り、幅がボタンに縛られていた。`tooltip-top` を外し、`w-max max-w-xs` を足した。
+- `components/` の見本のうち、`type` の無い `<button>` すべてに `type="button"` を足した。フォームの中に写すと、押したときにフォームを送信していた。
+- 見本の細かい値を、契約に合わせた。Accordionの角は `rounded-lg`、Badgeは `gap-1.5`、Buttonは `cursor-pointer`。Toastに `aria-atomic="true"`、Alertに `aria-live`、Tableに `<caption>` を足した。
+- 契約の見本を、1つずつ単独で使えるかテストで確かめるようにした。呼ぶ関数、指す `id`、CSSの出ないclassを見て、実ブラウザで、見本に書いてあるボタンを全部押す。
+- リセットCSSの差し替えテスト（`npm run test:reset-vrt`）が、契約の見本36個のうち20個を見ていなかった。全部を見るようにした。このテストが読む `scripts/ds-config.js` は、引用符が抜けて構文エラーになり、設定が効いていなかった。生成器を直した。Bootstrapのリセットが `<hr>` を薄くするのを、`scripts/ds-theme.css` で打ち消した。
 
 ## [1.10.0] - 2026-12-08
 

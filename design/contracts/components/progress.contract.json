@@ -61,5 +61,5 @@
       "severity": "error"
     }
   ],
-  "htmlSample": "<div class=\"bg-slate-200 rounded-full h-2\" role=\"progressbar\" aria-valuenow=\"65\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"進捗\"><div class=\"bg-primary-500 rounded-full h-2\" style=\"width:65%\"></div></div>"
+  "htmlSample": "<div>\n  <div class=\"flex justify-between items-center mb-1\">\n    <span class=\"text-sm font-medium text-slate-700\">アップロード中</span>\n    <span class=\"text-sm font-medium text-slate-700\">65%</span>\n  </div>\n  <div class=\"bg-slate-200 rounded-full h-2\" role=\"progressbar\" aria-valuenow=\"65\" aria-valuemin=\"0\" aria-valuemax=\"100\" aria-label=\"アップロード進捗\">\n    <div class=\"bg-primary-500 rounded-full h-2 transition-all\" style=\"width: 65%\"></div>\n  </div>\n</div>"
 }

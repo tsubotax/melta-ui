@@ -108,19 +108,19 @@ flex items-center gap-1
 
 ### 基本
 
-```html
+```html contract
 <nav aria-label="ページネーション">
   <ul class="flex items-center gap-1">
     <li>
-      <button disabled aria-disabled="true" class="w-10 h-10 inline-flex items-center justify-center text-slate-300 cursor-not-allowed rounded-lg" aria-label="前のページ">
+      <button type="button" disabled aria-disabled="true" class="w-10 h-10 inline-flex items-center justify-center text-slate-300 cursor-not-allowed rounded-lg" aria-label="前のページ">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
       </button>
     </li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-white bg-primary-500 rounded-lg relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-current="page" aria-label="ページ 1">1</button></li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 2">2</button></li>
-    <li><button class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 3">3</button></li>
+    <li><button type="button" class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-white bg-primary-500 rounded-lg relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-current="page" aria-label="ページ 1">1</button></li>
+    <li><button type="button" class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 2">2</button></li>
+    <li><button type="button" class="w-10 h-10 inline-flex items-center justify-center text-base font-medium text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2" aria-label="ページ 3">3</button></li>
     <li>
-      <button class="w-10 h-10 inline-flex items-center justify-center text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors" aria-label="次のページ">
+      <button type="button" class="w-10 h-10 inline-flex items-center justify-center text-slate-700 bg-white border border-slate-200 rounded-lg hover:bg-gray-50 transition-colors" aria-label="次のページ">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
       </button>
     </li>
@@ -133,15 +133,15 @@ flex items-center gap-1
 ```html
 <nav aria-label="ページネーション">
   <ul class="flex items-center gap-1">
-    <li><button class="..." aria-label="前のページ">←</button></li>
-    <li><button class="..." aria-label="ページ 1">1</button></li>
+    <li><button type="button" class="..." aria-label="前のページ">←</button></li>
+    <li><button type="button" class="..." aria-label="ページ 1">1</button></li>
     <li><span class="w-10 h-10 inline-flex items-center justify-center text-slate-500" aria-hidden="true">...</span></li>
-    <li><button class="..." aria-label="ページ 4">4</button></li>
-    <li><button class="... text-white bg-primary-500" aria-current="page" aria-label="ページ 5">5</button></li>
-    <li><button class="..." aria-label="ページ 6">6</button></li>
+    <li><button type="button" class="..." aria-label="ページ 4">4</button></li>
+    <li><button type="button" class="... text-white bg-primary-500" aria-current="page" aria-label="ページ 5">5</button></li>
+    <li><button type="button" class="..." aria-label="ページ 6">6</button></li>
     <li><span class="w-10 h-10 inline-flex items-center justify-center text-slate-500" aria-hidden="true">...</span></li>
-    <li><button class="..." aria-label="ページ 20">20</button></li>
-    <li><button class="..." aria-label="次のページ">→</button></li>
+    <li><button type="button" class="..." aria-label="ページ 20">20</button></li>
+    <li><button type="button" class="..." aria-label="次のページ">→</button></li>
   </ul>
 </nav>
 ```

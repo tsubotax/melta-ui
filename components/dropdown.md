@@ -145,7 +145,7 @@
 
 ### 6-1. 基本
 
-```html
+```html contract
 <div class="relative inline-block">
   <button
     type="button"
@@ -243,7 +243,7 @@
 
 ### 6-4. JavaScript（メニュー開閉・キーボードナビ・外部クリック閉じ）
 
-```javascript
+```javascript contract
 // このスクリプトが扱うのは、toggleMenu で開いたメニューと、そのメニューを開閉するボタン（Trigger）だけ。
 // ページにあるほかの部品（別の実装のメニューや、aria-expanded を持つ部品）には触らない
 

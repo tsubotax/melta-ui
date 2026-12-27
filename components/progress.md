@@ -112,7 +112,7 @@ Track に `overflow-hidden` を追加して、フィルバーがはみ出さな�
 
 ### ラベル付き
 
-```html
+```html contract
 <div>
   <div class="flex justify-between items-center mb-1">
     <span class="text-sm font-medium text-slate-700">アップロード中</span>

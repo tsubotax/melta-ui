@@ -89,12 +89,12 @@
     <div class="space-y-3 leading-normal">
       <label class="inline-flex items-start gap-3 cursor-pointer">
         <input type="checkbox" name="notifications[]" value="email"
-          class="mt-0.5 w-4 h-4 text-primary-500 border-slate-300 rounded focus:ring-2 focus:ring-primary-500/50">
+          class="mt-0.5 w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50">
         <span class="text-sm text-slate-700">メール通知</span>
       </label>
       <label class="inline-flex items-start gap-3 cursor-pointer">
         <input type="checkbox" name="notifications[]" value="push"
-          class="mt-0.5 w-4 h-4 text-primary-500 border-slate-300 rounded focus:ring-2 focus:ring-primary-500/50">
+          class="mt-0.5 w-4 h-4 accent-primary-500 focus:ring-2 focus:ring-primary-500/50">
         <span class="text-sm text-slate-700">プッシュ通知</span>
       </label>
     </div>

@@ -38,9 +38,9 @@
 
 | 状態 | Track | Thumb | 説明 |
 |------|-------|-------|------|
-| OFF | `bg-slate-200` | 左寄せ・白 | 初期状態（無効） |
+| OFF | `bg-slate-300` | 左寄せ・白 | 初期状態（無効） |
 | ON | `bg-primary-500` | 右寄せ・白 | 有効状態 |
-| OFF + Hover | `bg-slate-300` | 左寄せ・白 | マウスオーバー時 |
+| OFF + Hover | `bg-slate-400` | 左寄せ・白 | マウスオーバー時 |
 | ON + Hover | `bg-primary-700` | 右寄せ・白 | マウスオーバー時 |
 | Focus | `ring-2 ring-primary-500/50` | | フォーカスリング表示 |
 | Disabled OFF | `bg-slate-100` | 左寄せ・白・`opacity-50` | 操作不可（OFF） |
@@ -129,7 +129,7 @@ ON → OFF（クリック / Space / Enter）
 
 ### 6-1. 基本
 
-```html
+```html contract
 <div class="flex items-center justify-between">
   <label id="toggle-label" class="text-sm font-medium text-slate-700">メール通知</label>
   <button
@@ -137,8 +137,9 @@ ON → OFF（クリック / Space / Enter）
     role="switch"
     aria-checked="false"
     aria-labelledby="toggle-label"
-    class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200
-           hover:bg-slate-300
+    class="relative inline-flex h-6 w-11 items-center rounded-full
+           bg-slate-300 hover:bg-slate-400
+           aria-checked:bg-primary-500 aria-checked:hover:bg-primary-700
            focus:outline-none focus:ring-2 focus:ring-primary-500/50
            transition-colors
            after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2"
@@ -223,8 +224,8 @@ ON → OFF（クリック / Space / Enter）
       <p class="text-sm text-slate-500 mt-1">重要な更新をメールで受け取る</p>
     </div>
     <button type="button" role="switch" aria-checked="false" aria-labelledby="setting-2"
-      class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 flex-shrink-0
-             hover:bg-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors
+      class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-300 flex-shrink-0
+             hover:bg-slate-400 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors
              after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
       <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm translate-x-0.5 transition-transform"></span>
     </button>

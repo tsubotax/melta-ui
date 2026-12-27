@@ -137,7 +137,7 @@
 
 ### 6-1. 基本
 
-```html
+```html contract=default
 <div>
   <label for="select-category" class="block text-sm font-medium text-slate-700 mb-1">カテゴリ</label>
   <div class="relative">
