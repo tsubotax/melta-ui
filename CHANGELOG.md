@@ -52,6 +52,7 @@
 - 見本の細かい値を、契約に合わせた。Accordionの角は `rounded-lg`、Badgeは `gap-1.5`、Buttonは `cursor-pointer`。Toastに `aria-atomic="true"`、Alertに `aria-live`、Tableに `<caption>` を足した。
 - 契約の見本を、1つずつ単独で使えるかテストで確かめるようにした。呼ぶ関数、指す `id`、CSSの出ないclassを見て、実ブラウザで、見本に書いてあるボタンを全部押す。
 - リセットCSSの差し替えテスト（`npm run test:reset-vrt`）が、契約の見本36個のうち20個を見ていなかった。全部を見るようにした。このテストが読む `scripts/ds-config.js` は、引用符が抜けて構文エラーになり、設定が効いていなかった。生成器を直した。Bootstrapのリセットが `<hr>` を薄くするのを、`scripts/ds-theme.css` で打ち消した。
+- `foundations/theme.md` のダークモードのCSSは、写しても暗い配色に切り替わらなかった。CSSに無い `@mixin` で暗い色を呼んでいて、Tailwind CSS 4のビルドで何も言わずに消えていた。`light-dark()` と `color-scheme` を使い、明るい色と暗い色を1か所に並べる形に直した。OSの設定に合わせて切り替わり、`<html>` の `data-theme` で明暗のどちらかに固定できる。`dark:` のclassと `text-body` も、同じ切り替えに従う。これまではこのCSSを置くと、明るい画面の中の暗い領域に置いた部分テーマのCardが白くなった。これも起きない。トークンにあるのに抜けていた `--text-accent` と `--text-on-accent` を足し、どこからも読まれない `--shadow-color` と `--shadow-opacity` を外した。classの書き方の見本を足し、文書の値がトークンと同じことと、明暗の切り替わりを、テストで確かめるようにした。
 
 ## [1.10.0] - 2026-12-08
 

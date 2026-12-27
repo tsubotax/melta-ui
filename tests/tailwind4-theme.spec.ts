@@ -14,8 +14,9 @@
  * - 見出しの行間は base 層にあり、text-lg などの utility が勝つ。本文の行間は置かない
  * - セマンティック変数とダークの切り替えを含まない
  * - 強制カラー用の規則が、利用先の outline の指定を上書きしない形になっている
+ * - 文書（foundations/theme.md）に手で書いたダークモードの CSS が、tokens と同じ値を持つ
  *
- * 実ブラウザでの見え方（強制カラーのフォーカス表示）は tailwind4-theme-browser.spec.ts。
+ * 実ブラウザでの見え方（強制カラーのフォーカス表示、ダークモードの切り替え）は tailwind4-theme-browser.spec.ts。
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -35,6 +36,7 @@ import {
   THEME_DOC_PATH,
   THEME_END,
 } from "../scripts/design/export-tailwind4-theme.js";
+import { darkModeSample } from "./support/doc-samples.js";
 import { createTailwind4Compiler, tailwind4DefaultTheme } from "./support/tailwind4-compile.js";
 
 const tokens = JSON.parse(readFileSync(resolve("design/contracts/tokens.json"), "utf-8"));
@@ -735,5 +737,52 @@ test.describe("Tailwind CSS 4 用テーマ: 生成物", () => {
       cssVar: "--bg-page",
     };
     expect(() => buildTailwind4Theme(tw4only)).toThrow(/標準色 mist-50.*Tailwind CSS 4 で増えた色相/);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// ダークモード（foundations/theme.md に手で書いた CSS）
+// ---------------------------------------------------------------------------
+
+test.describe("文書のダークモードの CSS", () => {
+  const css = postcss.parse(darkModeSample().css);
+  /** 空白の違いを消す。書式を整えただけでは落とさない */
+  const compact = (value: string): string => value.replace(/\s+/g, "");
+  /** 色の書き方をそろえる。#FFF も #ffffff も同じ色 */
+  const color = (value: string): string =>
+    compact(value).toLowerCase().replace(/#([0-9a-f])([0-9a-f])([0-9a-f])(?![0-9a-f])/g, "#$1$1$2$2$3$3");
+
+  test("変数の名前と、明るい色・暗い色が、tokens のセマンティックカラーと同じ", () => {
+    const { light, dark } = tokens.color.semantic;
+    const expected = Object.keys(light).map((name) => [
+      light[name].cssVar,
+      color(`light-dark(${light[name].value}, ${dark[name].value})`),
+    ]);
+
+    const written: Record<string, string> = {};
+    const selectors = new Set<string>();
+    css.walkRules((rule) =>
+      rule.walkDecls(/^--/, (decl) => {
+        written[decl.prop] = color(decl.value);
+        selectors.add(rule.selector);
+      })
+    );
+    expect(written).toEqual(Object.fromEntries(expected));
+    // 一部の変数だけを data-theme の中などへ移すと、属性が無い画面で色が消える
+    expect([...selectors]).toHaveLength(1);
+  });
+
+  test("@theme の色名は、同じ名前の変数を指す。body だけは、本文の色を指す", () => {
+    const names = ["bg-page", "bg-surface", "text-heading", "text-default", "text-muted", "border-default"];
+    const written: Record<string, string> = {};
+    css.walkAtRules("theme", (block) =>
+      block.walkDecls((decl) => {
+        written[decl.prop] = compact(decl.value);
+      })
+    );
+    expect(written).toEqual({
+      ...Object.fromEntries(names.map((name) => [`--color-${name}`, `var(--${name})`])),
+      "--color-body": "var(--text-default)",
+    });
   });
 });

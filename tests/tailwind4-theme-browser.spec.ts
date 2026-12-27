@@ -4,9 +4,16 @@
  * tailwind4-theme.spec.ts は出てきた CSS の形を見る。ここでは、その CSS を読んだ
  * ブラウザが実際にどう描くか（計算後の値と、強制カラーでのフォーカスの印）を見る。
  * どの検査も「テーマなし」を対照に置き、テーマの有無を見分けられることを確かめる。
+ *
+ * 文書（foundations/theme.md）のダークモードの CSS も、見本の HTML と一緒に読み込んで、
+ * OS の設定と data-theme のどの組み合わせでも、全部の色がそろって切り替わることを見る。
  */
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import postcss, { type Root } from "postcss";
 import { buildTailwind4Theme } from "../scripts/design/export-tailwind4-theme.js";
+import { contractSamples } from "./support/contract-samples.js";
+import { darkModeSample } from "./support/doc-samples.js";
 import { classesIn, createTailwind4Compiler } from "./support/tailwind4-compile.js";
 
 const theme = buildTailwind4Theme();
@@ -163,5 +170,100 @@ test.describe("Tailwind CSS 4 用テーマ（実ブラウザ）: 強制カラー
     await tabTo(page, "input");
     await expect(page.locator("#input")).toHaveCSS("outline-style", "none");
     await expect(page.locator("#input")).toHaveCSS("box-shadow", /0px 0px 0px 2px/);
+  });
+});
+
+test.describe("文書のダークモードの CSS（実ブラウザ）", () => {
+  type Mode = "light" | "dark";
+  const { semantic, primary } = JSON.parse(readFileSync("design/contracts/tokens.json", "utf-8")).color;
+  const { css, html } = darkModeSample();
+
+  /** "#1b1c1d" を、ブラウザが返す "rgb(27, 28, 29)" の形にする */
+  const rgb = (hex: string): string =>
+    `rgb(${[1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(", ")})`;
+  /** 見本の色。明るい画面と、暗い画面 */
+  const expected = (mode: Mode) => ({
+    surface: rgb(semantic[mode]["bg-surface"].value),
+    border: rgb(semantic[mode]["border-default"].value),
+    heading: rgb(semantic[mode]["text-heading"].value),
+    body: rgb(semantic[mode]["text-default"].value),
+    link: rgb(primary[mode === "light" ? "500" : "400"].value),
+  });
+
+  /** OS の設定と data-theme を決めて、ページを開く */
+  const openAs = async (page: Page, os: Mode, fixed: Mode | null, body: string, source = css): Promise<void> => {
+    await page.emulateMedia({ colorScheme: os });
+    const compiler = await createTailwind4Compiler(`${theme}\n${source}`);
+    const attribute = fixed ? ` data-theme="${fixed}"` : "";
+    await page.setContent(`<!doctype html><html lang="ja"${attribute}><body>${body}</body></html>`);
+    await page.addStyleTag({ content: compiler.build(classesIn(body)) });
+  };
+  /** 一部だけを変えた CSS。変わらなければ、対照は落ちる */
+  const changed = (change: (root: Root) => void): string => {
+    const root = postcss.parse(css);
+    change(root);
+    return root.toString();
+  };
+  /** 描かれた見本の色 */
+  const colors = (page: Page) =>
+    page.locator("section").evaluate((section) => {
+      const styleOf = (selector: string) => getComputedStyle(section.querySelector(selector)!);
+      return {
+        surface: getComputedStyle(section).backgroundColor,
+        border: getComputedStyle(section).borderTopColor,
+        heading: styleOf("h2").color,
+        body: styleOf(".text-body").color,
+        link: styleOf("a").color,
+      };
+    });
+
+  for (const [os, fixed, mode] of [
+    ["light", null, "light"],
+    ["dark", null, "dark"],
+    ["light", "light", "light"],
+    ["light", "dark", "dark"],
+    ["dark", "light", "light"],
+    ["dark", "dark", "dark"],
+  ] as const) {
+    test(`OS が ${os}、data-theme が ${fixed ?? "無い"}: 全部の色が ${mode} になる`, async ({ page }) => {
+      await openAs(page, os, fixed, html);
+      expect(await colors(page)).toEqual(expected(mode));
+    });
+  }
+
+  test("対照: @custom-variant が無いと、固定しても dark: の class は OS の設定に従う", async ({ page }) => {
+    const source = changed((root) => root.walkAtRules("custom-variant", (rule) => void rule.remove()));
+    await openAs(page, "dark", "light", html, source);
+    expect((await colors(page)).link).toBe(expected("dark").link);
+  });
+
+  test("対照: color-scheme で固定しないと、変数の色は OS の設定に従う", async ({ page }) => {
+    const source = changed((root) =>
+      root.walkDecls("color-scheme", (decl) => {
+        if (/^(light|dark)$/i.test(decl.value.trim())) decl.remove();
+      })
+    );
+    await openAs(page, "light", "dark", html, source);
+    expect((await colors(page)).surface).toBe(expected("light").surface);
+  });
+
+  /** 明るい画面の中の、暗い領域に置いた Card の背景 */
+  const cardInDarkArea = async (page: Page, source?: string): Promise<string> => {
+    const card = contractSamples().find(({ name }) => name === "card.basic")!.html;
+    await openAs(page, "light", null, `<div data-melta-card-theme style="color-scheme: dark">${card}</div>`, source);
+    return page.locator("[data-melta-card-theme] > div").evaluate((el) => getComputedStyle(el).backgroundColor);
+  };
+
+  test("部分テーマの Card は、置いた領域の明暗に合う", async ({ page }) => {
+    expect(await cardInDarkArea(page)).toBe(expected("dark").surface);
+  });
+
+  test("対照: 変数に明るい色だけを書くと、暗い領域の Card が白くなる", async ({ page }) => {
+    const source = changed((root) =>
+      root.walkDecls("--bg-surface", (decl) => {
+        decl.value = semantic.light["bg-surface"].value;
+      })
+    );
+    expect(await cardInDarkArea(page, source)).toBe(expected("light").surface);
   });
 });

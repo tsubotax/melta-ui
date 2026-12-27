@@ -221,4 +221,4 @@ Cool ←――――――――――――――――――――――――
 
 ## 2026-09-27: Neutral dark palette
 
-Substackの配信CSSのdark tokensを参照し、背景をチャコール、主要文字をオフホワイトへ更新。調査と対応関係は [dark-palette.md](../docs/dark-palette.md) を参照。ライトのMeltaトークン、Primary、ステータス色は維持する。区切り用border-defaultは装飾用。操作領域の識別には3:1以上のinput-border / border-strongを使う。
+Substackの配信CSSのdark tokensを参照し、背景をチャコール、主要文字をオフホワイトへ更新。画面で切り替える CSS と class の書き方は [theme.md](theme.md) を参照。ライトのMeltaトークン、Primary、ステータス色は維持する。区切り用border-defaultは装飾用。操作領域の識別には3:1以上のinput-border / border-strongを使う。
