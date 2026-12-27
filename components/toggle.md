@@ -61,6 +61,8 @@
 | Small | `w-8 h-5` | `w-3.5 h-3.5` | テーブル内・密なレイアウト |
 | Medium | `w-11 h-6` | `w-5 h-5` | 標準設定画面（デフォルト） |
 
+> 見た目の高さを変えずに、押せる範囲を縦 44px に広げる（§6 の `after:` の指定）。縦に並べるときは、トグルの中心の間隔を 44px 以上あける。狭いと、下のトグルの押せる範囲が上のトグルに重なり、押し間違える。
+
 ---
 
 ## 4. 振る舞い
@@ -138,7 +140,8 @@ ON → OFF（クリック / Space / Enter）
     class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200
            hover:bg-slate-300
            focus:outline-none focus:ring-2 focus:ring-primary-500/50
-           transition-colors"
+           transition-colors
+           after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2"
     onclick="this.setAttribute('aria-checked', this.getAttribute('aria-checked') === 'true' ? 'false' : 'true')">
     <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm
                  translate-x-0.5
@@ -161,7 +164,8 @@ ON → OFF（クリック / Space / Enter）
     class="relative inline-flex h-6 w-11 items-center rounded-full bg-primary-500
            hover:bg-primary-700
            focus:outline-none focus:ring-2 focus:ring-primary-500/50
-           transition-colors">
+           transition-colors
+           after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm
                  translate-x-[22px]
                  transition-transform"></span>
@@ -186,7 +190,8 @@ ON → OFF（クリック / Space / Enter）
     class="relative inline-flex h-6 w-11 items-center rounded-full bg-primary-500 flex-shrink-0
            hover:bg-primary-700
            focus:outline-none focus:ring-2 focus:ring-primary-500/50
-           transition-colors">
+           transition-colors
+           after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm
                  translate-x-[22px]
                  transition-transform"></span>
@@ -206,7 +211,8 @@ ON → OFF（クリック / Space / Enter）
     </div>
     <button type="button" role="switch" aria-checked="true" aria-labelledby="setting-1"
       class="relative inline-flex h-6 w-11 items-center rounded-full bg-primary-500 flex-shrink-0
-             hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+             hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors
+             after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
       <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm translate-x-[22px] transition-transform"></span>
     </button>
   </div>
@@ -218,7 +224,8 @@ ON → OFF（クリック / Space / Enter）
     </div>
     <button type="button" role="switch" aria-checked="false" aria-labelledby="setting-2"
       class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-200 flex-shrink-0
-             hover:bg-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+             hover:bg-slate-300 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors
+             after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
       <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm translate-x-0.5 transition-transform"></span>
     </button>
   </div>
@@ -229,9 +236,10 @@ ON → OFF（クリック / Space / Enter）
       <p class="text-sm text-slate-500 mt-1">電話番号の登録が必要です</p>
     </div>
     <button type="button" role="switch" aria-checked="false" aria-labelledby="setting-3"
-      aria-disabled="true"
+      disabled aria-disabled="true"
       class="relative inline-flex h-6 w-11 items-center rounded-full bg-slate-100 flex-shrink-0
-             opacity-50 cursor-not-allowed">
+             opacity-50 cursor-not-allowed
+             after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
       <span class="inline-block h-5 w-5 rounded-full bg-white shadow-sm translate-x-0.5"></span>
     </button>
   </div>
@@ -244,7 +252,8 @@ ON → OFF（クリック / Space / Enter）
 <div class="flex items-center gap-3">
   <button type="button" role="switch" aria-checked="true" aria-label="有効"
     class="relative inline-flex h-5 w-8 items-center rounded-full bg-primary-500
-           hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+           hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors
+           after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     <span class="inline-block h-3.5 w-3.5 rounded-full bg-white shadow-sm translate-x-[14px] transition-transform"></span>
   </button>
   <span class="text-sm text-slate-700">有効</span>
