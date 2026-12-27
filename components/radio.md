@@ -387,19 +387,19 @@ input[type="radio"]:disabled {
 
 /* エラー状態 */
 input[type="radio"][aria-invalid="true"] {
-  border-color: #ef4444;
+  border-color: #dc2626;
 }
 
 input[type="radio"][aria-invalid="true"]:focus {
-  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.3) !important;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.3) !important;
 }
 
 input[type="radio"][aria-invalid="true"]:checked {
-  border-color: #ef4444;
+  border-color: #dc2626;
 }
 
 input[type="radio"][aria-invalid="true"]:checked::after {
-  background-color: #ef4444;   /* エラー時は内側ドットも赤 */
+  background-color: #dc2626;   /* エラー時は内側ドットも赤 */
 }
 ```
 

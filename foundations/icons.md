@@ -125,7 +125,7 @@ SVGは全て24px基準。表示サイズはTailwindクラスで制御する。
 | アクティブ/選択中 | `text-primary-500` |
 | 成功 | `text-emerald-600` |
 | 警告 | `text-amber-600` |
-| エラー/危険 | `text-red-500` |
+| エラー/危険 | `text-red-600` |
 | 白背景上のアクセント | `text-primary-500` |
 | 色付き背景上 | `text-white` |
 

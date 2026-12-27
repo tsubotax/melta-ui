@@ -53,7 +53,7 @@
 | Default | `border-slate-300` | `bg-white` | `text-slate-900` | 初期状態 |
 | Hover | `border-slate-400` | `bg-white` | `text-slate-900` | マウスオーバー時 |
 | Focus | `border-primary-500` + `ring-2 ring-primary-500/50` | `bg-white` | `text-slate-900` | フォーカス時 |
-| Error | `border-red-600` + `ring-2 ring-red-500/50` | `bg-white` | `text-slate-900` | バリデーションエラー時 |
+| Error | `border-red-600` + `ring-2 ring-red-600/50` | `bg-white` | `text-slate-900` | バリデーションエラー時 |
 | Disabled | `border-slate-200` | `bg-slate-50` | `text-slate-400` | 入力不可 |
 | Read-only | `border-slate-200` | `bg-slate-50` | `text-slate-700` | 閲覧のみ |
 
@@ -92,7 +92,7 @@
 ### 4-2. 文字数カウンター
 
 - 上限が設定されている場合、入力欄の右下に `{現在の文字数} / {上限}` を表示
-- 残り 10% 以下で `text-amber-600` に変化
+- 残り 10% 以下で `text-amber-700` に変化
 - 上限超過で `text-red-600` に変化し、エラー状態にする
 - JS による文字数カウントの実装が必要
 
