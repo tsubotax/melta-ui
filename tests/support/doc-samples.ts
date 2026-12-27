@@ -6,7 +6,7 @@
  * 「HTML のボタンが呼ぶ関数」と「JavaScript が定義する名前」を調べられるようにする。
  * どちらも、コードを動かさずに構文だけを見る。
  * 見本を 1 枚のページにする関数もここに置く。
- * sample-handlers.spec.ts と sample-handlers-browser.spec.ts が使う。
+ * sample-lint.spec.ts と、sample-handlers.spec.ts などの見本を動かす検査が使う。
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -26,18 +26,18 @@ export interface CodeBlock {
   line: number;
 }
 
-/** Markdown のコードブロックを、書かれた順に返す */
+/** Markdown のコードブロックを、書かれた順に返す。箇条書きの中などに、字下げして書いたものも読む */
 export function codeBlocks(markdown: string): CodeBlock[] {
   const blocks: CodeBlock[] = [];
   let open: { fence: string; lang: string; line: number; body: string[] } | null = null;
   markdown.split("\n").forEach((text, index) => {
     if (!open) {
-      // 言語は ``` の直後の 1 語。そのあとに情報（title など）が付いていても、同じ言語として読む
-      const start = /^(`{3,})\s*([^`\s]*)[^`]*$/.exec(text);
+      // 言語は ``` の直後の 1 語。そのあとに情報（title や :ファイル名）が付いていても、同じ言語として読む
+      const start = /^\s*(`{3,})\s*([^`\s:]*)[^`]*$/.exec(text);
       if (start) open = { fence: start[1], lang: start[2].toLowerCase(), line: index + 1, body: [] };
       return;
     }
-    const end = /^(`{3,})\s*$/.exec(text);
+    const end = /^\s*(`{3,})\s*$/.exec(text);
     if (end && end[1].length >= open.fence.length) {
       blocks.push({ lang: open.lang, code: open.body.join("\n"), line: open.line });
       open = null;
@@ -45,7 +45,7 @@ export function codeBlocks(markdown: string): CodeBlock[] {
     }
     open.body.push(text);
   });
-  if (open) throw new Error("コードブロックが閉じていません");
+  if (open) throw new Error(`コードブロックが閉じていません（${(open as { line: number }).line} 行目から）`);
   return blocks;
 }
 
