@@ -50,7 +50,7 @@
 |------|------|----------|
 | Completed | 完了済み | `bg-primary-500 text-white` + Check アイコン |
 | Active | 現在のステップ | `border-2 border-primary-500 bg-white text-primary-500` + 番号 |
-| Upcoming | 未着手 | `bg-slate-100 text-slate-500` + 番号 |
+| Upcoming | 未着手 | `bg-slate-100 text-slate-600` + 番号 |
 
 ### 3-2. 方向
 
@@ -79,7 +79,7 @@
 
 Completed      : bg-primary-500 text-white
 Active         : border-2 border-primary-500 bg-white text-primary-500 font-semibold
-Upcoming       : bg-slate-100 text-slate-500 font-medium
+Upcoming       : bg-slate-100 text-slate-600 font-medium
 ```
 
 ### 4-2. Connector
@@ -164,7 +164,7 @@ Path: M5 13l4 4L19 7（stroke-linecap="round" stroke-linejoin="round"）
   <!-- Step 3: Upcoming -->
   <div role="listitem" class="flex items-center">
     <div class="flex flex-col items-center">
-      <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-medium inline-flex items-center justify-center text-sm flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium inline-flex items-center justify-center text-sm flex-shrink-0">
         3
       </div>
       <span class="text-sm font-medium text-slate-500 mt-2">確認</span>
@@ -211,7 +211,7 @@ Path: M5 13l4 4L19 7（stroke-linecap="round" stroke-linejoin="round"）
   <!-- Step 3: Upcoming -->
   <div role="listitem" class="flex gap-4">
     <div class="flex flex-col items-center">
-      <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 font-medium inline-flex items-center justify-center text-sm flex-shrink-0">
+      <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-medium inline-flex items-center justify-center text-sm flex-shrink-0">
         3
       </div>
     </div>

@@ -301,7 +301,7 @@ components:
   tabs-bar-active-hover:
     backgroundColor: "#f1f5f9"
   tabs-bar-inactive:
-    textColor: "#94a3b8"
+    textColor: "#64748b"
   tabs-bar-inactive-hover:
     backgroundColor: "#f1f5f9"
   tag-basic:

@@ -139,7 +139,7 @@ Inactive:  ┌──────────────────┐
 <!-- Primary -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
   デザイン
-  <button type="button" aria-label="デザインを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-400 hover:text-primary-500 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button type="button" aria-label="デザインを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-500 hover:text-primary-700 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </span>
@@ -147,7 +147,7 @@ Inactive:  ┌──────────────────┐
 <!-- Slate -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
   アーカイブ
-  <button type="button" aria-label="アーカイブを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-slate-400 hover:text-slate-600 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button type="button" aria-label="アーカイブを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-slate-500 hover:text-slate-700 hover:bg-slate-200 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </span>
@@ -155,7 +155,7 @@ Inactive:  ┌──────────────────┐
 <!-- Emerald -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700">
   完了済み
-  <button type="button" aria-label="完了済みを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-emerald-400 hover:text-emerald-600 hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button type="button" aria-label="完了済みを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-emerald-600 hover:text-emerald-700 hover:bg-emerald-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </span>
@@ -163,7 +163,7 @@ Inactive:  ┌──────────────────┐
 <!-- Amber -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700">
   優先
-  <button type="button" aria-label="優先を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-amber-400 hover:text-amber-600 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button type="button" aria-label="優先を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-amber-600 hover:text-amber-700 hover:bg-amber-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </span>
@@ -171,7 +171,7 @@ Inactive:  ┌──────────────────┐
 <!-- Red -->
 <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-red-50 text-red-700">
   緊急
-  <button type="button" aria-label="緊急を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-red-400 hover:text-red-600 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+  <button type="button" aria-label="緊急を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-red-600 hover:text-red-700 hover:bg-red-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
     <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
   </button>
 </span>
@@ -198,13 +198,13 @@ Inactive:  ┌──────────────────┐
 <div role="list" class="flex flex-wrap gap-2">
   <span role="listitem" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
     デザイン
-    <button type="button" aria-label="デザインを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-400 hover:text-primary-500 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+    <button type="button" aria-label="デザインを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-500 hover:text-primary-700 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   </span>
   <span role="listitem" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
     開発
-    <button type="button" aria-label="開発を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-400 hover:text-primary-500 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+    <button type="button" aria-label="開発を削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-500 hover:text-primary-700 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   </span>
@@ -239,18 +239,18 @@ Inactive:  ┌──────────────────┐
   <!-- 既存タグ -->
   <span role="listitem" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
     JavaScript
-    <button type="button" aria-label="JavaScriptを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-400 hover:text-primary-500 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+    <button type="button" aria-label="JavaScriptを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-500 hover:text-primary-700 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   </span>
   <span role="listitem" class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-medium bg-primary-50 text-primary-700">
     React
-    <button type="button" aria-label="Reactを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-400 hover:text-primary-500 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
+    <button type="button" aria-label="Reactを削除" class="ml-0.5 -mr-1 p-0.5 flex items-center justify-center rounded-full text-primary-500 hover:text-primary-700 hover:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors">
       <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
     </button>
   </span>
   <!-- 入力欄 -->
-  <input type="text" placeholder="タグを入力して Enter" class="flex-1 min-w-[120px] outline-none text-base text-slate-900 placeholder:text-slate-400 caret-primary-500 bg-transparent">
+  <input type="text" placeholder="タグを入力して Enter" class="flex-1 min-w-[120px] outline-none text-base text-slate-900 placeholder:text-slate-500 caret-primary-500 bg-transparent">
 </div>
 ```
 

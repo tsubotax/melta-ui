@@ -63,12 +63,12 @@
             <span style="position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:56px;height:4px;background:var(--color-primary-500);border-radius:2px"></span>
           </button>
           <button role="tab" aria-selected="false" aria-controls="bar-panel-2" id="bar-tab-2" tabindex="-1"
-            class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
+            class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
             onclick="switchBarTab('bar-tablist-1', 'bar-tab-2')" onkeydown="handleTabKeydown('bar-tablist-1', event)">
             いいね
           </button>
           <button role="tab" aria-selected="false" aria-controls="bar-panel-3" id="bar-tab-3" tabindex="-1"
-            class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
+            class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
             onclick="switchBarTab('bar-tablist-1', 'bar-tab-3')" onkeydown="handleTabKeydown('bar-tablist-1', event)">
             メディア
           </button>
@@ -134,7 +134,7 @@
         if (tab.id === activeTabId) {
           tab.setAttribute('aria-selected', 'true');
           tab.setAttribute('tabindex', '0');
-          tab.classList.remove('text-slate-400', 'font-medium', 'hover:text-slate-600');
+          tab.classList.remove('text-slate-500', 'font-medium', 'hover:text-slate-700');
           tab.classList.add('text-slate-900', 'font-semibold');
           tab.insertAdjacentHTML('beforeend', indicator);
           if (panel) panel.classList.remove('hidden');
@@ -143,7 +143,7 @@
           tab.setAttribute('tabindex', '-1');
           tab.classList.remove('text-slate-900', 'font-semibold');
           if (!tab.disabled) {
-            tab.classList.add('text-slate-400', 'font-medium', 'hover:text-slate-600');
+            tab.classList.add('text-slate-500', 'font-medium', 'hover:text-slate-700');
           }
           if (panel) panel.classList.add('hidden');
         }

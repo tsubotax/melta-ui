@@ -234,7 +234,7 @@
 | 項目 | 値 |
 |------|-----|
 | アイコンコンテナ | `w-16 h-16 bg-red-50 rounded-full` |
-| アイコン | `w-8 h-8 text-red-400`（stroke スタイル推奨） |
+| アイコン | `w-8 h-8 text-red-600`（stroke スタイル推奨） |
 | 見出し | `text-base font-semibold text-slate-900`（what happened） |
 | 説明文 | `text-sm text-slate-500 mt-1 max-w-xs mx-auto`（why + what to do） |
 | CTA | Primary ボタン（必須）。「再読み込み」「ホームに戻る」等のリカバリ手段 |
@@ -245,7 +245,7 @@
 ```html
 <div role="alert" aria-live="assertive" class="text-center py-16">
   <div class="w-16 h-16 mx-auto bg-red-50 rounded-full flex items-center justify-center mb-4">
-    <svg class="w-8 h-8 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
+    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="1.5">
       <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z"/>
     </svg>
   </div>
@@ -266,7 +266,7 @@
 | 項目 | 値 |
 |------|-----|
 | アイコンコンテナ | `w-16 h-16 bg-emerald-50 rounded-full` |
-| アイコン | `w-8 h-8 text-emerald-500`（stroke スタイル推奨） |
+| アイコン | `w-8 h-8 text-emerald-600`（stroke スタイル推奨） |
 | 見出し | `text-base font-semibold text-slate-900` |
 | 説明文 | `text-sm text-slate-500 mt-1 max-w-xs mx-auto`（次のステップ） |
 | CTA | Secondary ボタン（推奨）。「ホームに戻る」「一覧へ」等の導線 |
@@ -277,7 +277,7 @@
 ```html
 <div role="status" aria-live="polite" class="text-center py-16">
   <div class="w-16 h-16 mx-auto bg-emerald-50 rounded-full flex items-center justify-center mb-4">
-    <svg class="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+    <svg class="w-8 h-8 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
       <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
     </svg>
   </div>

@@ -142,7 +142,7 @@
     <div class="flex-1 min-w-0 break-words">
       <p class="text-sm font-medium text-emerald-800">保存しました</p>
     </div>
-    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-emerald-400 hover:text-emerald-600 transition-colors flex-shrink-0">
+    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-emerald-600 hover:text-emerald-700 transition-colors flex-shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -164,7 +164,7 @@
       <p class="text-sm font-medium text-red-800">保存に失敗しました</p>
       <p class="text-sm text-red-700 mt-0.5">ネットワーク接続を確認して再度お試しください</p>
     </div>
-    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-red-400 hover:text-red-600 transition-colors flex-shrink-0">
+    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-red-600 hover:text-red-700 transition-colors flex-shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -186,7 +186,7 @@
       <p class="text-sm font-medium text-amber-800">ストレージ容量が残りわずかです</p>
       <p class="text-sm text-amber-700 mt-0.5">残り容量: 120MB / 5GB</p>
     </div>
-    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-amber-400 hover:text-amber-600 transition-colors flex-shrink-0">
+    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-amber-600 hover:text-amber-700 transition-colors flex-shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -207,7 +207,7 @@
     <div class="flex-1 min-w-0 break-words">
       <p class="text-sm font-medium text-primary-800">新しいアップデートがあります</p>
     </div>
-    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-primary-400 hover:text-primary-500 transition-colors flex-shrink-0">
+    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-primary-500 hover:text-primary-700 transition-colors flex-shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>
@@ -232,7 +232,7 @@
         元に戻す
       </button>
     </div>
-    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-emerald-400 hover:text-emerald-600 transition-colors flex-shrink-0">
+    <button type="button" onclick="closeToast(this)" aria-label="閉じる" class="text-emerald-600 hover:text-emerald-700 transition-colors flex-shrink-0">
       <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
       </svg>

@@ -41,7 +41,7 @@
 無彩色（slate）のセカンダリ。キャンセル・戻る等の控えめな副次アクション。`bg-white text-slate-700 border-slate-200`。
 
 ### Brand Outline
-ブランド色（primary）のアウトライン。Containedの次に強く、状態トグル（フォロー等）や強めのセカンダリに使用。`text-primary-500 border-primary-500 hover:bg-primary-50`。塗りつぶさずにブランドを主張する。
+ブランド色（primary）のアウトライン。Containedの次に強く、状態トグル（フォロー等）や強めのセカンダリに使用。`text-primary-500 border-primary-500 hover:bg-primary-50 hover:text-primary-600`。塗りつぶさずにブランドを主張する。面が薄い青になる間は、文字を `primary-600` に上げる（`primary-500` のままだと 4.12:1）。
 
 ### Neutral
 非主要アクション（詳細を見る等）。塗りのグレー（`bg-slate-100`）。隣接して複数配置可能（唯一の例外）。
@@ -63,7 +63,9 @@ Containedボタンは、モーダルのコンテキストに応じて背景色�
 |------------|--------|-------|------|
 | 標準 | `bg-primary-500` | `hover:bg-primary-700` | 通常の CTA |
 | 破壊的操作 | `bg-red-600` | `hover:bg-red-700` | 削除・解約確認 |
-| 警告応答 | `bg-amber-600` | `hover:bg-amber-700` | 警告への行動（ページ離脱等） |
+| 警告応答 | `bg-amber-700` | `hover:bg-amber-800` | 警告への行動（ページ離脱等） |
+
+警告応答は、警告の色 `amber-600` より 1 段濃くする。`bg-amber-600` に白い文字を載せると 3.19:1 で、文字の 4.5:1 に届かない。
 
 ### サイズ
 
@@ -162,7 +164,7 @@ Enabled → Disabled（条件未達時）
 ### Brand Outline（primary のアウトライン）
 
 ```html contract=brand-outline
-<button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 active:bg-primary-100 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+<button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 hover:text-primary-600 active:bg-primary-100 active:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   フォロー
 </button>
 ```

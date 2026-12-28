@@ -147,7 +147,7 @@
     <div class="leading-normal">
       <label for="area" class="block text-sm font-medium text-slate-900 mb-1">エリア</label>
       <input id="area" type="text" placeholder="東京、京都..."
-        class="w-full h-11 px-3 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 caret-primary-500 transition-colors">
+        class="w-full h-11 px-3 text-base leading-normal border border-slate-300 rounded-lg placeholder:text-slate-500 focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 caret-primary-500 transition-colors">
     </div>
   </div>
   <div class="min-w-[120px]">
