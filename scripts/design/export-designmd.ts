@@ -81,21 +81,32 @@ interface ComponentEntry {
   props: Array<[string, string]>;
 }
 
-/** 1 variant の tailwind 文字列から spec property を抽出する */
+/**
+ * 1 variant の tailwind 文字列から spec property を抽出する。
+ * hover は、hover: で変わる背景色と文字色。背景色だけを出すと、通常時の文字色と組で読まれ、
+ * 実際より薄い組に見える（brand-outline の hover は、文字色も 1 段濃くなる）
+ */
 function extractProps(
   tailwind: string,
   roundedMap: Record<string, string>,
-): { base: Array<[string, string]>; hoverBg?: string } {
+): { base: Array<[string, string]>; hover: Array<[string, string]> } {
   const props: Array<[string, string]> = [];
-  let hoverBg: string | undefined;
-  const push = (key: string, value: string) => {
-    if (!props.some(([k]) => k === key)) props.push([key, value]);
+  const hover: Array<[string, string]> = [];
+  const pushTo = (to: Array<[string, string]>, key: string, value: string) => {
+    if (!to.some(([k]) => k === key)) to.push([key, value]);
   };
+  const push = (key: string, value: string) => pushTo(props, key, value);
   for (const cls of tailwind.split(/\s+/)) {
-    const hover = cls.match(/^hover:bg-(.+)$/);
-    if (hover) {
-      const v = resolveColorClass(hover[1]);
-      if (v && !hoverBg) hoverBg = v;
+    const hoverBg = cls.match(/^hover:bg-(.+)$/);
+    if (hoverBg) {
+      const v = resolveColorClass(hoverBg[1]);
+      if (v) pushTo(hover, "backgroundColor", v);
+      continue;
+    }
+    const hoverText = cls.match(/^hover:(text-.+)$/)?.[1].match(TEXT_COLOR_RE);
+    if (hoverText) {
+      const v = resolveColorClass(hoverText[1]);
+      if (v) pushTo(hover, "textColor", v);
       continue;
     }
     if (cls.includes(":")) continue; // focus: / active: 等の他 pseudo は対象外
@@ -126,7 +137,7 @@ function extractProps(
       continue;
     }
   }
-  return { base: props, hoverBg };
+  return { base: props, hover };
 }
 
 /** recipes/web 全体から components エントリを生成する（決定的順序） */
@@ -148,11 +159,11 @@ function buildComponents(radius: Record<string, TokenLeaf>): ComponentEntry[] {
     };
     for (const [variant, def] of Object.entries(recipe.variants ?? {})) {
       if (!def.tailwind) continue;
-      const { base, hoverBg } = extractProps(def.tailwind, roundedMap);
+      const { base, hover } = extractProps(def.tailwind, roundedMap);
       if (base.length === 0) continue; // 写像可能な property が無い variant（純 layout 等）は出さない
       const name = `${recipe.id}-${variant}`;
       entries.push({ name, props: base });
-      if (hoverBg) entries.push({ name: `${name}-hover`, props: [["backgroundColor", hoverBg]] });
+      if (hover.length > 0) entries.push({ name: `${name}-hover`, props: hover });
     }
   }
   return entries;
