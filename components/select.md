@@ -53,8 +53,12 @@
 | Default | `border-slate-300` | `bg-white` | `text-slate-900` | 初期状態 |
 | Hover | `border-slate-400` | `bg-white` | `text-slate-900` | マウスオーバー時 |
 | Focus | `border-primary-500` + `ring-2 ring-primary-500/50` | `bg-white` | `text-slate-900` | フォーカス時 |
-| Error | `border-red-600` + `ring-2 ring-red-600/50` | `bg-white` | `text-slate-900` | バリデーションエラー時 |
+| Error | `border-red-600` + `focus:ring-2 focus:ring-red-600/50` | `bg-white` | `text-slate-900` | 赤い枠は常に表示し、輪はフォーカス時だけ表示する |
 | Disabled | `border-slate-200` | `bg-slate-50` | `text-slate-400` | 選択不可 |
+
+契約の `variants` から現在の状態を1つ選ぶ。無効にするときは、クラス一式を `disabled` のものに切り替える。
+
+表と見本はライトテーマ用。独自の配色では、[テーマの手順](../foundations/theme.md)に沿って背景と文字色を一緒に指定する。
 
 ### 3-2. バリエーション
 

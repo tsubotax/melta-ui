@@ -13,6 +13,7 @@
 
 ### Changed
 
+- Web の Textfield と Select は、灰色のページでも白い背景と濃い文字で表示されるようにした。契約と見本に背景と文字の色を明記し、Textfield には入力例の色も加えた。無効時の背景を見本の `bg-slate-50` に、入力の確認が済んだときの枠を成功色の `border-emerald-600` にそろえた。
 - 文書と契約で食い違っていた値を、契約とトークンに合わせた。ナビのActive、Avatarのinitials、Buttonのlightedは、`bg-primary-50` に載せる文字を契約どおり `text-primary-600` に揃えた。`DESIGN.md` のQuick Reference、`components/avatar.md`、`patterns/interaction-states.md` が `text-primary-500` のままで、コントラスト比が4.12:1だった。`text-base` は18px、`text-sm` は15px、`shadow-xl` のライトの不透明度は0.1。サイドバーとメインの間は空けない。パスワード欄の見本のアイコンは `w-5 h-5`。
 - RadioとSelectの使い分けを、選択肢が2〜5つならRadioを検討し、6つ以上ならSelectを使う形に揃えた。5つのとき、両方の説明に当てはまっていた。横並びの検索フォームのように場所が限られるときは、5つ以下でもSelectを使える。
 - 契約の `tokenRefs` の文字色を、同じ契約のclassとレシピに合わせた。対象はButtonのlightedとAvatarのinitials。禁止ルール `TYPO_NO_XS_BODY` の代替の説明も18pxに直した。この3つに合わせて `melta-contracts` を0.11.1に上げた。classと生成するレシピは変わらない。

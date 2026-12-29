@@ -16,31 +16,33 @@
         "bg": "color.semantic.light.input-bg",
         "radius": "radius.md"
       },
-      "tailwind": "w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500"
+      "tailwind": "w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500"
     },
     "error": {
       "description": "エラー状態",
       "tokenRefs": {
         "border": "color.status.danger.base",
+        "bg": "color.semantic.light.input-bg",
         "radius": "radius.md"
       },
-      "tailwind": "w-full px-3 py-2 text-base border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50"
+      "tailwind": "w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50"
     },
     "disabled": {
-      "description": "無効状態",
+      "description": "無効状態。Webではほかの状態のクラス一式を disabled のものに切り替える。",
       "tokenRefs": {
         "border": "color.semantic.light.border-default",
         "radius": "radius.md"
       },
-      "tailwind": "w-full px-3 py-2 text-base border border-slate-200 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed"
+      "tailwind": "w-full px-3 py-2 text-base border border-slate-200 rounded-lg bg-slate-50 text-slate-400 cursor-not-allowed"
     },
     "success": {
       "description": "成功状態",
       "tokenRefs": {
         "border": "color.status.success.base",
+        "bg": "color.semantic.light.input-bg",
         "radius": "radius.md"
       },
-      "tailwind": "w-full px-3 py-2 text-base border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-500/50"
+      "tailwind": "w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-emerald-600 rounded-lg focus:ring-2 focus:ring-emerald-500/50"
     }
   },
   "sizes": {
@@ -62,7 +64,7 @@
     { "id": "FORM_NO_DISTANT_ERROR", "severity": "error" }
   ],
   "htmlSample": {
-    "default": "<div>\n  <label for=\"field-title\" class=\"block text-sm font-medium text-slate-700 mb-1\">タイトル</label>\n  <input\n    type=\"text\"\n    id=\"field-title\"\n    name=\"title\"\n    class=\"w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           hover:border-slate-400\n           focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none\n           caret-primary-500 transition-colors\"\n    placeholder=\"タイトルを入力\" />\n</div>",
-    "error": "<div>\n  <label for=\"field-email\" class=\"block text-sm font-medium text-slate-700 mb-1\">\n    メールアドレス\n    <span class=\"text-red-600 ml-0.5\">*</span>\n  </label>\n  <input\n    type=\"email\"\n    id=\"field-email\"\n    name=\"email\"\n    required\n    aria-required=\"true\"\n    aria-invalid=\"true\"\n    aria-describedby=\"field-email-error\"\n    class=\"w-full rounded-lg border border-red-600 px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           focus:ring-2 focus:ring-red-600/50 outline-none\n           transition-colors\"\n    value=\"invalid-email\" />\n  <p id=\"field-email-error\" role=\"alert\" class=\"mt-1 text-xs text-red-600 flex items-center gap-1\">\n    <svg class=\"w-3.5 h-3.5 shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n      <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"\n        d=\"M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/>\n    </svg>\n    有効なメールアドレスを入力してください\n  </p>\n</div>"
+    "default": "<div>\n  <label for=\"field-title\" class=\"block text-sm font-medium text-slate-700 mb-1\">タイトル</label>\n  <input\n    type=\"text\"\n    id=\"field-title\"\n    name=\"title\"\n    class=\"w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           hover:border-slate-400\n           focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none\n           caret-primary-500 transition-colors\"\n    placeholder=\"タイトルを入力\" />\n</div>",
+    "error": "<div>\n  <label for=\"field-email\" class=\"block text-sm font-medium text-slate-700 mb-1\">\n    メールアドレス\n    <span class=\"text-red-600 ml-0.5\">*</span>\n  </label>\n  <input\n    type=\"email\"\n    id=\"field-email\"\n    name=\"email\"\n    required\n    aria-required=\"true\"\n    aria-invalid=\"true\"\n    aria-describedby=\"field-email-error\"\n    class=\"w-full rounded-lg border border-red-600 bg-white px-3 py-2 text-base text-slate-900\n           placeholder:text-slate-500\n           focus:ring-2 focus:ring-red-600/50 outline-none\n           transition-colors\"\n    value=\"invalid-email\" />\n  <p id=\"field-email-error\" role=\"alert\" class=\"mt-1 text-xs text-red-600 flex items-center gap-1\">\n    <svg class=\"w-3.5 h-3.5 shrink-0\" fill=\"none\" stroke=\"currentColor\" viewBox=\"0 0 24 24\">\n      <path stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"2\"\n        d=\"M12 9v2m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z\"/>\n    </svg>\n    有効なメールアドレスを入力してください\n  </p>\n</div>"
   }
 }

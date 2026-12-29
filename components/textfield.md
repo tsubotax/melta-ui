@@ -53,9 +53,14 @@
 | Default | `border-slate-300` | `bg-white` | `text-slate-900` | 初期状態 |
 | Hover | `border-slate-400` | `bg-white` | `text-slate-900` | マウスオーバー時 |
 | Focus | `border-primary-500` + `ring-2 ring-primary-500/50` | `bg-white` | `text-slate-900` | フォーカス時 |
-| Error | `border-red-600` + `ring-2 ring-red-600/50` | `bg-white` | `text-slate-900` | バリデーションエラー時 |
+| Error | `border-red-600` + `focus:ring-2 focus:ring-red-600/50` | `bg-white` | `text-slate-900` | 赤い枠は常に表示し、輪はフォーカス時だけ表示する |
+| Success | `border-emerald-600` + `focus:ring-2 focus:ring-emerald-500/50` | `bg-white` | `text-slate-900` | 入力内容が確認できたとき。輪はフォーカス時だけ表示する |
 | Disabled | `border-slate-200` | `bg-slate-50` | `text-slate-400` | 入力不可 |
 | Read-only | `border-slate-200` | `bg-slate-50` | `text-slate-700` | 閲覧のみ |
+
+契約の `variants` から現在の状態を1つ選ぶ。無効にするときは、クラス一式を `disabled` のものに切り替える。入力例の文字には、入力できる状態で `placeholder:text-slate-500` を使う。
+
+表と見本はライトテーマ用。独自の配色では、[テーマの手順](../foundations/theme.md)に沿って背景と文字色を一緒に指定する。
 
 ### 3-2. バリエーション
 
@@ -137,7 +142,7 @@
     type="text"
     id="field-title"
     name="title"
-    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900
+    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900
            placeholder:text-slate-500
            hover:border-slate-400
            focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none
@@ -160,7 +165,7 @@
     name="name"
     required
     aria-required="true"
-    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900
+    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900
            placeholder:text-slate-500
            hover:border-slate-400
            focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none
@@ -186,7 +191,7 @@
     aria-required="true"
     aria-invalid="true"
     aria-describedby="field-email-error"
-    class="w-full rounded-lg border border-red-600 px-3 py-2 text-base text-slate-900
+    class="w-full rounded-lg border border-red-600 bg-white px-3 py-2 text-base text-slate-900
            placeholder:text-slate-500
            focus:ring-2 focus:ring-red-600/50 outline-none
            transition-colors"
@@ -212,7 +217,7 @@
       id="field-password"
       name="password"
       autocomplete="current-password"
-      class="w-full rounded-lg border border-slate-300 px-3 py-2 pr-10 text-base text-slate-900
+      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 pr-10 text-base text-slate-900
              placeholder:text-slate-500
              hover:border-slate-400
              focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none
@@ -246,7 +251,7 @@
     rows="4"
     maxlength="500"
     aria-describedby="field-description-counter"
-    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-base text-slate-900
+    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base text-slate-900
            placeholder:text-slate-500
            hover:border-slate-400
            focus:border-primary-500 focus:ring-2 focus:ring-primary-500/50 outline-none
@@ -274,5 +279,24 @@
     value="処理中"
     class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-400
            cursor-not-allowed" />
+</div>
+```
+
+### 6-7. 確認済み（Success）
+
+```html
+<div>
+  <label for="field-success" class="block text-sm font-medium text-slate-700 mb-1">ユーザー名</label>
+  <input
+    type="text"
+    id="field-success"
+    name="username"
+    aria-describedby="field-success-message"
+    class="w-full rounded-lg border border-emerald-600 bg-white px-3 py-2 text-base text-slate-900
+           placeholder:text-slate-500
+           focus:ring-2 focus:ring-emerald-500/50 outline-none
+           caret-primary-500 transition-colors"
+    value="sample-user" />
+  <p id="field-success-message" class="mt-1 text-xs text-emerald-700">このユーザー名は使えます。</p>
 </div>
 ```
