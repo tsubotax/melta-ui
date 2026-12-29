@@ -90,6 +90,10 @@ export function touchesSSOT(paths: readonly string[]): string[] {
 }
 
 export function hasLoopPlaybookDrift(output: string): boolean {
+  // stdout + stderr では、すべての見出しの後にエラー行が並ぶ。
+  if (/^ *⚠️ +DRIFT: \[loop-playbook\] /m.test(output)) return true;
+
+  // 見出しとエラーが順に並ぶ従来の出力も読めるようにする。
   const sectionStart = output.indexOf("=== 10. Loop playbook self-drift ===");
   if (sectionStart < 0) return false;
   const nextSection = output.indexOf("\n===", sectionStart + 1);

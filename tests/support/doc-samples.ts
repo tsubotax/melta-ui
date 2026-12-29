@@ -12,7 +12,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, resolve } from "node:path";
 import vm from "node:vm";
-import { parse } from "node-html-parser";
+import { parse, type HTMLElement } from "node-html-parser";
 import ts from "typescript";
 import { codeBlocks, type CodeBlock } from "../../scripts/design/doc-code-blocks.js";
 
@@ -20,6 +20,11 @@ export { codeBlocks, type CodeBlock };
 
 /** 見本を載せている文書のフォルダ */
 export const DOC_DIRS = ["components", "patterns", "foundations"];
+
+/** type を省くと、見本をフォームの中に写したときに送信ボタンになってしまう。 */
+export function buttonsWithoutType(root: HTMLElement): HTMLElement[] {
+  return root.querySelectorAll("button").filter((el) => !el.getAttribute("type"));
+}
 
 export interface InlineHandler {
   /** onclick などの属性名（小文字にそろえたもの） */

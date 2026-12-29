@@ -4,9 +4,9 @@
  * components/*.md などの「Tailwind サンプル」は、人と AI がそのまま写して使う。
  * 違反が残っていると、写した画面は必ず lint で止まる。
  * ここでは、その見本を MCP の check_html・lint CLI・hook と同じ lint() に通し、
- * error も warn も 1 件も無いことを確かめる。lint() が見ないことは、ここでも見ない。
+ * error も warn も 1 件も無いことを確かめる。
  *
- * 1 つだけ足しているのは、押せる範囲を広げる class が、契約のとおりにそろっていること。
+ * 加えて、押せる範囲を広げる class が契約のとおりにそろい、ボタンに type があるかを見る。
  * lint() は after:h-11 があるかどうかだけを見る。relative が抜けると、離れた場所のクリックを奪う。
  *
  * 落ちたときは、見本のほうを直す。
@@ -19,7 +19,7 @@ import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { parse } from "node-html-parser";
 import { lint } from "../src/utils/lint.js";
-import { codeBlocks, docPaths, type CodeBlock } from "./support/doc-samples.js";
+import { buttonsWithoutType, codeBlocks, docPaths, type CodeBlock } from "./support/doc-samples.js";
 
 /** npm でも配り、AI が最初に読む文書。HTML の見本も載っている */
 const GUIDE = "DESIGN.md";
@@ -28,6 +28,45 @@ const read = (path: string): string => readFileSync(path, "utf-8");
 
 /** 文書の HTML のコードブロック */
 const htmlSamples = (blocks: CodeBlock[]): CodeBlock[] => blocks.filter((block) => block.lang === "html");
+
+/** コードブロックの開始行に、ボタンまでの行数を足す。 */
+function untypedButtonLines(markdown: string): number[] {
+  return htmlSamples(codeBlocks(markdown)).flatMap(({ code, line }) =>
+    buttonsWithoutType(parse(code)).map((button) => line + code.slice(0, button.range[0]).split("\n").length)
+  );
+}
+
+test.describe("文書の見本: button の type", () => {
+  test("部品、パターン、基礎の HTML の見本で type を明示する", () => {
+    const missing = docPaths().flatMap((path) => untypedButtonLines(read(path)).map((line) => `${path}:${line}`));
+    expect(missing).toEqual([]);
+  });
+
+  test("type の省略と空の値を見つける。data-type は代わりにならない", () => {
+    const doc = [
+      "```html",
+      "<button>追加</button>",
+      '<button type="">保存</button>',
+      '<button data-type="button">次</button>',
+      "```",
+    ];
+    expect(untypedButtonLines(doc.join("\n"))).toEqual([2, 3, 4]);
+  });
+
+  test("明示した送信・リセット・通常のボタンと、text の例は通す", () => {
+    const doc = [
+      "```html",
+      '<button type="submit">送信</button>',
+      '<button type="reset">リセット</button>',
+      '<button\n  type="button">戻る</button>',
+      "```",
+      "```text",
+      "<button>省略した例</button>",
+      "```",
+    ];
+    expect(untypedButtonLines(doc.join("\n"))).toEqual([]);
+  });
+});
 
 /** 残してよい <style>。DESIGN.md の CDN の雛形は、本文と見出しの行間・字間を <style> 1 つで決める */
 const isCdnTemplate = (path: string, code: string): boolean =>

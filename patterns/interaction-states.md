@@ -98,7 +98,7 @@
 ```
 
 ```html
-<button disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+<button type="button" disabled aria-disabled="true" aria-busy="true" class="inline-flex items-center gap-2 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg opacity-75 cursor-not-allowed relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
   <div class="inline-spinner"></div>
   送信中...
 </button>
@@ -185,7 +185,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">データがありません</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">まだ項目が登録されていません。最初のデータを追加してみましょう。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  <button type="button" class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     新規作成
   </button>
 </div>
@@ -202,7 +202,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">一致する結果がありません</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">検索条件を変更するか、フィルターを調整してみてください。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  <button type="button" class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     検索条件を変更
   </button>
 </div>
@@ -219,7 +219,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">はじめましょう</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">最初のプロジェクトを作成して、チームでの共同作業を始めましょう。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  <button type="button" class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     最初のプロジェクトを作成
   </button>
 </div>
@@ -251,7 +251,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">読み込みに失敗しました</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">ネットワークに問題が発生しました。しばらくしてからもう一度お試しください。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  <button type="button" class="mt-4 h-10 px-4 text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     再読み込み
   </button>
 </div>
@@ -283,7 +283,7 @@
   </div>
   <h4 class="text-base font-semibold text-slate-900">送信が完了しました</h4>
   <p class="text-sm text-slate-500 mt-1 max-w-xs mx-auto">お問い合わせありがとうございます。担当者から折り返しご連絡いたします。</p>
-  <button class="mt-4 h-10 px-4 text-[1rem] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
+  <button type="button" class="mt-4 h-10 px-4 text-[1rem] font-medium text-primary-600 bg-primary-50 rounded-lg hover:bg-primary-100 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">
     ホームに戻る
   </button>
 </div>

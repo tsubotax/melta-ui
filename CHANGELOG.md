@@ -26,6 +26,9 @@
 
 ### Fixed
 
+- `npm run design:drift-heal` が、手順書とCIの食い違いを見逃して再生成に進むことがあった。検査の見出しとエラーを別々に受け取っても、手順書に関わるエラーを見分けて再生成の前に止まるようにした。
+- `patterns/` と `foundations/` の見本のボタン13個に `type="button"` を付けた。フォーム内に写したときの誤送信を防ぐ。部品、パターン、基礎のHTMLの見本で、ボタンの `type` の付け忘れを検査する。
+
 - `components/sidebar.md` のレスポンシブ切替の見本（§6-3・§6-4）が、狭い画面で動かなかった。メニューを開くボタンに処理がつながっておらず、閉じたDrawerの中の見えないリンクにTabキーで入れた。ボタンから開閉できるように直し、閉じたDrawerと、開いている間の背面に `inert` を付けた。開いたまま `lg:` 以上に広げたときは、開いた状態を片づける。`examples/sidebar-demo.html` のDemo 4・6も同じ形に直した。デモでは、Drawerの中の項目を選んだときと、ブラウザで戻ったときにDrawerを閉じ、開いている間はほかのデモも操作できなくした。これまでは、項目やほかのデモのリンクを押すとページの先頭へ移動し、スクロールできないまま残った。
 
 - `components/accordion.md`・`components/alert.md`・`components/copy-button.md` の見本が、ボタンを押しても動かなかった。HTMLが `toggleAccordion`・`closeAlert`・`copyCode` を呼ぶのに、その関数が文書のどこにも載っていなかった。それぞれの文書にJavaScriptを足した。Accordionは、閉じたPanelに `inert` を付け、開き終わったら高さの上限を外す。デフォルト展開の `max-height: 200px` も外した。中身が200pxより高いと、下が切れていた。Alertは、フェードしてからDOMから外す。Copy Buttonは、コピーに成功したときだけ完了の表示にし、`aria-label` を「コピーしました」に変えて2秒後に戻す。これまでのJavaScriptは、失敗しても完了の表示になり、`aria-label` を変えなかった。コードブロックでの使用例は、Tailwind CSS 4でボタンが右上に来なかったのを直した。
