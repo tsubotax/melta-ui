@@ -59,12 +59,13 @@ npm run design:drift                 # docs ↔ contracts の drift（README 日
 npm run design:designmd-lint         # DESIGN.md を Google 公式 design.md linter で検証
 npm run design:compat -- --require-network   # npm 公開版 vs HEAD の破壊的変更 × semver ゲート
 npm run design:llms && git diff --exit-code llms.txt llms-full.txt         # 生成物の鮮度
-npm run design:build && git diff --exit-code metadata/components.json      # 生成物の鮮度
+npm run design:build && git diff --exit-code -- skills/design-review/references/rules-index.md metadata/components.json
 npm run validate                     # tokens.json ↔ ds-config.js / ds-theme.css の整合
 npm run build                        # TypeScript → dist/（MCP サーバー）
 npm run check:pack -- --require-network      # npm pack → 展開 → consumer import の smoke
 ```
 
+- 生成物の比較は作業ツリーとインデックスの差を見ます。意図した変更を含む場合は、生成内容を確認して担当分をステージした状態で比較してください。文書の更新漏れを見つけるため、`design:llms` の比較を `design:build` より先に実行します。
 - full scan で使う `.design-baseline.json` は **warn のラチェット**です。既存 warn を
   増やさないための基準線なので、勝手に緩めないでください（緩和は human gate）
 - 変更ファイル lint の対象抽出は CI と同じ条件にしてあります: **merge-base 基準**・
@@ -80,24 +81,13 @@ npm run check:pack -- --require-network      # npm pack → 展開 → consumer 
 npm test                             # Playwright + axe（webServer は自動起動）
 ```
 
-### 3. reset-vrt ジョブ（non-blocking）
+### 3. reset-vrt ジョブ
 
 ```bash
 npm run test:reset-vrt               # リセット CSS 5 種差し替え VRT（pixelmatch diff 0）
 ```
 
-CI では `continue-on-error: true` の非ブロッキング枠です（Linux での決定性を確認中）。
-落ちても PR は止まりませんが、差分が出たら報告してください。
-
-### まとめて回す
-
-```bash
-npm run design:check && npm run design:drift && npm run design:designmd-lint \
-  && npm run validate && npm run build && npm test
-```
-
-ネットワーク検査（`design:compat` / `check:pack`）と生成物の鮮度検査は、上記に加えて
-commit 前に一度通してください。
+画面差分が出ると CI が失敗します。差分の原因を確認してください。
 
 ---
 
@@ -135,8 +125,7 @@ melta は「**authoring source（人が書く）**」と「**generated view（�
 | `docs/index.html` の統計・バージョン表示 | `npm run design:update-showcase` | contracts + `package.json` |
 | `dist/` | `npm run build` | `src/` |
 
-`npm run design:build` は 契約の見本 → build-legacy → recipes → DESIGN.md front matter → Tailwind CSS 4 用テーマ → DTCG → llms.txt → tsc
-をまとめて回すので、契約か `components/*.md` の見本を触ったらまずこれを実行してください。
+`npm run design:build` は部品の見本・メタデータ、Web レシピ、設計文書の先頭、テーマ、DTCG、AI 向け文書、レビュー用のルール索引を生成し、TypeScript をビルドします。契約か `components/*.md` の見本を変更したら、このコマンドで生成物を更新してください。
 
 ### 人間の承認が要る変更（write-protect）
 
