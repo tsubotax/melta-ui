@@ -173,10 +173,11 @@ components:
     backgroundColor: "#b91c1c"
   button-subtle:
     height: 40px
-    textColor: "#334155"
+    textColor: "{colors.body}"
     rounded: "{rounded.md}"
   button-subtle-hover:
     backgroundColor: "{colors.neutral}"
+    textColor: "#334155"
   card-basic:
     backgroundColor: "#ffffff"
     textColor: "#334155"
@@ -415,7 +416,7 @@ components:
 
 > **disabled の規範（2026-07-19）**: `disabled` 属性には `aria-disabled="true"` を併記する（`A11Y_DISABLED_REQUIRES_ARIA` が検知）。タブ順を維持したい文脈（ツールバー・ページネーション等）では native `disabled` を使わず **`aria-disabled` 単独 + JS click ガード（preventDefault）** でフォーカス可能なまま無効を伝えてよい。ただし `aria-disabled` は click / Enter / submit を止めないため JS ガード必須、フォーム送信除外も効かない（送信除外が必要なら native `disabled` を維持する）。
 
-> **コントラストの既知境界（意図宣言, 2026-07-03）**: `primary-500 × 白`（contained ボタン / brand-outline 文字 / pagination active）は実測 4.50:1 の AA 境界上。axe の判定（4.5 ちょうど = pass）を採用し、ブランド基準色を優先して**意図的に維持**する。より高いコントラストが必要な文脈では `primary-600` を使う（lighted 系の文字・avatar initials は 600 に引き上げ済み、danger base は `#dc2626` に引き上げ済み）。disabled 状態のコントラストは WCAG 1.4.3 の除外対象で対応不要。
+> **コントラストの既知境界（意図宣言, 2026-07-03）**　`primary-500 × 白` は約4.499885:1。小数第2位に丸めると4.50:1だが、通常文字のAA基準（4.5:1）をわずかに下回る。ブランド基準色を優先し、例外として**意図的に維持**する（contained ボタン、brand-outline の文字、pagination の選択中の項目など）。見本とショーケースの axe テストでは `color-contrast` を無効にしている。白との組み合わせで4.5:1以上が必要な場合は `primary-600` を使う。操作できない状態の部品は WCAG 1.4.3 の対象外。
 
 ---
 
@@ -734,7 +735,7 @@ npmのJSONから実行時にクラスを取る場合は、そのファイルもT
 | 設定 | 値 |
 |------|-----|
 | ダークモード | `OFF`（ライトモードのみ） |
-| Primary | `#2B70EF`（WCAG AA 4.50:1） |
+| Primary | `#2B70EF`（白との比は丸めて4.50:1。通常文字のAA基準を下回るが、ブランド色として維持） |
 | Font | Inter, Hiragino Sans, Noto Sans JP |
 | Icon | Charcoal 207 個 + Lucide 15 個 |
 | Locale | ja（日本語） |
