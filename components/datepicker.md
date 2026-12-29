@@ -66,7 +66,7 @@
 | Default | `text-slate-900 hover:bg-gray-50` |
 | Today | `font-semibold ring-1 ring-inset ring-primary-300`（選択中の日付にも重ねる） |
 | Selected | `bg-primary-500 text-white hover:bg-primary-600` |
-| Other Month | `text-slate-300`（表示しない、または薄く表示） |
+| Other Month | 見本では空欄。日付を表示して選べるようにする場合は Default と同じ `text-slate-900` を使う。`text-slate-300` は選べない日付に限る。 |
 | Disabled | `text-slate-300 cursor-not-allowed` |
 | Focus | `ring-2 ring-primary-500/50 ring-inset` |
 

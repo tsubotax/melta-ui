@@ -340,6 +340,8 @@ Selected → （同グループの別選択肢を選ぶまで Selected を維持
 
 §6 の見本は、ブラウザ標準のラジオボタンに `accent-primary-500` で色を付けたもので、この CSS が無くても使える。枠の太さや内側のドットまで、どのブラウザでも同じ見た目にそろえたいときに、次の CSS をプロジェクトのスタイルシートに足す。
 
+フォーカスの輪には標準の主色を不透明度30%で指定している。`--color-primary-500` を変えるときは、通常時の輪の `rgba()` も同じ主色に合わせる。
+
 ```css
 /* Radio Button カスタムスタイル */
 input[type="radio"] {
@@ -377,7 +379,7 @@ input[type="radio"]:checked::after {
 
 input[type="radio"]:focus {
   outline: none !important;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3) !important;
+  box-shadow: 0 0 0 2px rgba(43, 112, 239, 0.3) !important;
 }
 
 input[type="radio"]:disabled {

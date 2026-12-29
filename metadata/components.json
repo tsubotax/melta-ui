@@ -810,8 +810,8 @@
         },
         {
           "name": "brand-outline",
-          "class": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer",
-          "tailwind": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 hover:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer"
+          "class": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 hover:text-primary-600 active:bg-primary-100 active:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer",
+          "tailwind": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-primary-500 bg-white border border-primary-500 rounded-lg hover:bg-primary-50 hover:text-primary-600 active:bg-primary-100 active:text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer"
         },
         {
           "name": "neutral",
@@ -830,8 +830,8 @@
         },
         {
           "name": "subtle",
-          "class": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-slate-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer",
-          "tailwind": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-slate-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer"
+          "class": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-50 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer",
+          "tailwind": "inline-flex items-center justify-center gap-2 h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-50 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-primary-500/50 transition-colors cursor-pointer"
         }
       ],
       "sizes": [

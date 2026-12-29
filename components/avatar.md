@@ -133,6 +133,8 @@ rounded-full border-2 border-white bg-slate-100 flex items-center justify-center
 
 ### ステータスドット付き
 
+この見本はドットの位置を示す。状態を伝えるときは、名前のそばに「オンライン」などの文字も画面に表示する。`aria-label` だけでは画面を見ている人に状態が伝わらない。
+
 ```html
 <div class="relative inline-block">
   <img src="..." alt="ユーザーアバター" class="w-10 h-10 rounded-full object-cover">
