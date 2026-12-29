@@ -317,7 +317,7 @@
       <div class="px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
         <button type="button" onclick="closeModal('alert-modal')" class="h-10 px-4 text-[1rem] font-medium text-body rounded-lg hover:bg-gray-100 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">戻る</button>
         <!-- ページを離れる処理を呼ぶ -->
-        <button type="button" onclick="closeModal('alert-modal')" class="h-10 px-4 text-[1rem] font-medium text-white bg-amber-600 rounded-lg hover:bg-amber-700 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">ページを離れる</button>
+        <button type="button" onclick="closeModal('alert-modal')" class="h-10 px-4 text-[1rem] font-medium text-white bg-amber-700 rounded-lg hover:bg-amber-800 transition-colors relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2">ページを離れる</button>
       </div>
     </div>
   </div>

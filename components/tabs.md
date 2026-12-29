@@ -63,7 +63,7 @@
 | 状態 | スタイル |
 |------|---------|
 | Active | `flex-1 relative flex items-center justify-center py-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 cursor-pointer` + インジケーターバー |
-| Inactive | `flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer` |
+| Inactive | `flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer` |
 | Disabled | `flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-300 cursor-not-allowed` |
 
 **bar インジケーター**（Active 時のみ、子要素 `<span data-tab-bar>` で配置）:
@@ -103,10 +103,10 @@ flex-1 relative flex items-center justify-center py-4 text-sm outline-none focus
 
 | プロパティ | Active | Inactive | Disabled |
 |-----------|--------|----------|----------|
-| テキスト色 | `text-slate-900` | `text-slate-400` | `text-slate-300` |
+| テキスト色 | `text-slate-900` | `text-slate-500` | `text-slate-300` |
 | フォントウェイト | `font-semibold` | `font-medium` | `font-medium` |
 | ホバー背景 | `hover:bg-slate-100` | `hover:bg-slate-100` | — |
-| ホバーテキスト | — | `hover:text-slate-600` | — |
+| ホバーテキスト | — | `hover:text-slate-700` | — |
 | カーソル | `pointer` | `pointer` | `cursor-not-allowed` |
 | インジケーター | 丸角バー（子要素） | — | — |
 
@@ -248,12 +248,12 @@ function switchTab(tablistId, activeTabId) {
       <span data-tab-bar class="absolute bottom-0 left-1/2 -translate-x-1/2 w-14 h-1 rounded-[2px] bg-primary-500"></span>
     </button>
     <button type="button" role="tab" aria-selected="false" aria-controls="bar-panel-2" id="bar-tab-2" tabindex="-1"
-      class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
+      class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchBarTab('bar-tablist-1', 'bar-tab-2')">
       いいね
     </button>
     <button type="button" role="tab" aria-selected="false" aria-controls="bar-panel-3" id="bar-tab-3" tabindex="-1"
-      class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
+      class="flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-primary-500/50 transition-colors"
       onclick="switchBarTab('bar-tablist-1', 'bar-tab-3')">
       メディア
     </button>
@@ -283,7 +283,7 @@ function switchBarTab(tablistId, activeTabId) {
     if (tab.id === activeTabId) {
       tab.setAttribute('aria-selected', 'true');
       tab.setAttribute('tabindex', '0');
-      tab.classList.remove('text-slate-400', 'font-medium', 'hover:text-slate-600');
+      tab.classList.remove('text-slate-500', 'font-medium', 'hover:text-slate-700');
       tab.classList.add('text-slate-900', 'font-semibold');
       // インジケーターバーを、選択したタブへ移す
       tab.appendChild(bar);
@@ -293,7 +293,7 @@ function switchBarTab(tablistId, activeTabId) {
       tab.setAttribute('tabindex', '-1');
       tab.classList.remove('text-slate-900', 'font-semibold');
       if (!tab.disabled) {
-        tab.classList.add('text-slate-400', 'font-medium', 'hover:text-slate-600');
+        tab.classList.add('text-slate-500', 'font-medium', 'hover:text-slate-700');
       }
       if (panel) panel.classList.add('hidden');
     }

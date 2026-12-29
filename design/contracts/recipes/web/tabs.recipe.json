@@ -15,7 +15,7 @@
       "tailwind": "flex-1 relative flex items-center justify-center py-4 text-sm font-semibold text-slate-900 hover:bg-slate-100 cursor-pointer"
     },
     "bar-inactive": {
-      "tailwind": "flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-400 hover:text-slate-600 hover:bg-slate-100 cursor-pointer"
+      "tailwind": "flex-1 relative flex items-center justify-center py-4 text-sm font-medium text-slate-500 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
     }
   },
   "stateSpecs": {

@@ -149,6 +149,7 @@ components:
     rounded: "{rounded.md}"
   button-brand-outline-hover:
     backgroundColor: "{colors.primary-50}"
+    textColor: "{colors.primary-600}"
   button-neutral:
     height: 40px
     backgroundColor: "#f1f5f9"
@@ -289,13 +290,16 @@ components:
     textColor: "{colors.primary-500}"
   tabs-underline-inactive:
     textColor: "#64748b"
+  tabs-underline-inactive-hover:
+    textColor: "#334155"
   tabs-bar-active:
     textColor: "#0f172a"
   tabs-bar-active-hover:
     backgroundColor: "#f1f5f9"
   tabs-bar-inactive:
-    textColor: "#94a3b8"
+    textColor: "#64748b"
   tabs-bar-inactive-hover:
+    textColor: "#334155"
     backgroundColor: "#f1f5f9"
   tag-basic:
     rounded: "{rounded.full}"
