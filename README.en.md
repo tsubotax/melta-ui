@@ -8,29 +8,60 @@
 > 🇯🇵 日本語版（正本）: [README.md](./README.md) · Showcase: https://melta.tsubotax.com (docs and contracts live in this repository)
 
 <!-- sec: lead -->
-You can make an AI read your guidelines. Whether it *follows* them is up to the AI. melta UI replaces that "up to the AI" with machinery. A machine is in the loop at four points: **before** generation (the MCP server hands the agent the contract), **immediately after** (lint and the editor hook push violations back), **before merge** (CI blocks), and **afterwards** (drift checks keep catching docs and implementation rotting apart). Not just readable — enforced.
+melta UI provides design values, component specifications, HTML examples styled with Tailwind CSS, and tools for checking generated code. You implement the web components in your product.
 
-**Scope boundary**: melta UI is *not* a ready-made CSS component library. What ships is values (tokens), rules, specs (contracts) and verifiers (lint / MCP) — not a package you `import` and drop in. The web implementation is included as a reference implementation in HTML + Tailwind classes.
+<!-- sec: quickstart -->
+## Five-minute quick start
+
+### Add a screen to an existing product
+
+Pick a similar screen and reuse the product’s components and theme. Try this prompt with your coding agent.
+
+> Use the settings form as a reference. Add an email field and a Save button using existing components. Check the editing and error states in both light and dark themes, then check the Tab order.
+
+Run the product’s checks and try the result in the browser. If a component is missing or a decision is unclear, consult the specs and design guide for the version the product uses. With custom CSS, apply the values and interaction guidance through your existing styles. Connecting an MCP server and cloning this repository are optional.
+
+### Try a button on a new web page
+
+**Look up a value.** In a project using Node.js 22 or later, read the small button height from the published package.
+
+```bash
+npm install melta-contracts
+node -p "require('melta-contracts/components/button').sizes.small.height"
+```
+
+The result is `32`. This is a design value. You supply the CSS separately.
+
+**Check the result in a browser.** The steps below use the theme and example from the main branch on GitHub. Start with a Tailwind CSS 4 project.
+
+1. Save the [theme CSS](https://github.com/tsubotax/melta-ui/blob/main/web/theme.css) as `melta-theme.css` beside your CSS entry file. Add `@import "./melta-theme.css";` immediately after `@import "tailwindcss";`. The published `melta-ds-mcp@1.10.0` package does not include `theme.css`.
+2. Copy the complete Small button from the [size examples](https://github.com/tsubotax/melta-ui/blob/main/components/button.md#サイズバリエーション) into an HTML file that Tailwind scans. Appending small sizing classes to the default ones can leave the height at 40px.
+3. With default browser settings, check that the blue button is 32px tall and its hit area is 44px tall. Inside a form, use `type="button"` for actions that should leave the form unsubmitted.
+
+### Let an agent look up specs and check code (optional)
+
+This example connects Claude Code to the npm version of the MCP server. Specify the version your product uses if it has one.
+
+```bash
+claude mcp add melta-ui -- npx -y melta-ds-mcp
+claude mcp list
+```
+
+Once connected, use `get_token` for values and `get_component` for components. After generating HTML, JSX or Vue, run `check_html`, fix errors and check again. Verify dimensions and theme compatibility in a browser even if lint passes.
+
+The instructions on main prioritize existing product components and examples. The npm release 1.10.0 asks the agent to read the design guide first.
 
 <!-- sec: who -->
 ## Who it's for
 
-**A good fit**
-
-- Teams generating and maintaining UI with AI coding agents (Claude Code / Cursor / Codex …)
-- Individuals or small teams who want "we wrote the guideline but nobody follows it" solved structurally
-- Products that want one design contract shared between web and React Native
-
-**Not a fit**
-
-- You want a finished web component library to install and use immediately
-- Your styling is not class-based (e.g. CSS-in-JS through props) so style never appears in the markup — static lint has nothing to read
+- Teams building web screens with coding agents can start with one component. [melta-app](https://github.com/tsubotax/melta-app) provides a React Native implementation.
+- Contributors to melta UI can follow the [development and testing guide](./CONTRIBUTING.md).
 
 <!-- sec: proof -->
 ## Proof — every claim has a verification path
 
 - **49 of the 107 prohibition rules are statically auto-detected.** The rest are classified and surfaced by `automationStatus` instead of being silently unenforced ([rules.json](./design/contracts/rules.json) / breakdown under [Limits](#limits-and-the-honest-scope))
-- **Playwright + axe-core, 372 tests**, as a required CI gate ([.github/workflows/design-check.yml](./.github/workflows/design-check.yml) / [run history](https://github.com/tsubotax/melta-ui/actions/workflows/design-check.yml))
+- **Playwright and axe-core** run in CI. The suite had 372 tests on 17 August 2026. See the run history for current totals ([.github/workflows/design-check.yml](./.github/workflows/design-check.yml) / [run history](https://github.com/tsubotax/melta-ui/actions/workflows/design-check.yml))
 - **0 diff pixels across five representative reset-CSS environments**, machine-verified with literal pixelmatch comparison ([tests/reset-vrt.spec.ts](./tests/reset-vrt.spec.ts), `npm run test:reset-vrt`)
 - **Distributed as three npm packages plus the MCP Registry** ([melta-contracts](https://www.npmjs.com/package/melta-contracts) / [melta-ds-mcp](https://www.npmjs.com/package/melta-ds-mcp) / [melta-app](https://www.npmjs.com/package/melta-app), Registry ID `io.github.tsubotax/melta-ui`)
 - **A React Native implementation in a separate repository subscribes to the same contract**; breaking contract changes are caught by its consumer tests when the APP side picks up the new contract version ([melta-app](https://github.com/tsubotax/melta-app) / `npm run design:compat` checks compatibility against the published npm version before publishing)
@@ -56,92 +87,11 @@ You can make an AI read your guidelines. Whether it *follows* them is up to the 
 | Item | Value |
 |---|---|
 | Node | 22 or later (CI verifies on 22) |
-| MCP client | Anything speaking stdio MCP (verified with Claude Code; Cursor reads the bundled `.cursor/mcp.json` as its project config — enabling it follows Cursor's own flow. Codex registers the same stdio command) |
+| Optional MCP connection | Use a stdio client. Claude Code, Codex and Cursor can use the same server |
 | Styling | **Tailwind, class-based.** Static lint reads class attributes, HTML attributes and DOM structure |
-| Rendering the output | Prototype: Tailwind CDN + the `tailwind.config` in `DESIGN.md`. Production (Tailwind CSS 4): import `melta-ds-mcp/theme.css` ([foundations/theme.md](./foundations/theme.md)) |
+| Rendering the examples | For Tailwind CSS 4, see [theme setup](./foundations/theme.md#css変数の定義). For prototypes on the Tailwind CSS 3 CDN, use the `tailwind.config` in [DESIGN.md](./DESIGN.md) |
 | JSX / Vue | Class and HTML-attribute lint applies. **Composition lint (nesting, a11y DOM) is HTML-only.** Classes reaching JSX through a variable or spread are not statically traceable |
 | License | MIT |
-
-<!-- sec: quickstart -->
-## Five-minute quick start
-
-### Path A — npm (MCP server, recommended)
-
-Add contract lookup and self-verification to an existing project without cloning anything.
-
-```bash
-claude mcp add melta-ui -- npx -y melta-ds-mcp
-claude mcp list
-```
-
-**Success check** — `claude mcp list` prints this line:
-
-```text
-melta-ui: npx -y melta-ds-mcp - ✔ Connected
-```
-
-On connect the server hands over MCP `instructions`, so you don't have to repeat "melta is not a ready-made CSS library", "read `melta://design-constitution` first" and "run `check_html` before presenting" in every prompt. Then just ask for UI:
-
-> Build me a user list table
-
-**Success check** — the agent runs its generated HTML through `check_html` and gets a response shaped like this (then fixes and re-checks):
-
-```jsonc
-{
-  "passed": false,
-  "errorCount": 2,
-  "warnCount": 0,
-  "violations": [
-    { "ruleId": "AI_NO_CARD_COLOR_BAR_TOP", "severity": "error", "token": "border-t-4",
-      "reason": "AI生成UIの典型パターン。装飾過剰で汎用性が低い",
-      "alternative": "border border-slate-200 のみでカードを構成" },
-    { "ruleId": "COLOR_NO_BLUE_BG", "severity": "error", "token": "bg-blue-500",
-      "reason": "primaryで統一する", "alternative": "bg-primary-*" }
-  ],
-  "coverage": { "automated": "...", "notAutomated": "..." }
-}
-```
-
-To actually **render** the generated HTML you need Tailwind plus melta's token config. For a prototype the CDN is enough:
-
-```html
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  // Paste the tailwind.config from DESIGN.md ("Quick Reference → HTML template") verbatim.
-  // All eight fontSize steps differ from the Tailwind defaults (18px body / 2.0 line-height is core to melta).
-</script>
-```
-
-### Path B — clone (full harness)
-
-Use this when you want the enforcing layers — hook, CI and the lint CLI. Those three do *not* reach a project that merely ran `npm install` (see [Limits](#limits-and-the-honest-scope)).
-
-```bash
-git clone https://github.com/tsubotax/melta-ui.git
-cd melta-ui && npm install
-printf '<div class="text-black shadow-2xl">x</div>' > /tmp/melta-bad.html
-npm run design:lint-generated -- /tmp/melta-bad.html
-```
-
-`npm install` activates: `.mcp.json` (auto-connects the MCP server in Claude Code), `.cursor/mcp.json` (the same MCP server bundled as Cursor's project config — enabling it follows Cursor's own flow; working instructions come from `AGENTS.md`, and `.cursor/rules/melta-ui.mdc` only points at where things live), the PostToolUse hook in `.claude/settings.json`, and the lint CLI.
-
-**Success check 1** — running the lint CLI on a violating file exits 1:
-
-```text
-  ✗ [error] COLOR_NO_TEXT_BLACK: "text-black" → text-slate-900（純黒はコントラストが強すぎて長時間の利用で目が疲れる）
-  ✗ [error] SPACE_NO_SHADOW_2XL: "shadow-2xl" → shadow-sm 〜 shadow-md（オーバーレイ: shadow-xl）（影が強すぎてノイズになる）
-
-1 ファイル走査 / error 2 / warn 0
-❌ FAILED
-```
-
-**Success check 2** — right after Claude Code writes or edits a `.html` / `.tsx` / `.jsx` / `.vue` file, the hook returns this JSON and drives the fix loop (warn-only findings are injected as `additionalContext` instead):
-
-```json
-{"decision":"block","reason":"melta UI 禁止パターン検出（error 2 / warn 0）。書き込まれたファイルを修正してください: ..."}
-```
-
-> Note: tool output (lint messages, hook feedback) is currently Japanese-only.
 
 <!-- sec: how -->
 ## How it works — contract, lookup, verification, monitoring
@@ -152,7 +102,7 @@ npm run design:lint-generated -- /tmp/melta-bad.html
                         rules.json       107 prohibition rules (id + severity + detector + alternative)
                         components/      40 contracts (28 web / 12 app-first)
                         recipes/         platform concretions (web: generated mirror / app: RN styleRefs)
-                      DESIGN.md / AGENTS.md   the constitution and working guide an agent reads first
+                      DESIGN.md covers design. AGENTS.md covers work on this repository.
 
 ② Lookup (before generation)
                       MCP server (melta-ds-mcp)
@@ -218,7 +168,7 @@ melta-app also ships an eslint plugin on npm for consumer projects, so raw liter
 
 **Other limits**:
 
-- **The clone path and the npm path ship different layers.** The PostToolUse hook and the CI workflow assume you cloned this repository; they do not reach a project that merely ran `npm install`. What the npm path gives you is `melta-ds-mcp/lint` (composition included; the same verdict as `check_html`, CI and the hook), the `melta-lint` CLI built on it, and the MCP `check_html` tool — wire them into your own hook or CI
+- **Checks available from npm** include the `melta-ds-mcp/lint` library, the `melta-lint` CLI and the `check_html` MCP tool. Installing a package leaves your project’s hooks and CI unchanged.
 - **Styling that isn't class-based cannot be inspected.** If style never lands in the markup (class / attributes), static lint fires on nothing
 - **Composition lint does not cover JSX.** Nesting and a11y-DOM checks are HTML-only; JSX gets class and attribute lint
 - **BYO-DS is data replacement only.** Write your DS's tokens and rules as JSON and the same engine checks against them, but the component-metadata generator is not shipped on npm and the detector set is fixed at 6 kinds (`manual` declares a rule as not auto-checked). New checking logic requires an engine change

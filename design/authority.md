@@ -24,7 +24,7 @@
 | `design/contracts/components/*.contract.json` の `htmlSample` | `components/*.md` の `contract` の印を付けたコードブロック（`export-samples.ts`） | MCP の `get_component` と npm で AI に渡す見本。見本の中の値が契約のほかの欄と食い違ったら、文書の見本を契約の値に合わせて直し、写し直す |
 | `metadata/components.json` | `design/contracts/components/*.contract.json` | MCP サーバー・AI ツール用の集約データ |
 | `web/theme.css` / `foundations/theme.md` のテーマのブロック | `design/contracts/tokens.json` + 生成器が持つ Tailwind CSS 3 の標準色の表（`export-tailwind4-theme.ts`） | Tailwind CSS 4 用のテーマ。npm では `melta-ds-mcp/theme.css` |
-| MCP `melta://design-constitution` レスポンス | `DESIGN.md` | MCP だけで接続する AI の最初の入口（runtime 直読、内容の複製なし） |
+| MCP `melta://design-constitution` レスポンス | `DESIGN.md` | 新規設計や製品の既存部品・見本だけでは判断できないときに参照（実行時に直接読み込む） |
 | MCP `melta://rules` レスポンス | `design/contracts/rules.json` | AI エージェントからのルール参照 |
 | `docs/` の component count・nav | contracts + tokens | 公開サイト表示 |
 | `llms.txt` / `llms-full.txt` | contracts + DESIGN.md ほか（`build-llms-txt.ts`） | AI エージェント入口（llmstxt.org 形式）。リンク先は GitHub raw。melta.tsubotax.com は showcase 専用で配信しない |

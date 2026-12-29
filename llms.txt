@@ -2,12 +2,13 @@
 
 > 人間にも AI にも読めるデザインシステム（AI-Ready 2.0）。Tailwind CSS ベースで、28 コンポーネント（contract は全 40 contract = web 28 + app 先行 12）、101 デザイントークン、107 禁止ルール、検証ハーネス（CI / lint / hook）、MCP サーバーを同梱する。
 
-UI を生成する前に DESIGN.md を読むこと。exact value は design/contracts/ の JSON が SSOT（値競合時は contracts > DESIGN.md Quick Reference > 各 md の順で優先）。
+既存製品ではその製品の部品・見本・テーマを優先してください。新規設計や、合う部品がないとき、判断に迷うときは、DESIGN.mdを参照してください。
+仕様の値は製品の採用版の design/contracts/ を優先してください（contracts > DESIGN.md Quick Reference > 各 md）。
 
 ## Docs
 
 - [DESIGN.md](https://raw.githubusercontent.com/tsubotax/melta-ui/main/DESIGN.md): デザイン憲法 + Quick Reference。これだけで基本 UI を生成可能
-- [AGENTS.md](https://raw.githubusercontent.com/tsubotax/melta-ui/main/AGENTS.md): AI エージェント向け作業ガイド（読み込みモード・作業ルール・タスク別ガイド）
+- [AGENTS.md](https://raw.githubusercontent.com/tsubotax/melta-ui/main/AGENTS.md): melta UI 本体を保守する AI エージェント向け作業ガイド
 - [authority.md](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/authority.md): SSOT 宣言と値競合時の優先順位
 - [tokens.json](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/tokens.json): 101 デザイントークン（exact value + tailwind class）
 - [rules.json](https://raw.githubusercontent.com/tsubotax/melta-ui/main/design/contracts/rules.json): 107 禁止ルール（ID + severity + detector + alternative）

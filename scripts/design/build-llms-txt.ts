@@ -27,6 +27,7 @@
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { uiReadingGuide } from "../../src/guidance.js";
 import { getContractStats } from "../../src/utils/contract-stats.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -108,12 +109,13 @@ const llmsTxt = `# melta UI
 
 > 人間にも AI にも読めるデザインシステム（AI-Ready 2.0）。Tailwind CSS ベースで、${stats.web} コンポーネント（contract は全 ${stats.all} contract = web ${stats.web} + app 先行 ${stats.pending}）、${tokenCount} デザイントークン、${ruleCount} 禁止ルール、検証ハーネス（CI / lint / hook）、MCP サーバーを同梱する。
 
-UI を生成する前に DESIGN.md を読むこと。exact value は design/contracts/ の JSON が SSOT（値競合時は contracts > DESIGN.md Quick Reference > 各 md の順で優先）。
+${uiReadingGuide("DESIGN.md")}
+仕様の値は製品の採用版の design/contracts/ を優先してください（contracts > DESIGN.md Quick Reference > 各 md）。
 
 ## Docs
 
 - [DESIGN.md](${BASE}/DESIGN.md): デザイン憲法 + Quick Reference。これだけで基本 UI を生成可能
-- [AGENTS.md](${BASE}/AGENTS.md): AI エージェント向け作業ガイド（読み込みモード・作業ルール・タスク別ガイド）
+- [AGENTS.md](${BASE}/AGENTS.md): melta UI 本体を保守する AI エージェント向け作業ガイド
 - [authority.md](${BASE}/design/authority.md): SSOT 宣言と値競合時の優先順位
 - [tokens.json](${BASE}/design/contracts/tokens.json): ${tokenCount} デザイントークン（exact value + tailwind class）
 - [rules.json](${BASE}/design/contracts/rules.json): ${ruleCount} 禁止ルール（ID + severity + detector + alternative）

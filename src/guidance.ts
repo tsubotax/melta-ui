@@ -1,3 +1,8 @@
+/** MCP と llms.txt で、製品の部品を使う場面と設計文書を読む場面をそろえる。 */
+export function uiReadingGuide(document: string): string {
+  return `既存製品ではその製品の部品・見本・テーマを優先してください。新規設計や、合う部品がないとき、判断に迷うときは、${document}を参照してください。`;
+}
+
 /**
  * MCP 接続時にクライアントへ渡す、短い常駐ガイダンス。
  *
@@ -9,11 +14,12 @@ export function buildMcpInstructions(
   uriScheme = "melta"
 ): string {
   return [
-    `${serverName} は完成済み CSS コンポーネント集ではなく、contracts・rules・lint に基づいて UI を生成・検証するデザインシステムです。`,
-    `UI 作業の前に ${uriScheme}://design-constitution（DESIGN.md）を読み、exact value は contracts を正としてください。競合時の優先順位は contracts > DESIGN.md Quick Reference > prose docs です。`,
-    "必要な仕様は get_component、値は get_token、探索は search、文脈依存ルールは get_rules で確認してください。",
-    "HTML / JSX / Vue を生成した後は必ず check_html で自己検証し、error を修正してから提示してください。violations が空でも manual rules とブランド品質は自動判定されません。",
-    "check_html.passed は完成承認ではありません。結果は lint-clean draft / brand未承認として扱い、最終的なブランド・レイアウト・プロダクト適合は人間の確認に渡してください。",
+    `${serverName} は完成済み CSS コンポーネント集ではなく、UI の設計仕様と検査を提供します。`,
+    uiReadingGuide(`リソース一覧にあれば ${uriScheme}://design-constitution（DESIGN.md）`),
+    "値は製品の採用版を優先（contracts > DESIGN.md Quick Reference > prose docs）。版が異なるか不明なら、MCP の値で上書きせず確認してください。",
+    "文書がなくても、値は get_token、部品は get_component、検索は search、文脈依存の規則は get_rules で確認できます。",
+    "HTML / JSX / Vue の生成後は必ず check_html を実行し、error を修正して再検査してください。既存仕様と衝突したら勝手に変更せず、未解決として報告してください。",
+    "check_html.passed は lint-clean draft / brand未承認。manual rules、ブランド、レイアウト、製品への適合は人が確認します。",
   ].join("\n");
 }
 
