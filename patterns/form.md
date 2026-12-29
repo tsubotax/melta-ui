@@ -73,12 +73,12 @@
       <div>
         <label for="first_name" class="block text-sm font-medium text-slate-700 mb-1">姓</label>
         <input type="text" id="first_name" name="first_name"
-          class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors">
+          class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors">
       </div>
       <div>
         <label for="last_name" class="block text-sm font-medium text-slate-700 mb-1">名</label>
         <input type="text" id="last_name" name="last_name"
-          class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors">
+          class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors">
       </div>
     </div>
   </fieldset>
@@ -125,12 +125,12 @@
   <div>
     <label for="last" class="block text-sm font-medium text-slate-700 mb-1">姓</label>
     <input type="text" id="last" name="last"
-      class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 transition-colors">
+      class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 transition-colors">
   </div>
   <div>
     <label for="first" class="block text-sm font-medium text-slate-700 mb-1">名</label>
     <input type="text" id="first" name="first"
-      class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 transition-colors">
+      class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 transition-colors">
   </div>
 </div>
 ```
@@ -147,7 +147,7 @@
     <div class="leading-normal">
       <label for="area" class="block text-sm font-medium text-slate-900 mb-1">エリア</label>
       <input id="area" type="text" placeholder="東京、京都..."
-        class="w-full h-11 px-3 text-base leading-normal border border-slate-300 rounded-lg placeholder:text-slate-500 focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 caret-primary-500 transition-colors">
+        class="w-full h-11 px-3 text-base leading-normal bg-white text-slate-900 border border-slate-300 rounded-lg placeholder:text-slate-500 focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 caret-primary-500 transition-colors">
     </div>
   </div>
   <div class="min-w-[120px]">
@@ -155,7 +155,7 @@
       <label for="guests" class="block text-sm font-medium text-slate-900 mb-1">人数</label>
       <div class="relative">
         <select id="guests"
-          class="w-full appearance-none h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors bg-white">
+          class="w-full appearance-none h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 focus:border-primary-500 transition-colors bg-white text-slate-900">
           <option>2名</option>
         </select>
         <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -220,7 +220,7 @@
   <input type="email" id="email_err" name="email"
     aria-invalid="true"
     aria-describedby="email_error"
-    class="w-full px-3 py-2 text-base text-slate-900 bg-white border border-red-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/50 focus:border-red-600 transition-colors"
+    class="w-full px-3 py-2 text-base text-slate-900 bg-white placeholder:text-slate-500 border border-red-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-red-600/50 focus:border-red-600 transition-colors"
     value="invalid">
   <p id="email_error" class="mt-1 text-xs text-red-600 flex items-center gap-1">
     <svg class="w-3.5 h-3.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
@@ -268,7 +268,7 @@
   <label class="block text-sm font-medium text-slate-700 mb-1">生年月日</label>
   <div class="flex items-center gap-2">
     <div class="relative">
-      <select class="appearance-none w-28 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white cursor-pointer">
+      <select class="appearance-none w-28 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white text-slate-900 cursor-pointer">
         <option value="">--</option>
         <option>1990</option>
         <!-- ... -->
@@ -279,7 +279,7 @@
     </div>
     <span class="text-sm text-slate-500">年</span>
     <div class="relative">
-      <select class="appearance-none w-20 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white cursor-pointer">
+      <select class="appearance-none w-20 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white text-slate-900 cursor-pointer">
         <option value="">--</option>
         <option>1</option>
         <!-- ... -->
@@ -290,7 +290,7 @@
     </div>
     <span class="text-sm text-slate-500">月</span>
     <div class="relative">
-      <select class="appearance-none w-20 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white cursor-pointer">
+      <select class="appearance-none w-20 h-11 pl-3 pr-10 text-base leading-normal border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 bg-white text-slate-900 cursor-pointer">
         <option value="">--</option>
         <option>1</option>
         <!-- ... -->

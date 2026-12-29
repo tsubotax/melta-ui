@@ -6,13 +6,13 @@
   "generatedFrom": "components/select.contract.json",
   "variants": {
     "default": {
-      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 pr-10"
+      "tailwind": "appearance-none w-full px-3 py-2 text-base bg-white text-slate-900 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 pr-10"
     },
     "error": {
-      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50 pr-10"
+      "tailwind": "appearance-none w-full px-3 py-2 text-base bg-white text-slate-900 border border-red-600 rounded-lg focus:ring-2 focus:ring-red-600/50 pr-10"
     },
     "disabled": {
-      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-slate-200 rounded-lg bg-slate-100 text-slate-400 cursor-not-allowed pr-10"
+      "tailwind": "appearance-none w-full px-3 py-2 text-base border border-slate-200 rounded-lg bg-slate-50 text-slate-400 cursor-not-allowed pr-10"
     }
   }
 }

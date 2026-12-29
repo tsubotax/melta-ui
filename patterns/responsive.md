@@ -163,11 +163,11 @@ Tailwind 標準ブレークポイントをそのまま使用する。カスタ�
 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
   <div>
     <label class="block text-sm font-medium text-slate-700 mb-1">姓</label>
-    <input type="text" class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500">
+    <input type="text" class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500">
   </div>
   <div>
     <label class="block text-sm font-medium text-slate-700 mb-1">名</label>
-    <input type="text" class="w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500">
+    <input type="text" class="w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500">
   </div>
 </div>
 ```

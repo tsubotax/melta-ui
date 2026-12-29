@@ -268,12 +268,16 @@ components:
     rounded: "{rounded.full}"
     height: 8px
   select-default:
+    backgroundColor: "#ffffff"
+    textColor: "#0f172a"
     rounded: "{rounded.md}"
   select-error:
+    backgroundColor: "#ffffff"
+    textColor: "#0f172a"
     rounded: "{rounded.md}"
   select-disabled:
     rounded: "{rounded.md}"
-    backgroundColor: "#f1f5f9"
+    backgroundColor: "#f8fafc"
     textColor: "#94a3b8"
   sidebar-standard:
     backgroundColor: "#ffffff"
@@ -321,14 +325,20 @@ components:
     backgroundColor: "#ffffff"
     textColor: "#334155"
   textfield-default:
+    backgroundColor: "#ffffff"
+    textColor: "#0f172a"
     rounded: "{rounded.md}"
   textfield-error:
+    backgroundColor: "#ffffff"
+    textColor: "#0f172a"
     rounded: "{rounded.md}"
   textfield-disabled:
     rounded: "{rounded.md}"
-    backgroundColor: "#f1f5f9"
+    backgroundColor: "#f8fafc"
     textColor: "#94a3b8"
   textfield-success:
+    backgroundColor: "#ffffff"
+    textColor: "#0f172a"
     rounded: "{rounded.md}"
   toast-success:
     backgroundColor: "#ecfdf5"
@@ -520,8 +530,8 @@ Icon+Textボタン    : inline-flex items-center justify-center gap-2 h-10 pl-3 
 アイコンボタン（M）: w-10 h-10 inline-flex items-center justify-center cursor-pointer + aria-label（icon w-5 h-5）
 アイコンボタン（S）: w-8 h-8 inline-flex items-center justify-center cursor-pointer + aria-label（icon w-4 h-4）
 アイコンボタン（L）: w-12 h-12 inline-flex items-center justify-center cursor-pointer + aria-label（icon w-5 h-5）
-入力欄             : w-full px-3 py-2 text-base border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500
-セレクト           : appearance-none pl-3 pr-10 + relative wrapper + SVG chevron（absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4）← ネイティブ矢印は使用禁止
+入力欄             : w-full px-3 py-2 text-base bg-white text-slate-900 placeholder:text-slate-500 border border-slate-300 rounded-lg focus:ring-2 focus:ring-primary-500/50 caret-primary-500
+セレクト           : appearance-none pl-3 pr-10 bg-white text-slate-900 + relative wrapper + SVG chevron（absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4）← ネイティブ矢印は使用禁止
 横並びフォーム     : flex flex-wrap items-end gap-4 + 各 div.leading-normal > label + 要素 h-11
 その場で反映する選択 : ON/OFFはToggle、3つ以上から1つはRadio。送信して確定するならCheckboxとRadio
 バッジ             : bg-slate-100 text-slate-700 px-3 py-1 rounded-full text-xs font-medium
