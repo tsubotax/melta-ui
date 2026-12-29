@@ -176,7 +176,9 @@ class を見る 3 つの detector（`tailwind-class` / `tailwind-class-prefix` /
 
 ### 推奨構成 — 5 ファイル目に `DESIGN.md`
 
-MCP 接続時の instructions は「先に `melta://design-constitution` を読め」と AI に伝える。bundle root に `DESIGN.md` があればそれが配られ、無ければ resource から外れる（接続は失敗しない）。AI に「このプロジェクトのデザイン方針」を最初に読ませたいなら、短くてもよいので `DESIGN.md` を置く。
+既存製品では、その製品の部品・見本・テーマを優先する。新規設計や、合う部品がないとき、判断に迷うときに AI が参照できるよう、bundle の直下に設計方針を `DESIGN.md` として置く。MCP はこの文書がある場合だけ `melta://design-constitution` を一覧に出す。文書を省いても接続とツールの利用はできる。
+
+常に検査したい項目は、対応する検出方法があれば `rules.json` に定義する。文書を読むかどうかにかかわらず、生成した HTML / JSX / Vue は `check_html` で検査する。
 
 ### 参照実装
 

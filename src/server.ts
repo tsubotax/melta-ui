@@ -208,7 +208,7 @@ export function createServer(): Server {
               uri: uriOf("design-constitution"),
               name: "Design Constitution (DESIGN.md)",
               description:
-                "Start here before UI work: brand identity, non-negotiable principles, Quick Reference, prohibited Top 10, and source-of-truth order",
+                "For new designs, missing examples or unresolved questions. Reuse existing product components and themes first. Covers brand, principles, Quick Reference, prohibitions and precedence.",
               mimeType: "text/markdown",
             },
           ]

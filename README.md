@@ -8,29 +8,60 @@
 > 🇬🇧 English: [README.en.md](./README.en.md) · Showcase: https://melta.tsubotax.com （ドキュメント・契約の正本はこのリポジトリ）
 
 <!-- sec: lead -->
-AI にガイドラインを読ませることはできる。守るかどうかは AI 任せになる。melta UI は、その「任せ」を機械に置き換える。生成の**前**（MCP で契約を参照させる）・**直後**（lint / hook が違反を突き返す）・**マージ前**（CI が止める）・**その後**（drift 検査がドキュメントと実装の腐りを検知し続ける）の 4 点で機械が関与する。読ませるだけでなく、守らせる。
+melta UI は、色や余白などの値、部品の仕様、HTML と Tailwind CSS の見本、生成したコードの検査ツールを提供します。Web の部品は製品側で実装します。
 
-**境界**: melta UI は完成済みの CSS コンポーネント集ではない。配るのは値（tokens）・規則（rules）・仕様（contracts）・検証器（lint / MCP）で、`import` して貼れば動く UI ライブラリではない。web の実装は HTML + Tailwind クラスの参照実装として同梱している。
+<!-- sec: quickstart -->
+## 5 分クイックスタート
+
+### 既存製品に画面を足す
+
+近い画面を一つ選び、その製品の部品とテーマを再利用します。まずは AI に次のように頼めます。
+
+> 設定画面のフォームを見本に、メールアドレス欄と保存ボタンを追加してください。既存の部品を使い、明暗両方のテーマで入力中とエラー時の表示、Tab キーの移動順を確認してください。
+
+製品の検査を実行し、実際の画面で操作します。部品が足りないときや判断に迷うときは、採用版の仕様と設計文書を参照します。独自 CSS の製品では、色や余白の値と操作の考え方を取り入れ、スタイルは既存の CSS で指定します。MCP の登録やリポジトリの複製は任意です。
+
+### 新しい Web 画面でボタンを試す
+
+**値を調べる。** Node.js 22 以上のプロジェクトで、公開パッケージから小さいボタンの高さを取得します。
+
+```bash
+npm install melta-contracts
+node -p "require('melta-contracts/components/button').sizes.small.height"
+```
+
+`32` と表示されます。取得できるのは設計値です。CSS は別途用意します。
+
+**表示を確かめる。** 次は GitHub の main にあるテーマと見本を組み合わせる手順です。Tailwind CSS 4 を使うプロジェクトで試せます。
+
+1. [テーマの CSS](https://github.com/tsubotax/melta-ui/blob/main/web/theme.css) をエントリ CSS と同じ場所に `melta-theme.css` として保存し、`@import "tailwindcss";` の直後に `@import "./melta-theme.css";` を追加します。公開済みの `melta-ds-mcp@1.10.0` には `theme.css` が含まれていません。
+2. [サイズ別の完成例](https://github.com/tsubotax/melta-ui/blob/main/components/button.md#サイズバリエーション) の Small を、Tailwind が読み取る HTML にそのまま貼ります。標準サイズに小さいサイズの指定を足すと、高さが 40px のままになることがあります。
+3. ブラウザの標準設定で、青いボタンの高さが 32px、押せる範囲が縦 44px あることを確認します。フォーム内では送信しない操作に `type="button"` を指定します。
+
+### AI から仕様を調べて検査する（任意）
+
+Claude Code で npm 版の MCP サーバーを使う例です。製品で採用版が決まっていれば、その版を指定してください。
+
+```bash
+claude mcp add melta-ui -- npx -y melta-ds-mcp
+claude mcp list
+```
+
+接続後は、値を `get_token`、部品を `get_component` で調べられます。HTML・JSX・Vue の生成後は `check_html` で検査し、エラーを直して再検査します。合格しても寸法やテーマとの整合はブラウザで確認します。
+
+main の接続案内は、既存製品では製品の部品と見本を優先します。npm の 1.10.0 は最初に設計文書を読むよう案内します。
 
 <!-- sec: who -->
 ## 誰のためのものか
 
-**向いている**
-
-- AI コーディングエージェント（Claude Code / Cursor / Codex 等）で UI を生成・運用しているチーム
-- 「ガイドラインは書いたのに守られない」を仕組みで潰したい個人・少人数チーム
-- web と React Native で 1 つのデザイン契約を共有したいプロダクト
-
-**向いていない**
-
-- 完成済みの Web コンポーネント集（React コンポーネントを install してすぐ使いたい）が欲しい場合
-- Tailwind / class ベース以外のスタイリング（CSS-in-JS の props 経由など）が主体で、スタイルがマークアップに現れない場合。静的 lint が効かない
+- AI と一緒に Web 画面を作る人は、必要な部品から使えます。React Native には [melta-app](https://github.com/tsubotax/melta-app) の実装があります。
+- melta UI 本体を変更する人は、[開発と検証の手順](./CONTRIBUTING.md) を参照してください。
 
 <!-- sec: proof -->
 ## Proof — 主張には検証経路をつける
 
 - **107 禁止ルールのうち 49 / 107 を静的に自動検出**。残りも「なぜ自動検出しないか」を `automationStatus` で分類・可視化する（[rules.json](./design/contracts/rules.json) / 内訳は[制約と正直な範囲](#制約と正直な範囲)）
-- **Playwright + axe-core 372 tests** が CI 必須ゲート（[.github/workflows/design-check.yml](./.github/workflows/design-check.yml) / [実行履歴](https://github.com/tsubotax/melta-ui/actions/workflows/design-check.yml)）
+- **Playwright と axe-core** を CI で実行。2026年8月17日時点で 372 件。現在の件数は実行履歴を参照（[.github/workflows/design-check.yml](./.github/workflows/design-check.yml) / [実行履歴](https://github.com/tsubotax/melta-ui/actions/workflows/design-check.yml)）
 - **5 種の代表的リセット CSS 環境で VRT 差分ピクセル 0**。pixelmatch の literal 比較で機械検証（[tests/reset-vrt.spec.ts](./tests/reset-vrt.spec.ts)、`npm run test:reset-vrt`）
 - **npm 3 パッケージ + MCP Registry で配布**（[melta-contracts](https://www.npmjs.com/package/melta-contracts) / [melta-ds-mcp](https://www.npmjs.com/package/melta-ds-mcp) / [melta-app](https://www.npmjs.com/package/melta-app)、Registry ID `io.github.tsubotax/melta-ui`）
 - **別リポジトリの React Native 実装が同じ契約を購読**し、契約の破壊的変更は APP 側が契約バージョンを取り込んだ時点で consumer テストが検出する（[melta-app](https://github.com/tsubotax/melta-app) / npm 公開版との互換は `npm run design:compat` が publish 前に検査）
@@ -56,90 +87,11 @@ AI にガイドラインを読ませることはできる。守るかどうか�
 | 項目 | 値 |
 |---|---|
 | Node | 22 以上（CI は 22 で検証） |
-| MCP クライアント | stdio MCP に対応したもの（Claude Code で検証。Cursor は同梱の `.cursor/mcp.json` をプロジェクト設定として読む（有効化は Cursor 側の操作に従う）。Codex は同じ stdio コマンドで登録） |
+| MCP を使う場合 | stdio 対応クライアントを使用。Claude Code、Codex、Cursor で同じサーバーを指定できる |
 | スタイリング | **Tailwind CSS の class ベース前提**。静的 lint は class 属性 / HTML 属性 / DOM 構造を読む |
-| 生成物の表示 | プロトタイプは Tailwind CDN + `DESIGN.md` の `tailwind.config`、プロダクション（Tailwind CSS 4）は `melta-ds-mcp/theme.css` を読み込む（[foundations/theme.md](./foundations/theme.md)） |
+| 見本の表示 | Tailwind CSS 4 は [テーマの設定](./foundations/theme.md#css変数の定義) を参照。試作用の Tailwind CSS 3 CDN では [DESIGN.md](./DESIGN.md) の `tailwind.config` を使う |
 | JSX / Vue | class 属性と HTML 属性の lint は効く。**composition lint（ネスト構造・a11y DOM）は HTML のみ**。JSX の変数経由 class・spread は静的には追えない |
 | ライセンス | MIT |
-
-<!-- sec: quickstart -->
-## 5 分クイックスタート
-
-### 経路 A — npm（MCP サーバー、推奨）
-
-clone せずに、契約参照と自己検証だけを既存プロジェクトへ足す経路。
-
-```bash
-claude mcp add melta-ui -- npx -y melta-ds-mcp
-claude mcp list
-```
-
-**成功判定** — `claude mcp list` にこの行が出る:
-
-```text
-melta-ui: npx -y melta-ds-mcp - ✔ Connected
-```
-
-接続時に MCP `instructions` が渡るので、「melta は完成 CSS ライブラリではない」「先に `melta://design-constitution` を読む」「生成後は `check_html` で自己検証する」を利用側が毎回プロンプトに書く必要はない。あとは UI を指示するだけ:
-
-> ユーザー一覧のテーブルを作って
-
-**成功判定** — AI が生成 HTML を `check_html` に通し、この形の応答を得る（違反があれば修正して再検証する）:
-
-```jsonc
-{
-  "passed": false,
-  "errorCount": 2,
-  "warnCount": 0,
-  "violations": [
-    { "ruleId": "AI_NO_CARD_COLOR_BAR_TOP", "severity": "error", "token": "border-t-4",
-      "reason": "AI生成UIの典型パターン。装飾過剰で汎用性が低い",
-      "alternative": "border border-slate-200 のみでカードを構成" },
-    { "ruleId": "COLOR_NO_BLUE_BG", "severity": "error", "token": "bg-blue-500",
-      "reason": "primaryで統一する", "alternative": "bg-primary-*" }
-  ],
-  "coverage": { "automated": "...", "notAutomated": "..." }
-}
-```
-
-生成された HTML を**ブラウザで表示する**には Tailwind と melta のトークン設定が要る。プロトタイプなら CDN でよい:
-
-```html
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-  // DESIGN.md「Quick Reference → HTML テンプレート」の tailwind.config をそのまま貼る。
-  // fontSize は 8 段すべて Tailwind デフォルトと異なる（本文 18px / 行間 2.0 が melta の核）。
-</script>
-```
-
-### 経路 B — clone（フルハーネス）
-
-hook / CI / lint CLI まで含めた強制層が要る場合。`npm install` した消費者にはこの 3 層は届かない（[制約と正直な範囲](#制約と正直な範囲)）。
-
-```bash
-git clone https://github.com/tsubotax/melta-ui.git
-cd melta-ui && npm install
-printf '<div class="text-black shadow-2xl">x</div>' > /tmp/melta-bad.html
-npm run design:lint-generated -- /tmp/melta-bad.html
-```
-
-`npm install` で有効になるもの: `.mcp.json`（Claude Code へ MCP 自動接続）/ `.cursor/mcp.json`（Cursor 向けに同じ MCP サーバーの設定を同梱。有効化は Cursor 側の操作に従う。作業指示は `AGENTS.md` を読ませ、`.cursor/rules/melta-ui.mdc` は所在ポインタだけを置く）/ `.claude/settings.json` の PostToolUse hook / lint CLI。
-
-**成功判定 1** — 違反ファイルに lint CLI をかけると exit 1 で落ちる:
-
-```text
-  ✗ [error] COLOR_NO_TEXT_BLACK: "text-black" → text-slate-900（純黒はコントラストが強すぎて長時間の利用で目が疲れる）
-  ✗ [error] SPACE_NO_SHADOW_2XL: "shadow-2xl" → shadow-sm 〜 shadow-md（オーバーレイ: shadow-xl）（影が強すぎてノイズになる）
-
-1 ファイル走査 / error 2 / warn 0
-❌ FAILED
-```
-
-**成功判定 2** — Claude Code が `.html` / `.tsx` / `.jsx` / `.vue` を Write / Edit した直後、hook がこの JSON を返して修正ループに乗せる（warn のみなら `additionalContext` で助言注入）:
-
-```json
-{"decision":"block","reason":"melta UI 禁止パターン検出（error 2 / warn 0）。書き込まれたファイルを修正してください: ..."}
-```
 
 <!-- sec: how -->
 ## 仕組み — 契約・参照・検証・監視の 4 層
@@ -150,7 +102,7 @@ npm run design:lint-generated -- /tmp/melta-bad.html
                         rules.json       107 禁止ルール（ID + severity + detector + alternative）
                         components/      40 contract（web 28 / app 先行 12）
                         recipes/         プラットフォーム具象（web: 生成ミラー / app: RN styleRefs）
-                      DESIGN.md / AGENTS.md   AI が最初に読む憲法と作業ガイド
+                      DESIGN.md は設計ガイド、AGENTS.md は本体の開発手順
 
 ② 参照（生成の前）     MCP サーバー（melta-ds-mcp）
                         必要な仕様・値・ルールだけをオンデマンドで渡す
@@ -214,7 +166,7 @@ melta-app は消費者プロジェクト向けの eslint plugin も npm で配�
 
 **その他の制約**:
 
-- **clone 経路と npm 経路で届く層が違う**。PostToolUse hook と CI workflow は「このリポジトリを clone して使う」前提の層で、`npm install` した消費者には届かない。npm 経路の強制層は `melta-ds-mcp/lint`（composition 込み。`check_html` / CI / hook と同じ判定）、それを CLI にした `melta-lint`、MCP の `check_html` の 3 つで、これを各プロジェクトのフック / CI に自前で組み込む
+- **npm で使える検査**は、ライブラリの `melta-ds-mcp/lint`、コマンドの `melta-lint`、MCP の `check_html`。本体の PostToolUse hook や CI は製品には自動で追加されない。
 - **class ベースでないスタイリングは検査できない**。スタイルがマークアップ（class / 属性）に現れないコードでは静的 lint が空振りする
 - **JSX の composition lint は未対応**。ネスト構造・a11y DOM の検査は HTML のみ。JSX は class / 属性 lint まで
 - **BYO-DS はデータ差し替えのみ**。自分の DS のトークン・ルールを JSON で書けば同じエンジンで検査できるが、component metadata の生成ツールは npm に未同梱で、detector は 6 種固定（`manual` は自動検査しない宣言）。新しい検査ロジックはエンジン側の変更が要る

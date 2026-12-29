@@ -75,9 +75,9 @@ Containedボタンは、モーダルのコンテキストに応じて背景色�
 | Medium | 40px | カード/ダイアログ内の主要アクション（デフォルト） | `h-10 px-4 text-[1rem]` | 16px | `w-5 h-5` |
 | Small | 32px | カードフッター・リスト内など省スペース | `h-8 px-3 text-[0.875rem]` | 14px | `w-4 h-4` |
 
-> 32/40/48px の **8px 刻み**スケール。業界標準（Vercel Geist, Carbon, Spectrum, Chakra）と一致。高さは `h-*` で明示的に固定し、line-height の影響を受けない。
+まず [サイズ別の完成例](#サイズバリエーション) を使う。文字だけのボタンのサイズを変える場合は、高さ・横余白・文字サイズの 3 つを表の指定に**置き換える**。標準の `h-10` に `h-8` を足すだけでは、Small が 40px のままになることがある。文字色の指定は残す。
 
-> Medium と Small には、`relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2` も付ける。見た目の高さを変えずに、押せる範囲を縦 44px に広げる指定。
+Medium と Small は、`relative after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2` で押せる範囲を縦 44px に広げる。Large は本体が 48px あるので、この指定は外す。
 
 ### アイコンボタンサイズ
 

@@ -7,7 +7,7 @@
 
 ## Brand
 
-- Primary color: `#2B70EF`（OKLCH再生成 — WCAG AA 4.50:1）
+- Primary color: `#2B70EF`
 - Brand name: （プロジェクトで設定）
 
 ## Primary Palette
@@ -26,9 +26,7 @@
 --color-primary-950: #07194e;
 ```
 
-WCAGコントラスト比:
-- 白文字 on primary-500: **4.50:1** — AA準拠
-- primary-500 on 白背景: **4.50:1** — AA準拠
+主色と白の組み合わせは、通常文字のコントラスト基準をわずかに下回る。基準を満たす色とブランド上の例外は [DESIGN.md の「コントラストの既知境界」](../DESIGN.md) を参照する。
 
 ダークモードでの使い分け:
 
@@ -86,11 +84,13 @@ font-mono: "JetBrains Mono", "SF Mono", monospace
 
 ## CSS変数の定義
 
-Tailwind CSS 4 では、エントリCSS（`application.css` など）で `tailwindcss` の後に melta のテーマを読み込む。
+Tailwind CSS 4 では、エントリ CSS で `tailwindcss` の後にテーマを読み込む。すでに製品のテーマがある場合はそれを優先する。
+
+公開済みの `melta-ds-mcp@1.10.0` にはテーマ CSS が含まれない。main の見本を試すときは [web/theme.css](../web/theme.css) をエントリ CSS と同じ場所に `melta-theme.css` として保存する。
 
 ```css
 @import "tailwindcss";
-@import "melta-ds-mcp/theme.css";
+@import "./melta-theme.css";
 
 /* プロジェクト固有の上書きは、テーマの後ろに書く */
 @theme {
@@ -98,7 +98,7 @@ Tailwind CSS 4 では、エントリCSS（`application.css` など）で `tailwi
 }
 ```
 
-`melta-ds-mcp/theme.css` の中身は次のとおり。npm を使わないプロジェクトは、このブロックをエントリCSSの `@import "tailwindcss";` の後ろに貼り付ける。
+導入したパッケージが `./theme.css` を公開している場合は、2 行目を `@import "melta-ds-mcp/theme.css";` に替えればローカルのコピーは不要。以下はこのリポジトリで生成したテーマの全文。
 
 <!-- BEGIN:tailwind4-theme (npm run design:theme で再生成) -->
 ```css
