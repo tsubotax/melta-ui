@@ -17,7 +17,7 @@ import { checkContractSamples, replaceHtmlSample, samplesFromDoc } from "../scri
 import { buildTailwind4Theme } from "../scripts/design/export-tailwind4-theme.js";
 import { lint } from "../src/utils/lint.js";
 import { contractSamples } from "./support/contract-samples.js";
-import { codeBlocks, missingFunctions, parseDocSample, replaceOnce } from "./support/doc-samples.js";
+import { buttonsWithoutType, codeBlocks, missingFunctions, parseDocSample, replaceOnce } from "./support/doc-samples.js";
 import { classesIn, createTailwind4Compiler } from "./support/tailwind4-compile.js";
 
 /** Markdown のコードブロックを作る */
@@ -246,8 +246,7 @@ test.describe("契約の見本は、それだけで使える", () => {
 
     const violations = lint(html).violations.map(({ ruleId }) => `lint: ${ruleId}`);
 
-    // type の無いボタンは、フォームの中に写すと、押したときにフォームを送信してしまう
-    const untyped = root.querySelectorAll("button").filter((el) => !el.getAttribute("type"));
+    const untyped = buttonsWithoutType(root);
 
     // JavaScript の class は、classList に渡すものと、class を 2 つ以上並べた文字列（className に入れるもの）を見る
     const classLists = strings

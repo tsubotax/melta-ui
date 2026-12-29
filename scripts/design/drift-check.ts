@@ -46,9 +46,10 @@ const root = resolve(__dirname, "../..");
 
 let drifts = 0;
 let driftWarnings = 0;
+let driftPrefix = "";
 
 function drift(msg: string): void {
-  console.error(`  ⚠️  DRIFT: ${msg}`);
+  console.error(`  ⚠️  DRIFT: ${driftPrefix}${msg}`);
   drifts++;
 }
 
@@ -61,7 +62,8 @@ function ok(msg: string): void {
   console.log(`  ✓ ${msg}`);
 }
 
-function section(title: string): void {
+function section(title: string, prefix = ""): void {
+  driftPrefix = prefix;
   console.log(`\n=== ${title} ===\n`);
 }
 
@@ -466,7 +468,8 @@ checkCoverageBlock("README.en.md", COVERAGE_EN_BEGIN, COVERAGE_EN_END, renderCov
 // Playbook は「実行に近い設計書」として扱う。存在しない npm script や CI gate の
 // 記載漏れは loop/pipeline の実行不能に直結するため error。分類表現などの naming drift は
 // まだ運用上の混乱に留まるため warn にする。
-section("10. Loop playbook self-drift");
+// drift-heal は見出しとエラーを別々に受け取るため、この節のエラー行に印を付ける。
+section("10. Loop playbook self-drift", "[loop-playbook] ");
 
 const loopPlaybookPath = resolve(root, "docs/melta-loop-playbook.md");
 if (!existsSync(loopPlaybookPath)) {

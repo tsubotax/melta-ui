@@ -48,7 +48,7 @@ Tailwind 標準ブレークポイントをそのまま使用する。カスタ�
 <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6 md:mb-8">
   <h1 class="text-2xl md:text-3xl font-bold text-slate-900">プロジェクト</h1>
   <div class="flex items-center gap-3">
-    <button class="relative after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 h-8 px-3 text-sm md:h-10 md:px-4 md:text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
+    <button type="button" class="relative after:content-[''] after:absolute after:inset-x-0 after:top-1/2 after:h-11 after:-translate-y-1/2 h-8 px-3 text-sm md:h-10 md:px-4 md:text-[1rem] font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
       新規作成
     </button>
   </div>

@@ -164,7 +164,7 @@
       </div>
     </div>
   </div>
-  <button class="px-6 h-11 inline-flex items-center justify-center gap-2 text-base leading-normal font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
+  <button type="button" class="px-6 h-11 inline-flex items-center justify-center gap-2 text-base leading-normal font-medium text-white bg-primary-500 rounded-lg hover:bg-primary-700 transition-colors">
     検索する
   </button>
 </div>
